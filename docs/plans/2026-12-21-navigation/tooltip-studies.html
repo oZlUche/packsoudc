@@ -15,8 +15,26 @@ footer{padding:11px 19px;background:#27221f;color:#e8dac7;font-size:18px;border-
 details{border-top:1px solid #68584a}summary{cursor:pointer;color:#a6d9cd;font-size:18px;padding:11px 19px}details[open] summary{background:#3a3731}details[open] .closed,details:not([open]) .opened{display:none}.mini{display:grid;grid-template-columns:repeat(5,19px);grid-template-rows:repeat(4,19px);gap:2px;flex-shrink:0}.mini i{background:#604941}.mini i:nth-child(even){background:#bda486}.mini .on{outline:2px solid #a9e3ce;outline-offset:-2px;position:relative}.mini .on:after{content:"";position:absolute;background:#fff2cf;width:5px;height:5px;left:7px;top:7px;border-radius:50%}
 .pair{gap:20px}.pair>div:last-child{flex:1}.pair b{font-size:23px}.pair+.pair{margin-top:16px}.pair small{display:block;margin:2px 0}.rule{margin:5px 0}.note{font-size:17px;color:#c9bfb1;margin-top:3px}.simple{font-size:18px;color:#c9bfb1}.bag .C h1{max-width:none}.C .row+.note{margin-bottom:5px}.C summary{min-height:48px}
 @media(max-width:1464px){body{margin:0}nav,main{width:100%;min-width:500px}main{display:flex;flex-wrap:wrap;justify-content:center;gap:32px;padding:20px}main>div{width:448px}nav{flex-wrap:wrap}}
+.combined article+article{margin-top:20px}
+.combined h2{color:#d8cab5;font-size:19px;letter-spacing:1px}
+.combined header>div:first-child{min-width:0}
+.combined h1{text-wrap:balance}
+.combined .hero{flex-shrink:0;white-space:nowrap}
+.combined .hero b{color:#efcc8d;font-size:30px}
+.combined .icons{gap:4px;flex-wrap:wrap}
+.combined .icons{position:relative;width:max-content;max-width:100%}
+.tag{position:static;display:grid;place-items:center;background:none;border:0;padding:2px;width:30px;height:30px}
+.tag img{width:26px;height:26px}
+.tag span{display:none;position:absolute;top:50%;transform:translateY(-50%);left:calc(100% + 9px);white-space:nowrap;padding:4px 11px;background:#131819;color:#ffefca;border:1px solid #aa966f;border-radius:4px;z-index:2;pointer-events:none}
+.tag:hover span,.icons:not(:has(.tag:hover)) .tag:focus-visible span{display:block}
+.tag:hover,.tag:focus-visible{outline:1px solid #efcc8d}
+.combined .group{grid-template-columns:86px minmax(0,1fr)}
+.combined .row{flex-wrap:wrap}
+.combined .row b{margin-left:auto}
+.combined .group .row{flex-wrap:nowrap}
+.combined .icons:empty{display:none}
 </style>
-<nav><strong>悬浮窗布局草图</strong><button id="weapon">雷纹重弩</button><button id="bag">大棋盘布袋</button><button id="pin">钉住 C</button></nav>
+<nav><strong>悬浮窗布局草图</strong><button id="overview">统一版</button><button id="weapon">初稿 · 雷纹重弩</button><button id="bag">初稿 · 大棋盘</button><button id="pin">钉住 C</button></nav>
 <main></main>
 <script>
 const $=q=>document.querySelector(q);
@@ -38,7 +56,7 @@ const faith=line('信奉大地之神','耐力上限 +5、护甲 +20');
 const source='<div class="source">'+img('items/heavy_crossbow')+'重弩 ＋ '+img('items/shock_sac')+'电囊</div>';
 const extra=sec('词条',affix)+sec('信仰',faith)+sec('合成来源',source);
 const detail=(title,s)=>'<details><summary><span class="closed">钉住查看 · '+title+'</span><span class="opened">收起详情</span></summary>'+s+'</details>';
-const head=(type,bag)=>'<header>'+(type==='A'||(type==='C'&&!bag)?'':item(bag?'checker_bag_master':'thunder_heavy_crossbow'))+'<div><h1>'+(bag?'大棋盘布袋':'大地之神赐福的雷纹重弩')+'</h1><div class="icons">'+(bag?'背包 · 包内道具参战':icon('tags/weapon')+icon('tags/lightning')+'雷电 · 大地之神')+'</div></div>'+(type==='C'?'<div class="hero"><b>'+(bag?'5 × 4':'50.9')+'</b><small>'+(bag?'20 格':'每秒伤害')+'</small></div>':'')+'</header>';
+const head=(type,bag)=>'<header>'+(type==='A'||(type==='C'&&!bag)?'':item(bag?'checker_bag_master':'thunder_heavy_crossbow'))+'<div><h1>'+(bag?'大棋盘':'大地之神赐福的雷纹重弩')+'</h1><div class="icons">'+(bag?'背包 · 包内道具参战':icon('tags/weapon')+icon('tags/lightning')+'雷电 · 大地之神')+'</div></div>'+(type==='C'?'<div class="hero"><b>'+(bag?'5 × 4':'50.9')+'</b><small>'+(bag?'20 格':'每秒伤害')+'</small></div>':'')+'</header>';
 const foot=bag=>'<footer>'+icon('tip/coin')+(bag?'4000':'1200')+icon('tip/weight')+(bag?'0':'18')+'</footer>';
 function weapon(t){
  if(t==='A')return sec('战斗',stats.map(([a,b,c])=>line(icon(c)+a,b)).join(''))+sec('装填',load)+sec('开战时',start)+sec('出手',hit)+extra;
@@ -46,21 +64,58 @@ function weapon(t){
  return '<div class="metrics">'+stats.slice(1).map(x=>metric(...x)).join('')+'</div>'+sec('战斗',load)+sec('开战时',start)+sec('出手',hit)+detail('词条、信仰、合成来源',extra);
 }
 function grid(cells){return '<div class="mini">'+Array.from({length:20},(_,i)=>'<i class="'+(cells.includes(i)?'on':'')+'"></i>').join('')+'</div>'}
-function sample(equal){return '<div class="pair">'+grid(equal?[6,7,11,12]:[6,7,8])+'<div><strong>'+(equal?'黑 2 格 · 白 2 格':'黑 2 格 · 白 1 格')+'</strong><small>'+(equal?'黑白格数相同':'黑白格数相差 1 格')+'</small><b class="'+(equal?'accent':'hot')+'">'+(equal?'重量 −60%':'重量 +1')+'</b></div></div>'}
+function sample(equal){return '<div class="pair">'+grid(equal?[6,7,11,12]:[6,7,8])+'<div><strong>'+(equal?'黑 2 格 · 白 2 格':'黑 2 格 · 白 1 格')+'</strong><small>'+(equal?'黑白格数相同':'黑白格数相差 1 格')+'</small><b class="'+(equal?'accent':'hot')+'">'+(equal?'重量 −60%':'重量 +1')+'</b>'+($('main').classList.contains('combined')?note(equal?'10 × 40% = 4':'10 + 1 = 11'):'')+'</div></div>'}
 const rules=line('黑白格数相同','重量 −60%')+line('黑白格数不同','每差 1 格，重量 +1');
 function bag(t){
  if(t==='A')return sec('容量',line('尺寸','5 × 4')+line('可用格数','20 格'))+sec('按单件道具占格计算',rules);
  if(t==='B')return '<div class="metrics">'+metric('尺寸','5 × 4')+metric('可用格数','20 格')+'</div>'+sec('每件道具单独计算',sample(true)+sample(false)+note('黑白格数不同时，每差 1 格，重量 +1'));
- return sec('按单件道具占格计算',rules)+detail('摆放示例',sec('',sample(true)+sample(false)));
+ return sec('按单件道具占格计算',rules)+detail('摆放示例与计算',sec('',note('以原重 10 的单件道具为例')+sample(true)+sample(false)));
 }
 function draw(isBag){
+ $('#overview').setAttribute('aria-pressed',false);
  $('main').className=isBag?'bag':'';
  $('#weapon').setAttribute('aria-pressed',!isBag);$('#bag').setAttribute('aria-pressed',isBag);
  $('main').innerHTML=['A','B','C'].map((t,i)=>'<div class="'+t+'"><h2><i>'+t+'</i>'+['逐项对照','条件与结果','核心信息与钉住详情'][i]+'</h2><article>'+head(t,isBag)+(isBag?bag(t):weapon(t))+foot(isBag)+'</article></div>').join('');
  $('details').ontoggle=sync;sync();
 }
-function sync(){$('#pin').textContent=$('details').open?'收起 C':'钉住 C'}
-$('#pin').onclick=()=>$('details').open=!$('details').open;
+const overview=$('#overview');
+const tagNames={food:'食物',nature:'自然',remedy:'药剂',armor:'护甲',imperial:'帝国',weapon:'武器',lightning:'雷电',earth:'大地之神'};
+function tags(ids){
+ if(!ids.length)return '';
+ return '<div class="icons">'+ids.map(id=>'<button class="tag" aria-label="'+tagNames[id]+'">'+icon(id==='earth'?'faith/earth':'tags/'+id)+'<span>'+tagNames[id]+'</span></button>').join('')+'</div>';
+}
+function card(name,color,ids,key,caption,body,price,weight){
+ return '<article><header><div><h1 style="color:'+color+'">'+name+'</h1>'+tags(ids)+'</div>'+
+ (key?'<div class="hero"><b>'+key+'</b><small>'+caption+'</small></div>':'')+'</header>'+body+
+ '<footer>'+icon('tip/coin')+price+icon('tip/weight')+weight+'</footer></article>';
+}
+function combined(){
+ $('main').className='combined';
+ const roast=card('烤肉块','#f4e9d8',['food','nature'],'','',group('食用',line('生命上限','+15')+line('耐力上限','+40')+line('饱腹度','6')),5,1);
+ const remedy=card('治愈药剂','#d7acff',['remedy','nature'],'','',group('战斗',line('生命低于 50% 时','')+line('使自身恢复生命','108')+line('每场最多','3 次'))+detail('合成来源',group('合成来源','浓缩伤药 ＋ 碎晶')),150,1);
+ const plate=card('板甲','#92cbff',['armor','imperial'],'','',group('防护',line('护甲','175')),40,32);
+ const bow=card('大地之神赐福的雷纹重弩','#ff9c81',['weapon','lightning','earth'],'50.9','每秒伤害',
+ '<div class="metrics">'+stats.slice(1).map(x=>metric(...x)).join('')+'</div>'+
+ group('装填',load)+group('开战时',start)+group('出手',hit)+group('词条',affix)+group('信奉大地',line('耐力上限','+5')+line('护甲','+20'))+
+ detail('合成来源',group('合成来源','重弩 ＋ 电囊')),1200,18);
+ const small=card('小背包','#f4e9d8',[],'2 × 2','4 格',group('容纳','包内道具参战'),20,0);
+ const chess=card('大棋盘','#f3cb78',[],'5 × 4','20 格',group('容纳','包内道具参战')+
+ sec('按单件道具占格计算',rules)+detail('摆放示例',sec('',sample(true)+sample(false))),4000,0);
+ $('main').innerHTML=['食物、药剂与护甲','武器 · 三条测试词条','普通与特殊背包'].map((title,i)=>'<div><h2>'+title+'</h2>'+[roast+remedy+plate,bow,small+chess][i]+'</div>').join('');
+ $('main').querySelectorAll('details').forEach(el=>el.ontoggle=sync);
+ for(const id of ['overview','weapon','bag'])$('#'+id).setAttribute('aria-pressed',id==='overview');
+ sync();
+}
+function sync(){
+ const open=[...document.querySelectorAll('details')].every(el=>el.open);
+ $('#pin').textContent=(open?'收起':'钉住')+($('main').classList.contains('combined')?'全部详情':' C');
+}
+$('#pin').onclick=()=>{
+ const boxes=[...document.querySelectorAll('details')],open=!boxes.every(el=>el.open);
+ boxes.forEach(el=>el.open=open);
+};
+overview.onclick=combined;
 $('#weapon').onclick=()=>draw(false);$('#bag').onclick=()=>draw(true);
-draw(location.hash==='#bag');
+if(location.hash==='#bag'||location.hash==='#weapon')draw(location.hash==='#bag');
+else combined();
 </script></html>
