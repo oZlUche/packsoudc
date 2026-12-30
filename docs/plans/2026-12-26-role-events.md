@@ -8,7 +8,9 @@
 >
 > | [ROLE-EVENT-01-BRUTUS](../collaboration/推进/发布/ROLE-EVENT-01-BRUTUS.md) | 第四节布鲁图斯「没人搬得动」首版：遇到事件、三选一、领取武器 | Claude Desktop 原专属事件线程（#3602） | `claude/project-thread-a2in6w`（本线程只能推这一条，代替卡上的 `collab/role-event-01-brutus-r1`） | 2026-12-29 首版已入 main #3646 |
 >
-> 未接：布鲁图斯的其余选项和第四节其余九名角色。[标注规则](../collaboration/推进/多线程接单方案.md#claim-mark)
+> | [ROLE-EVENT-01-MARCUS](../collaboration/推进/发布/ROLE-EVENT-01-MARCUS.md) | 第四节马库斯「点名」首版：遇到事件、三盾选一、拾取 | Claude Desktop 原专属事件线程（#3602） | `claude/project-thread-a2in6w` | 待认领 |
+>
+> 未接：布鲁图斯的其余选项、马库斯的其余选项和第四节其余八名角色。[标注规则](../collaboration/推进/多线程接单方案.md#claim-mark)
 
 2026-12-26 · Claude 撰写。作者当天的话：「可以考虑给占星增加一个专属事件，也就是只有占星才会加入随机池子的那种，而且权重极大有保底。这个机制也可以延续给其他角色，出一套方案。」
 
