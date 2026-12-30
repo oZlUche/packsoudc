@@ -1507,7 +1507,6 @@ func _draw_ghosts() -> void:
 #endregion
 
 
-## 274：按着 Ctrl 停在包上 = 沿包的外缘描一圈（按包的品质色）
 ## 只沿占格边界画线。每件被替换的道具单独计算，保留相邻道具之间的分界。
 func _draw_drop_outline(origin: Vector2i, cells: Array[Vector2i], color: Color) -> void:
 	var occupied := {}
@@ -1523,6 +1522,7 @@ func _draw_drop_outline(origin: Vector2i, cells: Array[Vector2i], color: Color) 
 			draw_line(start - along, start + along * (cell_px + 1.0), color, 2.0)
 
 
+## 274：按着 Ctrl 停在包上 = 沿包的外缘描一圈（按包的品质色）
 func _draw_bag_outline(bag: int) -> void:
 	var item := inventory.get_item(bag) if bag != GridInventory.EMPTY_UID else null
 	if item == null:
