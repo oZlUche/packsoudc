@@ -42,6 +42,29 @@ static func run_hidden(t: TestCase) -> void:
 	t.eq(T.follow_copies(run, LC.C_CLEAR), 3 if T.holds(run, T.PROBE) else 0, "改回来：按前置在不在，不补发")
 
 
+static func run_take(t: TestCase) -> void:
+	t.begin("ANDREUS-02 · 升级窗里点得到：三张各入账一次、占这次选牌；前置停了就不摆、也拿不到；存读一样")
+	for row in THREE:
+		var run := E._begin(TT._content(), &"andreus").run
+		var lv := LevelModule.of(run)
+		TT._hold(run, [row[1]])
+		var id := E._normal_pick(lv)
+		t.check(P07EncounterActions.role_offer(lv).has(row[0]), "%s：摆出来" % row[0])
+		TT._hold(run, [])
+		t.eq([P07EncounterActions.role_offer(lv).has(row[0]), P07EncounterActions.take(lv, id, row[0])], [false, P07EncounterActions.X_NOT_ROLE], "前置没了：不摆，拿不到")
+		TT._hold(run, [row[1]])
+		run.select_faith(&"brute")
+		t.check(P07EncounterActions.take(lv, P07EncounterActions.up_id(lv), row[0]) != "", "改奉神：拿不到")
+		run.select_faith(&"")
+		id = P07EncounterActions.up_id(lv)
+		var done := lv.picks_done
+		t.eq(P07EncounterActions.take(lv, id, row[0]), "", "点了拿到")
+		t.check(P07EncounterActions.take(lv, id, row[0]) != "", "再点一次：不重复给")
+		var led := P07EncounterActions.ledger(run)
+		t.eq([LC.copies(led, row[0]), T.follow_copies(run, row[0]), lv.picks_done], [1, 1, done + 1], "一份，算数，占一次")
+		t.eq(T.follow_copies(E._back(run), row[0]), 1, "存读：还是一份")
+
+
 static func run_texts(t: TestCase) -> void:
 	t.begin("ANDREUS-02 · 牌面中英文齐")
 	var keep := UiText.lang

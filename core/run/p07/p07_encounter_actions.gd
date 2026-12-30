@@ -476,8 +476,10 @@ static func role_offer(level: LevelModule) -> Array[String]:
 	var rec := _open(run, level) if run != null else {}
 	if rec.is_empty() or String(rec.get("state", "")) != C.UP_OPEN:
 		return out
+	var own := {"own": P07AndreusTen.own_active(run)}
 	for card in rec["offer"]:
-		out.append(String(card))
+		if not C.NEEDS.has(card) or C.why_hidden(ledger(run), String(card), int(rec["k"]), own) == C.X_OK:     # its own card stopped since: not shown, as it cannot be taken
+			out.append(String(card))
 	return out
 
 
@@ -495,7 +497,7 @@ static func take(level: LevelModule, id: String, card: String) -> String:
 		return X_PREVIEW     # effect not wired yet: a preview, the pick is not spent
 	if level.offer().is_empty():
 		return X_NO_UP
-	var step := C.pick(ledger(run), id, card, "role:%s:%s" % [id, card])
+	var step := C.pick(ledger(run), id, card, "role:%s:%s" % [id, card], _up_ctx(run, level))
 	if not bool(step["ok"]):
 		return String(step["why"])
 	if card == C.C_KEEP and not run.skills.raise_cap(AMBUSH, 1):

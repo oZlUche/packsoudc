@@ -35,7 +35,7 @@ static func offer(r: RunState) -> Dictionary:
 			stop = n
 		adj[id] = {}
 		if n.type == &"extract":
-			if PaidExtracts.fee_of(n) == 0:
+			if PaidExtracts.fee_of(n) == 0 and not r.hooks.extract_closed(n):
 				exits.append(id)
 			continue
 		if n.type in [&"core",&"elite"]:

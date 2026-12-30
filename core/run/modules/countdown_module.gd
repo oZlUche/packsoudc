@@ -22,8 +22,18 @@ const SPARE_HOUR := &"spare_hour"
 const SPARE_CLOCK := 6
 var hour_used := false
 var hour_clock := 0
-## 会关的那个撤离点上次看是不是已经关了：只在刚关上时提示一次。不存档，装上时照现状补
+## 会关的那个撤离点关了没。真相只有这一个布尔值，跟着存档走；要改它只能走 [method set_extract_shut]，别处只读
 var _shut := false
+## 开关读得准没有。旧存档没记开关：等整局读完、头一次有人问的时候，照那时的倒计时补一次（装模块时夹层、难度还没读回来，算不准）
+var _shut_known := true
+## 哪些来源改得了这个开关、能改成什么（作者 12-30，清单 139）。不在表里的都改不了：事件多给的时间、夹层拨钟、返还的几步、
+## 搬大件、【多出来的一小时】只加时间，关了的撤离点不会因此再开。
+## 以后有专门重开（或提早关上）撤离点的事件，在这里加一行再调 [method set_extract_shut]；
+## 要让门重开，还得同时去掉或改掉那个点的 `closes_at`，不然下一步又会照倒计时关上
+const SHUT_BY_CLOCK := &"countdown"
+const SHUT_TRIGGERS := {
+	SHUT_BY_CLOCK: [true],     # 倒计时走到关门的那个数：只能关
+}
 ## 多给了时间：地图屏的钟要重画
 signal given
 
@@ -46,9 +56,12 @@ func install(run: RunState) -> void:
 	_setup_appointment()
 	# 092：倒计时过半关一个撤离点（按这张图规模、算上超带之后的倒计时）。读档回来图上已经标着，不重标
 	pause_changed()
-	_shut = _past_closing(left())
 	if not run.stepped.is_connected(_on_stepped):
 		run.stepped.connect(_on_stepped)
+	if not run.arrived.is_connected(_on_arrived):
+		run.arrived.connect(_on_arrived)
+	if run.travel != null and not run.travel.waited.is_connected(_on_waited):
+		run.travel.waited.connect(_on_waited)
 	run.hooks.register(&"time_enough", time_enough)     # MAP06-F：花时间的事件选项看它灰掉
 	run.hooks.register(&"extract_closed", extract_closed)     # 反馈 11-21：撤离点事件的「撤离」看它灰掉
 
@@ -192,23 +205,48 @@ func closing_extract_id() -> int:
 ## 倒计时从 [param left_now] 走到 [param then]，中间会不会关掉一个撤离点；会就给它的 id，不会 -1
 func closes_between(left_now: int, then: int) -> int:
 	var closing := closing_extract_id()
-	if closing < 0:
+	if closing < 0 or is_shut():
 		return -1
 	var at := closing_at(_run.map.get_node(closing))
 	return closing if at >= 0 and left_now > at and then <= at else -1
 
 
-## 这个撤离点关了没（倒计时剩的 ≤ 它的 closes_at）
+## 这个撤离点关了没：只看开关，不拿剩下的倒计时去算
 func extract_closed(node: MapNode) -> bool:
-	return closed_at(node, left())
+	return not paused and has_countdown() and PaidExtracts.closes_at(node) >= 0 and is_shut()
 
 
-## 倒计时剩 [param rest] 时它关着没（MARK-01 的预告也问这里）
+## 倒计时剩 [param rest] 时它关着没（MARK-01 的预告问这里）：已经关了的一直关着
 func closed_at(node: MapNode, rest: int) -> bool:
 	if paused:
 		return false
 	var at := closing_at(node)
-	return has_countdown() and at >= 0 and rest <= at
+	return has_countdown() and at >= 0 and (is_shut() or rest <= at)
+
+
+## 开关现在是不是关着
+func is_shut() -> bool:
+	if not _shut_known:
+		_shut_known = true
+		_shut = _past_closing(left())
+	return _shut
+
+
+## 改撤离点的开关，唯一的入口。[param trigger] 不在 [constant SHUT_TRIGGERS] 里、或者不许改成这样，就不改，返回 false
+func set_extract_shut(shut: bool, trigger: StringName) -> bool:
+	if not (SHUT_TRIGGERS.get(trigger, []) as Array).has(shut):
+		return false
+	if shut and not is_shut():
+		notice.emit(UiText.t("hud.notice_extract_closed"))     # 186：玩家用语（不写点号）
+	_shut = shut
+	_shut_known = true
+	return true
+
+
+## 倒计时走到关门的那个数就关上。返还还没兑现的那一步先不看
+func _check_closing() -> void:
+	if not paused and _run != null and not is_shut() and _past_closing(left()) and not _holding_appointment_refund_pending():
+		set_extract_shut(true, SHUT_BY_CLOCK)
 
 
 ## 倒计时剩几点时关它；不会关的 -1。半路多给的钟算在里面：多给的钟不会让关了的点再开。写给玩家看的数也问这里
@@ -284,6 +322,8 @@ func to_dict() -> Dictionary:
 	if hour_used:     # HOUR-BOSS-03：没用过就不多字段
 		out["hour_used"] = true
 		out["hour_clock"] = hour_clock
+	if _shut_known:     # 清单 139
+		out["extract_shut"] = _shut
 	if not last_step.is_empty():
 		out["last_step"] = last_step.duplicate()
 	return out
@@ -294,6 +334,8 @@ func restore(d: Dictionary) -> void:
 	last_step = (d["last_step"] as Dictionary).duplicate() if d.get("last_step") is Dictionary else {}
 	hour_used = bool(d.get("hour_used", false))
 	hour_clock = int(d.get("hour_clock", 0))
+	_shut_known = d.get("extract_shut") is bool
+	_shut = _shut_known and bool(d["extract_shut"])
 
 
 ## 走完一步看一眼：归零就是行动失败
@@ -309,6 +351,15 @@ func _on_stepped(_node_id: int, _reason: StringName) -> void:
 	evaluate_status()
 
 
+## 踩上一个点、点上的事发生之前：先看门关了没，撤离点的对话才不会照旧的开着弹
+func _on_arrived(_node_id: int, _first: bool) -> void:
+	_check_closing()
+
+
+func _on_waited(_actions: int) -> void:
+	_check_closing()
+
+
 ## 正式抵达/取消后重判：过半关门与归零都用「净倒计时」。
 func evaluate_status() -> void:
 	if paused:
@@ -316,10 +367,7 @@ func evaluate_status() -> void:
 	if _run == null or _run.phase != RunState.Phase.ON_MAP or not has_countdown():
 		return
 	var rest := left()
-	var shut := _past_closing(rest)
-	if shut and not _shut:
-		notice.emit(UiText.t("hud.notice_extract_closed"))     # 186：玩家用语（不写点号）
-	_shut = shut
+	_check_closing()
 	if rest <= 0 and not SideAreaModule.returns_home(_run) and not _spare_step():     # AREA-01：小型区域走完是回营地
 		_run.fail(&"time_out")
 

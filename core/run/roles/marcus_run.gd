@@ -16,6 +16,10 @@ func card_art() -> String:
 	return "level/card_vitality"
 
 
+func own_events(_promised: bool) -> Array[StringName]:
+	return [&"event_marcus_roll"]
+
+
 func installed(run: RunState) -> void:
 	run.install_module(MarcusVeteranModule.new())
 

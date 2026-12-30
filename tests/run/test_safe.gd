@@ -129,6 +129,7 @@ static func run_entrust_gate(t: TestCase) -> void:
 		stand_on(run, node)
 		t.check(f.entrust_open(node), "会关的那个，开局还能托")
 		run.travel.clock.total = cd.limit() - PaidExtracts.closes_at(node)
+		cd.evaluate_status()
 		t.check(cd.extract_closed(node) and not f.entrust_open(node), "关门了：托付也关")
 	var spot := _first_of(run, &"battle")
 	if spot != null:

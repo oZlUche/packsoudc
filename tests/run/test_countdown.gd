@@ -51,11 +51,13 @@ static func run_countdown(t: TestCase) -> void:
 	t.check(cd.left() <= limit - 1, "走一步至少 -1")
 	if closing >= 0:
 		@warning_ignore("integer_division")
-		run.travel.clock.total = limit - limit / 2
-		t.check(cd.extract_closed(run.map.get_node(closing)), "剩一半：关了")
-		@warning_ignore("integer_division")
 		run.travel.clock.total = limit - limit / 2 - 1
+		cd.evaluate_status()
 		t.check(not cd.extract_closed(run.map.get_node(closing)), "剩一半 + 1：还开着")
+		@warning_ignore("integer_division")
+		run.travel.clock.total = limit - limit / 2
+		cd.evaluate_status()
+		t.check(cd.extract_closed(run.map.get_node(closing)), "剩一半：关了")
 	# 放一件进保险箱，再让倒计时归零
 	var board_item: ItemInstance = null
 	for inst in run.board.items():
@@ -223,6 +225,37 @@ static func run_shut_once(t: TestCase) -> void:
 	cd2.notice.connect(func(text: String) -> void: again.append(text))
 	cd2.evaluate_status()
 	t.eq([cd2.extract_closed(back.map.get_node(node.id)), again.size()], [true, 0], "读档回来还关着，不重说")
+	# 清单 139：关了就不再开，多给多少时间都一样
+	run.map.layout_meta[OldMapEvents.KEY] = {"clock": 3}
+	run.loft = {"wound": 6}
+	run.travel.appointment_refund_countdown += 2
+	cd.evaluate_status()
+	t.eq([cd.left() > at, cd.extract_closed(node), cd.closed_at(node, cd.left()), said.size()], [true, true, true, 1], "事件加时、夹层拨钟、返还：时间多了，门还关着，不重说")
+	t.eq(cd.closes_between(cd.left(), at), -1, "已经关了：不再预告会关")
+	t.eq([cd.set_extract_shut(false, &"event_fell_late"), cd.set_extract_shut(false, CountdownModule.SHUT_BY_CLOCK), cd.extract_closed(node)], [false, false, true], "不在名单里的、只许关的，都开不了")
+	var late := RunState.from_dict(JSON.parse_string(JSON.stringify(run.to_dict())), c.chapter, c.items, c.enemies, c.sets)
+	t.check(CountdownModule.of(late).extract_closed(late.map.get_node(node.id)), "时间多出来以后存读：还关着")
+	# 旧存档没有开关：照现在的倒计时补一次，不出提示
+	for past in [true, false]:
+		var fresh := RunState.start(c.chapter, 3, c.items, c.enemies, c.sets, kit.items, {}, [] as Array[StringName], null, [], null, {}, &"small")
+		fresh.pick_spawn(fresh.map.entry_ids[0])
+		fresh.travel.clock.total = cd.limit() - 3 - at - (0 if past else 1)
+		var old := fresh.to_dict()
+		var saved := (old["modules"] as Dictionary)["countdown"] as Dictionary
+		t.check(saved.erase("extract_shut"), "新存档记着开关")
+		var got := RunState.from_dict(old, c.chapter, c.items, c.enemies, c.sets)
+		var hush := []
+		CountdownModule.of(got).notice.connect(func(text: String) -> void: hush.append(text))
+		CountdownModule.of(got).evaluate_status()
+		t.eq([CountdownModule.of(got).extract_closed(got.map.get_node(node.id)), hush.size()], [past, 0], "旧存档：%s" % ("过了，关着" if past else "没到，开着"))
+	# 多给 6 点：关门的时刻不变，写给玩家看的数要跟着变
+	run = RunState.start(c.chapter, 3, c.items, c.enemies, c.sets, kit.items, {}, [] as Array[StringName], null, [], null, {}, &"small")
+	run.pick_spawn(run.map.entry_ids[0])
+	cd = CountdownModule.of(run)
+	node = run.map.get_node(cd.closing_extract_id())
+	said.clear()
+	cd.notice.connect(func(text: String) -> void: said.append(text))
+	t.check(not cd.extract_closed(node), "新开一局、换一张图：开着")
 	# 多给 6 点：关门的时刻不变，写给玩家看的数要跟着变
 	run.travel.clock.total = cd.limit() - at - 2
 	cd.evaluate_status()
@@ -231,4 +264,4 @@ static func run_shut_once(t: TestCase) -> void:
 	t.check(NodeTooltip.text_for(run, run.chapter, node).contains(UiText.t("node.extract_closes_at") % [at + 6, 2]), "浮窗写的是真的剩几点")
 	run.travel.clock.total += 2
 	cd.evaluate_status()
-	t.eq([cd.extract_closed(node), said.size()], [true, 2], "关了，也提示")
+	t.eq([cd.extract_closed(node), said.size()], [true, 1], "关了，也提示")

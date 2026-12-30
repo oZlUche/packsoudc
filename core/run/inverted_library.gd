@@ -21,7 +21,7 @@ static func offer(run: RunState, learned: bool) -> Dictionary:
 			if stop != null or not CaravanStop.ordinary(n):
 				return {}
 			stop = n
-		if n.type == &"extract" and PaidExtracts.fee_of(n) == 0:
+		if n.type == &"extract" and PaidExtracts.fee_of(n) == 0 and not run.hooks.extract_closed(n):
 			exits.append(id)
 		if _ordinary(n) and not n.is_visited() and id not in run.map.entry_ids and id not in run.map.goal_ids:
 			sites.append(id)

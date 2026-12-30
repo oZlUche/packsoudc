@@ -143,6 +143,7 @@ const TYPE_LABELS := {
 	"later_promise": "撤离时才知道结果的事", "stake": "押几金", "prize": "赢了营地得几金", "later_share": "撤离时才知道结果的事出现的机会", "loot_depth": "收获按更深多少算", "search_bag_chance": "搜索点多翻到一只包的机会", "few_bags": "包少，出征时提醒",     # LATER-01
 	"give_trip_item": "借一件，只管这一趟", "role_event_turn": "专属事件里的事", "here": "这张图多几次", "later": "之后每张图多几次",     # ROLE-EVENT-01
 	"give_heavy_item": "几件重武器里挑的一件", "min_weight": "至少多重", "odds": "各稀有度的机会",     # ROLE-EVENT-01-BRUTUS
+	"give_pool_pick": "从奖励池摆出几件挑一件", "from_pool": "哪张奖励池",     # ROLE-EVENT-01-MARCUS
 	"mark_next_event": "把后一段事件标在地图上",     # CHAIN-01
 	"give_pick_item": "几件里挑的一件", "slot": "第几件（0 起）", "even_kept": "锁着的也交", "any_of": "任意一样就行", "needs_flag": "立过这面旗标才列出",     # CHAIN-02
 	"character_is": "角色是谁", "character": "角色", "win_money": "碰运气赢钱",     # EVENT-ROLE-01

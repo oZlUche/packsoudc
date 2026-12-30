@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_lbdjo"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_m3x7j"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pool_pick.gd" id="3_2u7lo"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_sfiy8"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="5_q10mr"]
+
+[sub_resource type="Resource" id="Resource_hu50i"]
+script = ExtResource("3_2u7lo")
+from_pool = &"roll_call_shields"
+key = &"shield"
+
+[sub_resource type="Resource" id="Resource_r3wfq"]
+script = ExtResource("1_lbdjo")
+label = "拿走{reward_name}"
+labels = {
+"en": "Take the {reward_name}"
+}
+outcomes = Array[ExtResource("2_m3x7j")]([SubResource("Resource_hu50i")])
+
+[sub_resource type="Resource" id="Resource_4a4mb"]
+script = ExtResource("3_2u7lo")
+from_pool = &"roll_call_shields"
+slot = 1
+key = &"shield"
+
+[sub_resource type="Resource" id="Resource_yn1ad"]
+script = ExtResource("1_lbdjo")
+label = "拿走{reward_name}"
+labels = {
+"en": "Take the {reward_name}"
+}
+outcomes = Array[ExtResource("2_m3x7j")]([SubResource("Resource_4a4mb")])
+
+[sub_resource type="Resource" id="Resource_63ro0"]
+script = ExtResource("3_2u7lo")
+from_pool = &"roll_call_shields"
+slot = 2
+key = &"shield"
+
+[sub_resource type="Resource" id="Resource_k5prr"]
+script = ExtResource("1_lbdjo")
+label = "拿走{reward_name}"
+labels = {
+"en": "Take the {reward_name}"
+}
+outcomes = Array[ExtResource("2_m3x7j")]([SubResource("Resource_63ro0")])
+
+[resource]
+script = ExtResource("5_q10mr")
+id = &"event_marcus_roll"
+title = "点名"
+titles = {
+"en": "Roll Call"
+}
+text = "名单念完了，还多一个人站着。"
+texts = {
+"en": "The list has been read to the end. One person is still standing."
+}
+options = Array[ExtResource("1_lbdjo")]([SubResource("Resource_r3wfq"), SubResource("Resource_yn1ad"), SubResource("Resource_k5prr")])
