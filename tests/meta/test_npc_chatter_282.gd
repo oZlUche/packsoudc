@@ -47,6 +47,10 @@ static func run_content(t: TestCase) -> void:
 		t.not_null(NpcBadge.face_of(def), "%s 有头像" % id)
 		t.eq([def.display_name, String(def.display_names.get("en", ""))], NAMES_284[id], "%s 名字（284）" % id)
 		var guides := def.lines.filter(func(l: NpcLine) -> bool: return not NpcLine.SITUATIONAL.has(l.kind))     # 300：商人另有问候句；452 还有钱不够的句子
+		var lore := guides.filter(func(l: NpcLine) -> bool: return l.kind == &"lore")     # #3761：各多三句闲谈
+		t.eq(lore.size(), 3, "%s 三句闲谈" % id)
+		t.check(lore.all(func(l: NpcLine) -> bool: return l.text != "" and String(l.texts.get("en", "")) != ""), "%s 闲谈中英都有字" % id)
+		guides = guides.filter(func(l: NpcLine) -> bool: return l.kind != &"lore")
 		t.eq(guides.map(func(l: NpcLine) -> String: return String(l.id)), ["guide_1", "guide_2", "guide_3", "guide_4", "guide_5", "guide_6"], "%s 六句提示" % id)
 		t.check(guides.all(func(l: NpcLine) -> bool: return l.kind == &"guide" and l.requires.is_empty() and l.text != "" and String(l.texts.get("en", "")) != "" and not l.text.contains("【")), "%s 每句中英都有字、全是提示、无条件、不带【】" % id)
 		t.check(def.lines.all(func(l: NpcLine) -> bool: return NpcLine.KINDS.has(l.kind)), "种类只有世界观 / 指引")
@@ -96,15 +100,15 @@ static func run_recent_ten(t: TestCase) -> void:
 	t.eq(NpcChatter.next_line(_fake(0), meta, rng), null, "一句都没有：null")
 
 
-## 284：真的池子（六句 + 通用三句）照样十句内不重复 —— 九句时每句和前八句都不同
+## 284：真的池子（六句 + 三句闲谈 + 通用三句）照样不重复 —— 每句和前八句都不同
 static func run_real_pool_284(t: TestCase) -> void:
-	t.begin("284 · 三位 NPC 的真池子：六句 + 通用三句 = 九句，掷 60 次每句都不在前 8 句里")
+	t.begin("284 · 三位 NPC 的真池子：六句 + 三句闲谈 + 通用三句，掷 60 次每句都不在前 8 句里")
 	for id in NpcDef.IDS:
 		var def := NpcChatter.get_def(id)
 		var meta := MetaState.new()
 		var rng := _rng(7)
 		var pool := NpcChatter.open_lines(def, meta)
-		t.eq(pool.size(), 9, "%s：九句" % id)
+		t.eq(pool.size(), 12, "%s：十二句" % id)
 		var seq: Array[String] = []
 		for i in 60:
 			seq.append(String(NpcChatter.next_line(def, meta, rng).id))
