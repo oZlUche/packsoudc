@@ -273,7 +273,7 @@ func rebuild() -> void:
 	var seed_pick := bool(cur.get("seed", false))
 	var converting := bool(cur.get("convert", false))
 	journal = not qual and not converting
-	# 甄选沿用便笺。若材料不足三件，回到可变张数的记录册。
+	# 甄选沿用便条。若材料不足三件，回到可变张数的记录册。
 	counter = bool(cur.get("earth_select", false)) and ids.size() == 3
 	steps.visible = qual and not converting and not seed_pick
 	if steps.visible:
@@ -628,7 +628,7 @@ func _dress(p_look: StringName) -> void:
 	if journal:
 		var paper := StyleBoxEmpty.new()
 		paper.content_margin_top = 12
-		heading.add_theme_stylebox_override("panel", paper)
+		UiTheme.box_panel(heading, paper)
 	else:
 		heading.remove_theme_stylebox_override("panel")
 	# 有重选等操作栏时，仍给完整的第一排和探出牌面的织带留足高度。
@@ -918,8 +918,7 @@ func _draw_counter() -> void:
 func _basket(btn: Button, art: PickArt, caption: String) -> void:
 	btn.custom_minimum_size = Vector2(308, 330)
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
-		btn.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	btn.theme_type_variation = UiTheme.BUTTON_ART
 	art.place_in_basket()
 	btn.add_child(art)
 	var tag := UiTheme.fixed_color(UiTheme.make_display(caption, 30), Color("482712"))
@@ -930,11 +929,7 @@ func _basket(btn: Button, art: PickArt, caption: String) -> void:
 	tag.clip_text = true
 	btn.add_child(tag)
 	tag.ready.connect(func():
-		var font := tag.get_theme_font(&"font")
-		var px := 30
-		while px > NAME_MIN and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > 146:
-			px -= 1
-		tag.add_theme_font_size_override("font_size", px)
+		fit_name(tag, 146.0, 30)
 		tag.size = Vector2(146, 54)
 		tag.position = Vector2(81, 255))
 
@@ -986,10 +981,10 @@ func _hold_mark(btn: Control, text: String) -> void:
 
 
 ## 牌名只占一行：太长（英文、大字号）就缩小，几张牌的分隔线才对得上
-static func fit_name(title: Label, room: float) -> void:
+static func fit_name(title: Label, room: float, most: int = 999) -> void:
 	title.remove_theme_font_size_override("font_size")
 	var font := title.get_theme_font(&"font")
-	var px := title.get_theme_font_size(&"font_size")
+	var px := mini(title.get_theme_font_size(&"font_size"), most)
 	while px > NAME_MIN and font.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
 		px -= 1
 	title.add_theme_font_size_override("font_size", px)
