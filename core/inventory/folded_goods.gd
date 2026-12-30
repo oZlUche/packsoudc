@@ -60,6 +60,12 @@ static func restore(inst: ItemInstance) -> void:
 	_shrink(inst)
 
 
+## 折着的 [param inst] 刚换成没折的定义：重新缩成一格
+static func refold(inst: ItemInstance) -> void:
+	if held(inst) and inst.def != null and not inst.def.has_meta(FLAT):
+		_shrink(inst)
+
+
 static func _shrink(inst: ItemInstance) -> void:
 	var flat := inst.def
 	var small := flat.duplicate() as ItemDef
