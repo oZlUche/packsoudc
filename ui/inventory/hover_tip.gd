@@ -775,8 +775,8 @@ class TipWindow extends PanelContainer:
 		var edge := HoverTip.DIAL_EDGE
 		var white := HoverTip.DIAL_ARC
 		var needle := [Vector2(0, 2), Vector2(0, 10)]
-		draw_line(needle[0], needle[1], edge, 3.5, true)
-		draw_line(needle[0], needle[1], Color("c8c2b6"), 1.5, true)
+		draw_line(needle[0], needle[1], edge, 5.0, true)
+		draw_line(needle[0], needle[1], white, 3.0, true)
 		var plate := PackedVector2Array([Vector2(-6, 0), Vector2(6, 0), Vector2(5, 3), Vector2(-5, 3)])
 		var neck := PackedVector2Array([Vector2(-2.5, -5), Vector2(2.5, -5), Vector2(2, 0), Vector2(-2, 0)])
 		for poly in [plate, neck]:
