@@ -239,7 +239,7 @@ static func _wane(lv: LevelModule, wither: int) -> void:
 	lv.god_state[AXES_KEY] = axes
 
 
-## 收获：身上每 every 层新生，地上掉一件自然系道具
+## 收获：身上每 every 层新生抽一件自然系道具，掉在地上。最多掉 most 件，抽多了只留最稀有的（作者 12-30：不用一件件捡，打得越久拿得越好）
 static func _harvest(lv: LevelModule, renewal: int) -> void:
 	if not lv.has_card(HARVEST) or renewal <= 0:
 		return
@@ -252,8 +252,17 @@ static func _harvest(lv: LevelModule, renewal: int) -> void:
 	var defs := NatureGifts.pool(run, NatureGifts.NATURE)
 	var w := NatureGifts.weights_of(lv, src, NatureGifts.WEIGHTS_WIDE)
 	var floor_r := roundi(lv.card_value(src, "floor", 0.0))
+	var got: Array[ItemDef] = []
 	for i in n:
-		NatureGifts.give(run, NatureGifts.roll(defs, w, NatureGifts.rng_for(run, "harvest"), floor_r), true)
+		var def := NatureGifts.roll(defs, w, NatureGifts.rng_for(run, "harvest"), floor_r)
+		if def != null:
+			got.append(def)
+	var most := maxi(1, roundi(lv.card_value(src, "most", 12.0)))
+	if got.size() > most:
+		got.sort_custom(func(a: ItemDef, b: ItemDef) -> bool: return a.rarity > b.rarity)
+		got.resize(most)
+	for def in got:
+		NatureGifts.give(run, def, true)
 #endregion
 
 

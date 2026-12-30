@@ -43,6 +43,13 @@ func _init(card_id: String, icon: Texture2D, icon_ink: Color, _look: StringName,
 	_icon_ink = icon_ink
 
 
+func place_in_basket() -> void:
+	_framed = false
+	size = Vector2(226, 226)
+	pivot_offset = size * 0.5
+	position = Vector2(154, 138) - pivot_offset
+
+
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	if item_face != null:

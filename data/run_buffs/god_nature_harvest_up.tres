@@ -10,6 +10,7 @@
 script = ExtResource("2_nejbs")
 values = {
 "every": 30,
+"most": 12,
 "floor": 1
 }
 

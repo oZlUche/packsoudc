@@ -8,7 +8,8 @@
     {
       "type": "god_card",
       "values": {
-        "every": 40
+        "every": 40,
+        "most": 12
       }
     }
   ]
