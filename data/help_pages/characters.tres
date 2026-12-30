@@ -26,7 +26,7 @@ text = "角色的基础属性、起始背包和技能各不相同。科技对每
 
 {b}行商{/b}带一只分栏货箱，接单送货赚钱。普通敌人能绕开，猎手能用钱打发，赚够了还能付钱让首领放行。
 
-{b}驯兽师{/b}带着兽栏和一只焰狼崽。打赢野兽后，可以不要战利品，带走它的幼崽。
+{b}驯兽师{/b}带着兽栏和一只炉灰耳。打赢野兽后，可以不要战利品，带走它的幼崽。
 
 {b}园丁{/b}每到一处，头一次搜索至少能搜到一件能播种的作物。背包和装备要自己带。
 
@@ -50,7 +50,7 @@ texts = {
 
 {b}The Merchant{/b} hauls goods in a divided crate for pay, walks around ordinary foes and pays off hunters. With enough earned, even the boss can be paid to step aside.
 
-{b}The Beast Tamer{/b} starts with a kennel and an ember pup. After beating a beast, you may leave the spoils and take its cub.
+{b}The Beast Tamer{/b} starts with a kennel and Ash-Ear. After beating a beast, you may leave the spoils and take its cub.
 
 {b}The Gardener{/b} always finds at least one plantable crop on the first search at each place. Bring your own bag and gear.
 
