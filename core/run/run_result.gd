@@ -292,7 +292,9 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	for inst: ItemInstance in actual:
 		match String(r.destinations.get(inst.uid, {}).get("target", "")):
 			"sacrificed":
-				r.sacrifice_items.append(inst)
+				for unit in preload("res://core/run/scavenger_bundle.gd").unpack(inst):     # CHK-1225-152：打捆的拆回原件
+					r.sacrifice_items.append(unit)
+					r.destinations[unit.uid] = r.destinations[inst.uid] if unit.uid == inst.uid else state.item_sources.get(str(unit.uid), {"source": "found"}).merged({"target": "sacrificed"}, true)
 			"homed":
 				r.homed_items.append(inst)
 			"box_used":

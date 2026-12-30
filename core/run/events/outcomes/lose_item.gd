@@ -38,7 +38,7 @@ func apply(ctx: EventContext) -> void:
 			else:
 				ctx.items_lost.append(Names.of(inst.def))     # 地上放不下（不该发生）：照实记丢了
 			continue
-		if (chosen["from"] as ItemContainer).remove(inst.uid) != null:
+		if preload("res://core/run/scavenger_bundle.gd").take_one(chosen["from"] as ItemContainer, inst.uid) != null:     # CHK-1225-150
 			ctx.items_lost.append(Names.of(inst.def))
 
 

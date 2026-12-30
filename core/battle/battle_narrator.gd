@@ -480,7 +480,10 @@ class _Narration:
 			return
 		var buff := _buff(e.get_name(&"buff"))
 		var total := e.get_int(&"stacks")
-		if _last.is_empty() or int(_last["uid"]) <= 0:
+		var good: BuffDef = result.buffs.get(e.get_name(&"buff"), null)
+		# 挨打时自己攒的增益（【怒气】【困兽】）不是对手那件给的
+		var own := good != null and not good.is_debuff and not _last.is_empty() and int(_last["side"]) != e.side
+		if own or _last.is_empty() or int(_last["uid"]) <= 0:
 			_alone(i, e, UiText.t("log.stacked") % [_who(e.side), delta, buff, total])
 			return
 		var g := _last

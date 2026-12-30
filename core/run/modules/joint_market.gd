@@ -58,7 +58,7 @@ static func swaps(run: RunState, tier: int, given: Array[ItemInstance]) -> Array
 	var out: Array[StringName] = []
 	if shop(run) == null or not fits(tier, given):
 		return out
-	var worth := ItemValue.of_instance(given[0]) + ItemValue.of_instance(given[1])
+	var worth := ItemValue.unit_of(given[0]) + ItemValue.unit_of(given[1])     # 一捆只交一件
 	var pool: Array[StringName] = []
 	for id in run.items.ids():
 		if is_crop(run.items.get_def(id)) and Nursery.why_not_seed(run.meta, run.items.get_def(id)) == "":
@@ -88,7 +88,7 @@ static func swap(run: RunState, tier: int, uids: Array[int], want: StringName) -
 	if not swaps(run, tier, given).has(want):
 		return null
 	for inst: ItemInstance in given:
-		run.board.remove(inst.uid)
+		preload("res://core/run/scavenger_bundle.gd").take_one(run.board, inst.uid)
 	var fresh := ItemInstance.create(run.items.get_def(want), 0)
 	run.storage.insert(fresh)
 	run.refresh_encumbrance()

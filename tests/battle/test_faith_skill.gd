@@ -228,6 +228,28 @@ static func run_crit_cards(t: TestCase) -> void:
 			weapon_dmg += e.get_int(&"amount")
 	t.eq(weapon_dmg, 0, "格挡 20 挡光了 10 点的武器")
 	t.check(not extra.is_empty() and extra.all(func(a: int) -> bool: return a == StatMath.from_float(5.0)), "再打的那一下不吃格挡，5 点全中（%s）" % str(extra.slice(0, 3)))
+	# 114：武器那一下已经乘过【锋锐】，补的这一下不再乘第二次
+	var keen := _me({"soft_pct": 50.0}, 0.0, true, 1.0)
+	var sharpen := AbilityRule.new()
+	sharpen.trigger = OnBattleStart.new()
+	sharpen.cadence = Always.new()
+	var up := ShiftAxis.new()
+	up.target = CombatEffect.Target.SELF
+	up.axis = StatAxes.PHYSICAL_DAMAGE
+	up.delta = 10
+	sharpen.effects = [up]
+	keen.set_rules = keen.set_rules + ([sharpen] as Array[AbilityRule])
+	var blow := 0
+	var pairs := 0
+	for raw in BattleSim.run(keen, _dummy(), _rng(5), 6.0).log:
+		var e := raw as BattleEvent
+		if e.name != BattleEvent.DAMAGE or e.side != 1:
+			continue
+		if e.get_int(&"uid") != 0:
+			blow = e.get_int(&"raw")
+		elif blow > StatMath.from_float(10.0):
+			pairs += int(absi(e.get_int(&"raw") * 2 - blow) <= 4)
+	t.check(pairs > 0, "有【锋锐】时，补的一下还是武器那一下的 50%%（%d 次）" % pairs)
 	var poise := BattleSim.run(_me({"poise_sec": 1.0, "poise_pct": 50.0}), _dummy(), _rng(5), 10.0)
 	var got := false
 	var spent := false

@@ -17,6 +17,7 @@ const ICON := 0.67     # 图标占圆章几成
 
 ## 牌名遮住下沿多高：占位的圆章放在露出来的那块正中
 var covered := 0.0
+var item_face: Texture2D
 var _framed := true
 var _upgraded := false
 var _temple := false
@@ -44,7 +45,13 @@ func _init(card_id: String, icon: Texture2D, icon_ink: Color, _look: StringName,
 
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
-	if _face != null:
+	if item_face != null:
+		# 甄选的材料有横有竖，在牌名上方完整显示。
+		var space := size - Vector2(0, covered)
+		var full := item_face.get_size()
+		var fit := full * minf(space.x / full.x, space.y / full.y) * 0.88
+		draw_texture_rect(item_face, Rect2((space - fit) * 0.5, fit), false)
+	elif _face != null:
 		var full := _face.get_size()
 		# 开局六列的窄牌也保留插画两侧的留白。
 		var scale_x := size.x / full.x

@@ -452,5 +452,6 @@ static func from_save(s: RunState, d: Dictionary, items: ItemDatabase) -> void:
 	s.parcel_trip = trip
 	var box: Variant = d.get("parcel_box", null)
 	if box is Dictionary and items != null:
-		s.parcel_box = GridInventory.from_dict(box, items)
+		var size: Array = (box as Dictionary).get("size", [8, 6])
+		s.parcel_box = GridInventory.from_dict(box, items, Vector2i(int(size[0]), int(size[1])))     # CHK-1225-154：给了大小，原位放不下的找空位、加行，不丢
 #endregion

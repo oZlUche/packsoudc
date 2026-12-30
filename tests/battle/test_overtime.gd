@@ -228,7 +228,21 @@ static func run_axes(t: TestCase) -> void:
 	t.eq(me.stat(BattleStats.REGEN_HP), _sec(3.0), "回血轴是固定值：+3 / 秒")
 	me.shift_axis(StatAxes.REGEN_HP_PCT, 2)
 	t.eq(me.stat(BattleStats.REGEN_HP), _sec(5.0), "按上限回血：100 × 2% = +2 / 秒")
+	var cap: int = StatMath.mul(me.stat(BattleStats.MAX_HP), _sec(0.02))
+	me.shift_axis(StatAxes.MAX_HP, 50)     # 115：【再生】先挂上、上限后加，也按加过的上限算
+	t.eq(me.stat(BattleStats.REGEN_HP), _sec(3.0) + StatMath.mul(me.stat(BattleStats.MAX_HP), _sec(0.02)), "上限变了，按新的上限回血")
+	t.check(StatMath.mul(me.stat(BattleStats.MAX_HP), _sec(0.02)) > cap, "上限确实变高了")
 	t.eq(StatAxes.name_of(StatAxes.ATTACK_SPEED, 1), "加速", "正名")
+
+	# 113：解毒只看拿得掉的 —— 层数最多的那种全被保住（凝毒）时，改拿别的减益
+	var buffs := ContentLibrary.buffs()
+	me.guard_buff(ctx, buffs[&"poison"], 9)
+	me.apply_buff(buffs[&"bleed"], 3, 0)
+	var cure := RemoveStatus.new()
+	cure.any_debuff = true
+	cure.stacks = 2
+	cure.apply(RuleContext.create(ctx, me, null))
+	t.eq([me.stacks_of(&"poison"), me.stacks_of(&"bleed")], [9, 1], "凝毒拿不掉，去掉 2 层流血")
 	t.eq(StatAxes.name_of(StatAxes.ATTACK_SPEED, -1), "减速", "负名")
 
 	var shift := ShiftAxis.new()

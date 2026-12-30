@@ -4,6 +4,7 @@
 class_name HandWarmer
 extends RefCounted
 
+const Bundle := preload("res://core/run/scavenger_bundle.gd")
 const REASON := &"hand_warmer"
 
 
@@ -39,7 +40,10 @@ static func spare(run: RunState, nth: int, commit: bool) -> bool:
 		return false
 	var fuel := fuel_of(run)
 	if not commit:
-		return nth < BootsRun.rain_left(run) + fuel.size()
+		return nth < BootsRun.rain_left(run) + fuel.reduce(func(n: int, it: ItemInstance) -> int: return n + Bundle.units(it), 0)
 	if BootsRun.spend_rain(run):     # FUSE-01：踩水靴先抵，烧的留到后面
 		return true
-	return not fuel.is_empty() and run.destroy_item(fuel[0], run.board, REASON)
+	var one: ItemInstance = Bundle.take_one(run.board, fuel[0].uid) if not fuel.is_empty() else null     # CHK-1225-150：一捆只烧一件
+	if one != null:
+		run.item_destroyed.emit(one, REASON)
+	return one != null

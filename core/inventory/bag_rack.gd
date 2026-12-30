@@ -111,6 +111,18 @@ func load_tunes(d: Variant) -> void:
 			BagTune.normalize(inst)
 
 
+## 上了锁的包 uid；没有 = 空（不写键）
+func locks_to_save() -> Array:
+	return _list.filter(func(i: ItemInstance) -> bool: return bool(i.state.get(ItemInstance.LOCKED_KEY, false))).map(func(i: ItemInstance) -> int: return i.uid)
+
+
+func load_locks(d: Variant) -> void:
+	for uid in d if d is Array else []:
+		var inst := get_item(int(uid))
+		if inst != null:
+			inst.set_locked(true)
+
+
 ## 各种包几只：包 id（字符串）→ 只数，按 [method kinds] 的顺序
 func counts() -> Dictionary:
 	var out := {}

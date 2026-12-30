@@ -77,7 +77,7 @@ static func muffle(run: RunState, node: MapNode) -> bool:
 	if not will_ring(node) or not _here(run, node):
 		return false
 	var inst := cloth(run)
-	if inst == null or run.board.remove(inst.uid) == null:
+	if inst == null or preload("res://core/run/scavenger_bundle.gd").take_one(run.board, inst.uid) == null:
 		return false
 	put(node, "muffled", true)
 	return true
