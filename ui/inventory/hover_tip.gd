@@ -33,6 +33,8 @@ const TERM_SEC := 0.25
 ## 286 测试 11-07：带配方词的窗没钉住时，鼠标从道具挪进窗里要过一条缝（格子边到窗边几像素）—— 窗四周这么宽也算「在窗里」
 const RECIPE_BRIDGE_PX := 16.0
 const AWAY_SEC := 0.4
+## 道具窗太长时中间那块最短收到多高
+const SCROLL_MIN_HEIGHT := 32.0
 const MAX_DEPTH := 3
 ## 钉住进度线（作者 12-05 选 A：2 px 黄铜线压在铜框、金框上看不出）：米白亮芯 + 外面一圈暗边 + 线头一个光点
 const RING_WIDTH := 3.5
@@ -85,6 +87,11 @@ class TipWindow extends PanelContainer:
 	var head: RichTextLabel
 	var sep: ColorRect
 	var body: RichTextLabel
+	## 名字行与脚注之间的各小节都在 main 里；窗比屏幕高时 scroll 收短、里面滚（[method limit_height]），平时不滚、照内容高。
+	## scroll_box 只为滚动时往右多让出滚动条的宽，字的折行不变
+	var scroll_box: MarginContainer
+	var scroll: ScrollContainer
+	var main: VBoxContainer
 	## 417（作者 11-28 选 B）：武器的「战斗」小节（带字虚线 + 两列行），在分隔线下、正文前
 	var fight_dash: HBoxContainer
 	var fight_title: RichTextLabel
@@ -216,19 +223,30 @@ class TipWindow extends PanelContainer:
 		sep.custom_minimum_size = Vector2(width, 1)
 		sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(sep)
+		scroll_box = MarginContainer.new()
+		scroll_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(scroll_box)
+		scroll = ScrollContainer.new()
+		scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll_box.add_child(scroll)
+		main = UiTheme.vbox(6)
+		main.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(main)
 		fight_dash = titled_dash(width)
 		fight_title = fight_dash.get_child(1) as RichTextLabel
-		col.add_child(fight_dash)
+		main.add_child(fight_dash)
 		fight_body = _rich(width)
-		col.add_child(fight_body)
+		main.add_child(fight_body)
 		pot_dash = titled_dash(width)
 		pot_title = pot_dash.get_child(1) as RichTextLabel
-		col.add_child(pot_dash)
+		main.add_child(pot_dash)
 		pot_body = _rich(width)
-		col.add_child(pot_body)
+		main.add_child(pot_body)
 		honor_box = PanelContainer.new()
 		honor_box.theme_type_variation = UiTheme.PANEL_HONOR
-		col.add_child(honor_box)
+		main.add_child(honor_box)
 		var honor_row := UiTheme.hbox(6)
 		honor_box.add_child(honor_row)
 		honor_icon = _rich(HoverTip.scaled(66))
@@ -251,26 +269,27 @@ class TipWindow extends PanelContainer:
 		honor_remaining = _rich(0)
 		progress_column.add_child(honor_remaining)
 		body = _rich(width)
-		col.add_child(body)
+		main.add_child(body)
 		affix_dash = titled_dash(width)
-		col.add_child(affix_dash)
+		main.add_child(affix_dash)
 		affix_body = _rich(width)
-		col.add_child(affix_body)
+		main.add_child(affix_body)
 		faith_dash = titled_dash(width)
 		faith_title = faith_dash.get_child(1) as RichTextLabel
-		col.add_child(faith_dash)
+		main.add_child(faith_dash)
 		faith_body = _rich(width)
-		col.add_child(faith_body)
+		main.add_child(faith_body)
 		recipe_dash = titled_dash(width)
 		recipe_title = recipe_dash.get_child(1) as RichTextLabel
-		col.add_child(recipe_dash)
+		main.add_child(recipe_dash)
 		recipe_body = _rich(width)
-		col.add_child(recipe_body)
+		main.add_child(recipe_body)
 		source_dash = titled_dash(width)
-
-		col.add_child(source_dash)
+		main.add_child(source_dash)
 		source_body = _rich(width)
-		col.add_child(source_body)
+		main.add_child(source_body)
+		for part in main.get_children():
+			(part as Control).visibility_changed.connect(_sync_scroll_box)
 		_hide_faith()
 		foot_sep = dashed(width)
 		col.add_child(foot_sep)
@@ -329,13 +348,36 @@ class TipWindow extends PanelContainer:
 		row.add_child(right)
 		return row
 
-	func restore_body_height() -> void:
-		body.fit_content = true
-		body.scroll_active = false
-		body.custom_minimum_size.y = 0
+	## 一个小节都没有时整块藏起，不多占一道行距
+	func _sync_scroll_box() -> void:
+		scroll_box.visible = main.get_children().any(func(c: Node) -> bool: return (c as Control).visible)
+
+	func restore_height() -> void:
+		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED     # 不滚时照内容撑高
+		scroll.clip_contents = false
+		scroll.custom_minimum_size.y = 0
+		scroll.scroll_vertical = 0
+		scroll_box.remove_theme_constant_override("margin_right")
+
+	func scrolls() -> bool:
+		return scroll.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED
+
+	## 道具窗比 [param max_height] 高：只收短中间那块、里面自己滚，名字、价格、重量和按钮都留着；放得下就照原样
+	func limit_height(max_height: float) -> void:
+		if not item_mode:
+			return
+		var room := floorf(max_height - (get_minimum_size().y - scroll_box.get_combined_minimum_size().y))
+		if not scroll_box.visible or main.get_combined_minimum_size().y <= room:
+			if scrolls():
+				restore_height()
+			return
+		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+		scroll.clip_contents = true
+		scroll.custom_minimum_size.y = maxf(HoverTip.SCROLL_MIN_HEIGHT, room)
+		scroll_box.add_theme_constant_override("margin_right", -ceili(scroll.get_v_scroll_bar().get_combined_minimum_size().x))
 
 	func _hide_faith() -> void:
-		restore_body_height()
+		restore_height()
 		if uses != null:
 			uses.show_for(null)
 		header_tags.hide()
@@ -478,7 +520,7 @@ class TipWindow extends PanelContainer:
 
 	## 170：道具说明分块
 	func set_item(full: Dictionary) -> void:
-		restore_body_height()
+		restore_height()
 		item_mode = true
 		frame_rarity = clampi(int(full.get("rarity", -1)), -1, ItemTooltip.RARITY_NAMES.size() - 1)
 		painting.visible = frame_rarity >= 0
@@ -820,7 +862,8 @@ class TipWindow extends PanelContainer:
 
 	## Grow the window by less than one side-rail period so the rails end on a
 	## whole period instead of being stretched to fit.
-	func snap_frame_height() -> void:
+	## 凑整后会超过 [param max_height] 就不凑，边栏略微拉长
+	func snap_frame_height(max_height: float) -> void:
 		var h := 0.0
 		if item_mode and frame_rarity >= 0:
 			var base := get_minimum_size()
@@ -828,7 +871,7 @@ class TipWindow extends PanelContainer:
 			var bottom := col.position.y + title_inset.position.y + title_inset.size.y
 			frame.layout(frame_rarity, Vector2(maxf(size.x, base.x), base.y), title_width, bottom)
 			_frame_layout_key = Vector4(-1, -1, -1, -1)
-			h = base.y + frame.height_slack
+			h = minf(base.y + frame.height_slack, maxf(base.y, max_height))
 		if absf(custom_minimum_size.y - h) > 0.01:
 			custom_minimum_size.y = h
 			reset_size()
@@ -934,6 +977,8 @@ func _new_window(depth: int, width: float) -> TipWindow:
 	w.depth = depth
 	add_child(w)
 	_windows.append(w)
+	if depth > 0:
+		w.minimum_size_changed.connect(_queue_refit)     # 子窗一样：排版完再缩、再限高
 	return w
 
 
@@ -1351,24 +1396,26 @@ func _refit() -> void:
 	if not _panel.visible:
 		return
 	var at := _panel.position
+	var height := get_viewport_rect().size.y
 	_shrink_to_text()
+	_panel.limit_height(height)
 	_panel.reset_size()
-	_panel.snap_frame_height()
+	_panel.snap_frame_height(height)
 	if _panel.pinned:
 		_panel.position = at
-		var height := get_viewport_rect().size.y
-		if _panel.honor_box.visible or (_panel.item_mode and _panel.size.y > height):     # 比屏幕还高：正文收短、里面能滚
-			if _panel.size.y > height:
-				var available := maxf(32.0, _panel.body.size.y - (_panel.size.y - height) - 4.0)
-				_panel.body.fit_content = false
-				_panel.body.scroll_active = true
-				_panel.body.custom_minimum_size.y = available
-				_panel.reset_size()
-				_panel.snap_frame_height()
+		if _panel.item_mode:     # 钉住后展开的内容伸出屏幕：往回挪进来
 			var top := -global_position.y
-			_panel.position.y = clampf(at.y, top, maxf(top, top + get_viewport_rect().size.y - _panel.size.y))
+			_panel.position.y = clampf(at.y, top, maxf(top, top + height - _panel.size.y))
 	else:
 		_place(_last_at)
+	var open := windows()
+	for i in range(1, open.size()):
+		var w := open[i]
+		if w.item_mode:
+			w.limit_height(height)
+			w.reset_size()
+			w.snap_frame_height(height)
+		_place_child(w, open[i - 1])
 
 
 ## 185：只写文字的主窗按内容收窄（[constant MIN_WIDTH]～[constant MAX_WIDTH]）；道具窗、下面挂了控件的不收
@@ -1565,6 +1612,7 @@ func pin(w: TipWindow) -> void:
 	if not w.pinned:
 		w.show_pinned_details()
 	w.pinned = true
+	_queue_refit()     # 中间那块已经收短时，换字不会改最小尺寸，这里自己重排
 	w.dwell = PIN_DELAY_SEC + PIN_SEC
 	_away = 0.0
 	w.pop_pin()
