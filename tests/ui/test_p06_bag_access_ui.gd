@@ -127,7 +127,7 @@ static func frame_setup_box_note(t: TestCase, root: Window) -> void:
 		t.check(note.visible, "%s：有匣：露出来" % lang)
 		t.eq(note.get_parsed_text(), UiText.t("setup.box_empty") % name_, "%s：空匣那句" % lang)
 		if lang == "zh":
-			t.eq(note.get_parsed_text(), "当前没有可保护的物品，战败仍会消耗牺牲匣", "空匣原话")
+			t.eq(note.get_parsed_text(), "暂无可保护的物品，战败仍会消耗牺牲匣", "空匣原话")
 		var item := ItemInstance.create(_small_def(flow))
 		item.uid = flow.meta.allocate_uid()
 		t.check(_put_in(setup.board, item, box), "%s：匣里放一件" % lang)
