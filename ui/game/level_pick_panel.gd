@@ -751,7 +751,7 @@ func _advance_card(entry_index: int, ids: Array[StringName]) -> Control:
 	if not scavenger:
 		raw = UiText.pick({"zh":"点开并排预览【并联】与【串联】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Parallel and Series. Only the chosen direction uses this mutation."})
 	# 入口只负责打开选择，不继承任一方向的细则、关键词或当前值。
-	var sheet := add_sheet(btn, title, plain_body(raw), UiText.pick({"zh":"点开预览", "en":"Open preview"}))
+	var sheet := add_sheet(btn, title, plain_body(raw), UiText.pick({"zh":"点开预览", "en":"Open preview"}), cid)
 	sheet.finish("", {})
 	var ribbon := btn.get_node_or_null("Ribbon") as Control
 	if ribbon != null and ribbon.get_child_count() > 0:
@@ -872,7 +872,7 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	if held != "":
 		_hold_mark(btn, held)
 	var body := _body(cid, level.card_face(cid))
-	var sheet := add_sheet(btn, card_title, body, _layer_text(cid))
+	var sheet := add_sheet(btn, card_title, body, _layer_text(cid), cid)
 	var replaces_now := false
 	var replaces_preview := false
 	if journal:
@@ -1002,8 +1002,9 @@ static func band_shade() -> GradientTexture2D:
 
 
 ## 给 [param card] 备一页说明
-func add_sheet(card: Control, title_text: String, body: RichTextLabel, layer_text: String) -> PickSheet:
-	var sheet := PickSheet.new(title_text, body, layer_text, journal)
+func add_sheet(card: Control, title_text: String, body: RichTextLabel, layer_text: String, cid: StringName = &"") -> PickSheet:
+	var ribbon := _ribbon_of(String(level.rules().kind_of(cid))) if journal and cid != &"" else "attr"
+	var sheet := PickSheet.new(title_text, body, layer_text, journal, ribbon)
 	sheet.visible = false
 	card.set_meta(&"sheet", sheet)
 	_side.add_child(sheet)

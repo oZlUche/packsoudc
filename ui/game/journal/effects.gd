@@ -172,21 +172,21 @@ func _stat(caption: String, at: Callable) -> void:
 
 func _rule() -> void:
 	var rule := ColorRect.new()
-	rule.color = Color("dab3f580")
+	rule.color = Color("c4a47b60")
 	rule.custom_minimum_size = Vector2(_width, 1.3)     # 界面缩小到 0.8 倍时，1 像素的线会落空
 	var slot := CenterContainer.new()
-	slot.custom_minimum_size.y = 15
+	slot.custom_minimum_size.y = 10
 	slot.add_child(rule)
 	add_child(slot)
 
 
 func _condition(text: String) -> void:
-	_text(text, 18)
+	_text(text, 20)
 	_rule()
 
 
 func _note(text: String) -> void:
-	_text(text, 16)
+	_text(text, 18)
 
 
 func _text(text: String, px: int) -> void:
@@ -197,7 +197,7 @@ func _text(text: String, px: int) -> void:
 
 
 func _row(caption: String, old: String, result: String, minor := false) -> void:
-	var px := 17 if minor else 21
+	var px := 19 if minor else preload("res://ui/game/journal/slip.gd").FONT_SIZE
 	var row := UiTheme.hbox(ARROW_GAP)
 	row.size.x = _width
 	row.custom_minimum_size.y = UiTheme.sz(28 if minor else 35)
