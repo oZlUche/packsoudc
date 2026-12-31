@@ -5,8 +5,11 @@ class_name PickSheet
 extends BoxContainer
 
 const WIDTH := 336.0
-const SLIP_WIDTH := 304.0
+const SLIP_WIDTH := 336.0
 const GAP := 8
+const Slip := preload("res://ui/game/journal/slip.gd")
+const SLIP_PAD := 15
+const SLIP_TERM_PAD := 10
 const TITLE := 32
 const TERM_PAD := 12
 const TERM_SIZE := 17
@@ -22,34 +25,39 @@ var _paper: PanelContainer
 var _terms: VBoxContainer
 var _progress := 0.0
 var _journal: bool
+var _ribbon: String
 var _effects: VBoxContainer
 var _width := WIDTH
 
 
-func _init(p_title: String, p_body: RichTextLabel, p_layer: String, journal := false) -> void:
+func _init(p_title: String, p_body: RichTextLabel, p_layer: String, journal := false, ribbon := "attr") -> void:
 	_journal = journal
+	_ribbon = ribbon
 	if journal:
 		_width = SLIP_WIDTH
 		p_body.custom_minimum_size.x = _width
 		p_body.set_meta(&"journal_slip", true)
 	name = "Sheet"
 	vertical = true
-	add_theme_constant_override("separation", GAP)
+	UiTheme.spacing(self, 5 if journal else GAP)
 	_paper = PanelContainer.new()
 	_paper.name = "Paper"
 	_paper.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var box := StyleBoxEmpty.new()
-	box.set_content_margin_all(LevelPickPanel.TIP_PAD)
+	box.set_content_margin_all(SLIP_PAD if journal else LevelPickPanel.TIP_PAD)
+	if journal:
+		box.content_margin_top = 10
+		box.content_margin_bottom = 12
 	UiTheme.box_panel(_paper, box)
 	UiTheme.set_tone(_paper, UiTheme.TONE_DARK if journal else UiTheme.TONE_LIGHT)
 	if journal:
-		_paper.draw.connect(preload("res://ui/game/journal/slip.gd").paper.bind(_paper))
+		_paper.draw.connect(Slip.paper.bind(_paper, _ribbon))
 	else:
 		_paper.draw.connect(func(): PickCardTrim.paper(_paper))
 	add_child(_paper)
-	_page = UiTheme.vbox(GAP)
+	_page = UiTheme.vbox(4 if journal else GAP)
 	_paper.add_child(_page)
-	title = UiTheme.make_display(p_title, 30 if journal else TITLE)
+	title = UiTheme.make_display(p_title, Slip.FONT_SIZE if journal else TITLE)
 	title.name = "Title"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.clip_text = true
@@ -66,10 +74,17 @@ func _init(p_title: String, p_body: RichTextLabel, p_layer: String, journal := f
 		head.add_child(title)
 	else:
 		_page.add_child(title)
-	var rule := PickCardTrim.Rule.new()
-	rule.name = "Rule"
-	rule.custom_minimum_size = Vector2(_width, 8.0)
-	_page.add_child(rule)
+	if journal:
+		var hairline := ColorRect.new()
+		hairline.name = "Rule"
+		hairline.color = Color("c4a47b80")
+		hairline.custom_minimum_size = Vector2(_width, 1.3)
+		_page.add_child(hairline)
+	else:
+		var rule := PickCardTrim.Rule.new()
+		rule.name = "Rule"
+		rule.custom_minimum_size = Vector2(_width, 8.0)
+		_page.add_child(rule)
 	body = p_body
 	UiTheme.set_tone(body, UiTheme.TONE_DARK if journal else UiTheme.TONE_LIGHT)
 	if journal:
@@ -80,7 +95,7 @@ func _init(p_title: String, p_body: RichTextLabel, p_layer: String, journal := f
 	UiTheme.set_tone(value, UiTheme.TONE_LIGHT)
 	_page.add_child(value)
 	LevelPickPanel.lay_body(body, LevelPickPanel.BODY_SIZE, value, LevelPickPanel.BODY_SIZE)
-	layer = UiTheme.make_label(p_layer, 30 if journal and p_layer.is_valid_ascii_identifier() else LevelPickPanel.LAYER_SIZE, LevelPickPanel.LAYER_INK)     # 层数跟牌名一样大；「留到下一次」这类字照旧小一号
+	layer = UiTheme.make_label(p_layer, Slip.FONT_SIZE if journal and p_layer.is_valid_ascii_identifier() else LevelPickPanel.LAYER_SIZE, LevelPickPanel.LAYER_INK)     # 层数跟牌名一样大；「留到下一次」这类字照旧小一号
 	if journal:
 		UiTheme.fixed_color(layer, Color("ddc7aa"))
 	layer.name = "Layer"
@@ -137,19 +152,22 @@ func finish(fine: String, terms: Dictionary) -> void:
 ## 一个关键词：深底，和别处的说明窗一样
 func _term(parts: Dictionary) -> PanelContainer:
 	var plate := PanelContainer.new()
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color("2c2620")
-	box.border_color = PickCardTrim.BRONZE
-	box.set_border_width_all(1)
+	var pad := SLIP_TERM_PAD if _journal else TERM_PAD
+	var inset := SLIP_PAD if _journal else LevelPickPanel.TIP_PAD
 	if _journal:
-		box.bg_color = Color("403329")
-		box.border_color = Color("bb8752")
-		box.border_width_left = 4
-		box.shadow_size = 5
-	box.set_content_margin_all(TERM_PAD)
-	UiTheme.box_panel(plate, box)
+		var empty := StyleBoxEmpty.new()
+		empty.set_content_margin_all(pad)
+		UiTheme.box_panel(plate, empty)
+		plate.draw.connect(Slip.paper.bind(plate, _ribbon, true))
+	else:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color("2c2620")
+		box.border_color = PickCardTrim.BRONZE
+		box.set_border_width_all(1)
+		box.set_content_margin_all(pad)
+		UiTheme.box_panel(plate, box)
 	UiTheme.set_tone(plate, UiTheme.TONE_DARK)
-	plate.add_child(UiTheme.rich_block(_width + (LevelPickPanel.TIP_PAD - TERM_PAD) * 2.0, 16 if _journal else TERM_SIZE, String(parts["bb"])))
+	plate.add_child(UiTheme.rich_block(_width + (inset - pad) * 2.0, 16 if _journal else TERM_SIZE, String(parts["bb"])))
 	return plate
 
 
@@ -166,9 +184,7 @@ func fit(height: float) -> void:
 	var room_for_title := _width
 	if layer.visible and layer.get_parent() == title.get_parent():
 		room_for_title -= layer.get_combined_minimum_size().x + GAP
-	LevelPickPanel.fit_name(title, room_for_title)
-	if _journal:
-		title.add_theme_font_size_override("font_size", mini(UiTheme.sz(30), title.get_theme_font_size(&"font_size")))
+	LevelPickPanel.fit_name(title, room_for_title, UiTheme.sz(Slip.FONT_SIZE) if _journal else 999)
 	var now := find_child("NowText", true, false) as RichTextLabel
 	if now != null:
 		LevelPickPanel.lay_now(now, LevelPickPanel.NOW_SIZE)
