@@ -22,6 +22,7 @@ var _paper: PanelContainer
 var _terms: VBoxContainer
 var _progress := 0.0
 var _journal: bool
+var _effects: VBoxContainer
 var _width := WIDTH
 
 
@@ -40,7 +41,7 @@ func _init(p_title: String, p_body: RichTextLabel, p_layer: String, journal := f
 	var box := StyleBoxEmpty.new()
 	box.set_content_margin_all(LevelPickPanel.TIP_PAD)
 	UiTheme.box_panel(_paper, box)
-	UiTheme.set_tone(_paper, UiTheme.TONE_LIGHT)
+	UiTheme.set_tone(_paper, UiTheme.TONE_DARK if journal else UiTheme.TONE_LIGHT)
 	if journal:
 		_paper.draw.connect(preload("res://ui/game/journal/slip.gd").paper.bind(_paper))
 	else:
@@ -53,8 +54,9 @@ func _init(p_title: String, p_body: RichTextLabel, p_layer: String, journal := f
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.clip_text = true
 	title.custom_minimum_size.x = _width
-	UiTheme.set_tone(title, UiTheme.TONE_LIGHT)
+	UiTheme.set_tone(title, UiTheme.TONE_DARK if journal else UiTheme.TONE_LIGHT)
 	if journal:
+		UiTheme.fixed_color(title, Color("ffefd6"))
 		var head := UiTheme.hbox(GAP)
 		head.name = "Header"
 		_page.add_child(head)
@@ -69,7 +71,9 @@ func _init(p_title: String, p_body: RichTextLabel, p_layer: String, journal := f
 	rule.custom_minimum_size = Vector2(_width, 8.0)
 	_page.add_child(rule)
 	body = p_body
-	UiTheme.set_tone(body, UiTheme.TONE_LIGHT)
+	UiTheme.set_tone(body, UiTheme.TONE_DARK if journal else UiTheme.TONE_LIGHT)
+	if journal:
+		body.add_theme_color_override("default_color", Color("ddc7aa"))
 	_page.add_child(body)
 	value = UiTheme.rich_block(_width, LevelPickPanel.BODY_SIZE, "")
 	value.name = "Value"
@@ -77,8 +81,17 @@ func _init(p_title: String, p_body: RichTextLabel, p_layer: String, journal := f
 	_page.add_child(value)
 	LevelPickPanel.lay_body(body, LevelPickPanel.BODY_SIZE, value, LevelPickPanel.BODY_SIZE)
 	layer = UiTheme.make_label(p_layer, 30 if journal and p_layer.is_valid_ascii_identifier() else LevelPickPanel.LAYER_SIZE, LevelPickPanel.LAYER_INK)     # 层数跟牌名一样大；「留到下一次」这类字照旧小一号
+	if journal:
+		UiTheme.fixed_color(layer, Color("ddc7aa"))
 	layer.name = "Layer"
 	layer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+## 空列表或超长说明仍走原来的正文缩排。
+func add_effects(rows: VBoxContainer) -> void:
+	_effects = rows
+	body.hide()
+	_page.add_child(rows)
 
 
 ## 接在数字下面的一块（「现在」、磐石的预览）
@@ -90,6 +103,8 @@ func add_plate(plate: Control) -> void:
 func finish(fine: String, terms: Dictionary) -> void:
 	if fine != "":
 		var note := UiTheme.make_wrapped(fine, FINE_SIZE, LevelPickPanel.LAYER_INK, _width)
+		if _journal:
+			UiTheme.fixed_color(note, Color("ddc7aa"))
 		note.name = "Fine"
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if _journal else HORIZONTAL_ALIGNMENT_CENTER
 		_page.add_child(note)
@@ -161,6 +176,12 @@ func fit(height: float) -> void:
 	LevelPickPanel.lay_body(body, px, value, px)
 	value.visible = value.text != ""
 	var room := height - LevelPickPanel.TIP_PAD * 2.0
+	if _effects != null:
+		_effects.show()
+		body.hide()
+		if _tall(_page) > room:
+			_effects.hide()
+			body.show()
 	var at := px
 	while at > LevelPickPanel.BODY_MIN and (_tall(_page) > room or (not _journal and at > px - LevelPickPanel.BREAK_TRIES and _broken())):
 		at -= 1

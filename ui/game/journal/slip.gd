@@ -4,8 +4,8 @@ extends RefCounted
 static func paper(on: Control) -> void:
 	var r := Rect2(Vector2.ZERO, on.size)
 	var sheet := StyleBoxFlat.new()
-	sheet.bg_color = Color("f7edd6")
-	sheet.border_color = Color("684125")
+	sheet.bg_color = Color("49372b")
+	sheet.border_color = Color("bb8752")
 	sheet.set_border_width_all(1)
 	sheet.shadow_size = 8
 	sheet.shadow_offset = Vector2(1, 4)
@@ -19,7 +19,7 @@ static func paper(on: Control) -> void:
 	for i in 16:
 		on.draw_rect(r.grow(-i-1), Color(0.42, 0.21, 0.03, 0.05 * (1.0 - i / 16.0)), false)
 	for x in [11, 15]:
-		on.draw_line(Vector2(x, 0), Vector2(x, on.size.y), Color("bb7864"), 1.4)
+		on.draw_line(Vector2(x, 0), Vector2(x, on.size.y), Color("bb8752a3"), 1.4)
 	for y in [31, on.size.y - 31]:
 		on.draw_circle(Vector2(12, y), 6, Color("986332"))
 		on.draw_circle(Vector2(12, y - 1), 4.6, Color("e5c483"))
@@ -53,6 +53,6 @@ static func paragraph(raw: String, terms: Array, step: int, most: int, fold: Cal
 		else:
 			marked = Glossary.mark_rich(fold.call(text, px), terms)
 		if _number.search(text) != null:
-			marked = "[color=#8a4a12]%s[/color]" % marked
+			marked = "[color=#ffce80]%s[/color]" % marked
 		out.append(marked)
 	return "\n".join(out)

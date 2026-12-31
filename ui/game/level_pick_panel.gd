@@ -868,16 +868,26 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 		_hold_mark(btn, held)
 	var body := _body(cid, level.card_face(cid))
 	var sheet := add_sheet(btn, card_title, body, _layer_text(cid))
-	var now := _now_plate(cid, body.get_meta(&"card_terms"))
+	var replaces_now := false
+	var replaces_preview := false
+	if journal:
+		var rows := preload("res://ui/game/journal/effects.gd").new(level, cid, body, PickSheet.SLIP_WIDTH)
+		if rows.get_child_count() > 0:
+			sheet.add_effects(rows)
+			replaces_now = rows.replaces_now
+			replaces_preview = cid == &"card_scavenger_sort"
+		else:
+			rows.free()
+	var now := null if replaces_now else _now_plate(cid, body.get_meta(&"card_terms"))
 	if now != null:
 		sheet.add_plate(now)
-	var pv_text := preview_text(level, cid)
+	var pv_text := "" if replaces_preview else preview_text(level, cid)
 	if pv_text != "":
 		var pv := UiTheme.rich_block(PickSheet.SLIP_WIDTH if journal else PickSheet.WIDTH, PREVIEW_BIG, body_bbcode(pv_text))
 		pv.name = "Preview"
 		pv.set_meta(&"card", cid)
 		pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		UiTheme.set_tone(pv, UiTheme.TONE_LIGHT)
+		UiTheme.set_tone(pv, UiTheme.TONE_DARK if journal else UiTheme.TONE_LIGHT)
 		sheet.preview = pv
 		sheet.add_plate(pv)
 	sheet.finish(level.card_fine(cid), CardTerms.dict(body.get_meta(&"card_terms")))
