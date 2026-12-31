@@ -17,7 +17,7 @@ text = "在万神院解锁【改信】后，每局可在神坛改信一次。等
 
 完全依赖信仰的道具会休眠，例如自然之神的种子。休眠时，道具变灰，不能出手，不提供也不接受邻接加成，且不计入套装。"
 texts = {
-"en": "Unlock Convert at the Senatus Panthei to change gods at an Altar once per run. Keep your level, XP and general cards. Replace your old god’s cards with the same number of picks from the new god. Converting leaves the Altar available for an offering.
+"en": "Unlock Convert at the Senatus Panthei to change gods at an Altar once per run. Keep your level, XP and general cards. Replace your old god's cards with the same number of picks from the new god. Converting leaves the Altar available for an offering.
 
 Items blessed by your former god keep their original effects. Only the extra Blessing becomes inactive.
 

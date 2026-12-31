@@ -10,6 +10,6 @@ script = ExtResource("4_2e3qf")
 id = &"card_scavenger_eye"
 display_name = "旧货眼光"
 display_names = {
-"en": "Salvager’s Eye"
+"en": "Salvager's Eye"
 }
 tags = Array[StringName]([&"card_scavenger_eye"])

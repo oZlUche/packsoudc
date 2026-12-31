@@ -4136,7 +4136,7 @@ const TEXT := {
 	"gcard.god_nature_rejuv": {"zh": "战斗中每 2 秒，使自身获得【回春】×{stacks}；背包里每有 {cells} 格药品或药材，额外获得【回春】×1", "en": "Every 2s in battle, you gain Renewal ×{stacks}, plus ×1 more for every {cells} cells of remedies or herbs in your Pack"},
 	"gcard.god_nature_poison": {"zh": "战斗中每 2 秒，使对手获得中毒×{stacks}", "en": "In battle, the opponent gains Poison ×{stacks} every 2s"},
 	"gcard.god_nature_food": {"zh": "开战时，棋盘上的食材每格提供 {hp} 点生命上限", "en": "At the start of battle, gain {hp} Max Health per cell of ingredients on your Board"},
-	"gcard.god_nature_food.note": {"zh": "吃下后仍在生效的食物也按原来的格数计算。", "en": "Food you ate that’s still active counts for its original size."},
+	"gcard.god_nature_food.note": {"zh": "吃下后仍在生效的食物也按原来的格数计算。", "en": "Food you ate that's still active counts for its original size."},
 	"gcard.god_nature_herb": {"zh": "开战时，每格药品或药材提供 {stamina} 点耐力上限", "en": "At the start of battle, each cell of Remedy or Herb gives {stamina} Max Stamina"},
 	"gcard.god_nature_survive": {"zh": "生命首次低于生命上限的 50% 时，立即恢复生命上限 {pct}% 的生命", "en": "The first time your Health drops below 50%, restore {pct}% of Max Health"},
 	"gcard.god_nature_wane": {"zh": "战斗结束时，获得对手枯萎层数 {pct}% 的随机增益，本局有效", "en": "After battle, gain random boons worth {pct}% of the enemy's Wither, kept for the run"},

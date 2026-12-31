@@ -19,13 +19,13 @@ text = "把商品拖进自己的包，或把要卖的道具拖到商人的棋盘
 
 商店不会自动补货。【换货】可让每家商店付费换货一次，【讨价】只降低买价。"
 texts = {
-"en": "Drag goods into your bag or move items you want to sell onto the merchant’s board. Double-click to find space automatically. Right-click to take an item back. {b}Select Deal to finish the trade.{/b} Leave without trading and both sides keep their goods.
+"en": "Drag goods into your bag or move items you want to sell onto the merchant's board. Double-click to find space automatically. Right-click to take an item back. {b}Select Deal to finish the trade.{/b} Leave without trading and both sides keep their goods.
 
-The left pan holds what you buy, the right what you sell. Whoever offers less automatically adds coins to make up the difference. If either side falls short, Deal turns red and you can’t trade.
+The left pan holds what you buy, the right what you sell. Whoever offers less automatically adds coins to make up the difference. If either side falls short, Deal turns red and you can't trade.
 
-Shops pay thirty percent of an ordinary item’s value. At camp you get half. You can buy items back at the price you received until you leave the shop. Empty bags before selling them. Locked items, unique items, keepsakes, tickets and commission items can’t be sold.
+Shops pay thirty percent of an ordinary item's value. At camp you get half. You can buy items back at the price you received until you leave the shop. Empty bags before selling them. Locked items, unique items, keepsakes, tickets and commission items can't be sold.
 
-Shops don’t restock automatically. Restock lets you pay to refresh each shop once. Haggling lowers buying prices only."
+Shops don't restock automatically. Restock lets you pay to refresh each shop once. Haggling lowers buying prices only."
 }
 related = Array[String](["quick_place", "node_types", "pawn_board", "odd_shops"])
 aliases = Array[String](["买东西", "卖东西", "商人", "讨价还价", "buy", "sell", "store"])

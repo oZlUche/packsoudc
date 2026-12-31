@@ -696,7 +696,8 @@ func _now_plate(cid: StringName, terms: Array) -> PanelContainer:
 	var line := UiTheme.rich_block((PickSheet.SLIP_WIDTH if journal else PickSheet.WIDTH) - NOW_PAD * 2.0, NOW_SIZE, "")
 	line.name = "NowText"
 	plate.add_child(line)
-	line.set_meta(&"now_text", text.trim_suffix("。").trim_suffix("."))
+	line.set_meta(&"card", cid)
+	set_now(line, text)
 	line.set_meta(&"card_terms", terms)
 	line.ready.connect(lay_now.bind(line, NOW_SIZE))
 	return plate
@@ -793,6 +794,10 @@ func plain_body(raw: String) -> RichTextLabel:
 	body.set_meta(&"card_text", raw)
 	body.set_meta(&"card_terms", [])
 	return body
+
+
+static func set_now(line: RichTextLabel, text: String) -> void:
+	line.set_meta(&"now_text", text.trim_suffix("。").trim_suffix("."))
 
 
 static func lay_now(line: RichTextLabel, px: int) -> void:
@@ -1105,9 +1110,13 @@ static func preview_text(p_level: LevelModule, cid: StringName) -> String:
 	return UiText.t("level.rock_preview") % [int(got["armor"]), int(got["weight"])]
 
 
-## 背包变了：只换磐石那一行的字，不重排
+## 背包变了：只换磐石那一行和「现在……」那一行的字，不重排
 func refresh_previews() -> void:
 	for sheet: PickSheet in _side.get_children():
+		var now := sheet.find_child("NowText", true, false) as RichTextLabel
+		if now != null:
+			set_now(now, level.card_now(now.get_meta(&"card")))
+			lay_now(now, NOW_SIZE)
 		var pv := sheet.preview
 		if pv != null:
 			var text := preview_text(level, StringName(pv.get_meta(&"card", &"")))
