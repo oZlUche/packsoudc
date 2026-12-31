@@ -225,6 +225,28 @@ func _row(caption: String, old: String, result: String, minor := false) -> void:
 	label.size.x = _width
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(row)
+	if is_inside_tree():
+		_give_line(label, row)
+	else:
+		label.ready.connect(_give_line.bind(label, row), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+
+
+## 名字要在数旁边折成三行以上：名字自己占整行，数放到下一行
+func _give_line(label: Label, row: HBoxContainer) -> void:
+	if label.get_parent() != row:
+		return
+	var beside := _width
+	for part: Control in row.get_children():
+		if part != label:
+			beside -= part.get_combined_minimum_size().x + ARROW_GAP
+	var wide := label.get_theme_font(&"font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
+	if wide <= beside * 2.0:
+		return
+	row.remove_child(label)
+	label.custom_minimum_size.x = _width
+	add_child(label)
+	move_child(label, row.get_index())
+	row.alignment = BoxContainer.ALIGNMENT_END
 
 
 static func _arrow(on: Control) -> void:
