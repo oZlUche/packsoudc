@@ -122,7 +122,7 @@ func _specific(run: RunState, cid: StringName) -> bool:
 	return true
 
 
-## 普通数值沿用牌面分句。只有档数与层数吻合时才比较，不能把每层的数误当累计值。
+## 普通数值沿用牌面分句。档数和层数对得上才比较，不能把每层的数误当累计值。
 func _from_face(raw: String, most: int, cid: StringName) -> void:
 	# 只对确认逐层相加的基础牌换算总量，保留原本的百分号、正负号和小数。
 	if cid in LINEAR:
@@ -156,11 +156,11 @@ func _from_face(raw: String, most: int, cid: StringName) -> void:
 				if block.steps.is_empty():
 					_row(block.name, "", block.value + suffix)
 				else:
-					var sign := str(block.value).left(1)
+					var lead := str(block.value).left(1)
 					_stat(block.name, func(n):
 						var amount := str(block.steps[n-1])
-						if n > 1 and sign in ["+", "−", "×"] and amount.left(1).is_valid_int():
-							amount = sign + amount
+						if n > 1 and lead in ["+", "−", "×"] and amount.left(1).is_valid_int():
+							amount = lead + amount
 						return amount + suffix)
 			_:
 				_note(block.text)
