@@ -239,8 +239,11 @@ func _give_line(label: Label, row: HBoxContainer) -> void:
 	for part: Control in row.get_children():
 		if part != label:
 			beside -= part.get_combined_minimum_size().x + ARROW_GAP
-	var wide := label.get_theme_font(&"font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
-	if wide <= beside * 2.0:
+	var font := label.get_theme_font(&"font")
+	var px := label.get_theme_font_size(&"font_size")
+	var breaks := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	var tall := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, beside, px, -1, breaks).y
+	if tall < font.get_height(px) * 2.5:     # 按真折出来的行数算，每行末尾会空一点
 		return
 	row.remove_child(label)
 	label.custom_minimum_size.x = _width
