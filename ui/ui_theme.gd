@@ -1099,6 +1099,12 @@ static func fixed_color(l: Label, color: Color) -> Label:
 	return l
 
 
+## 一段富文本用固定的字色和行距（记录册便签）；字色不跟底色换
+static func rich_ink(r: RichTextLabel, color: Color, leading: int) -> void:
+	r.add_theme_color_override("default_color", color)
+	r.add_theme_constant_override("line_separation", leading)
+
+
 ## 刻在石面上的读数：深棕字，下沿一道亮边；[param on] 为假时去掉，回到主题的字色
 static func carved_ink(l: Label, on: bool) -> void:
 	if on:

@@ -24,7 +24,7 @@ func _init(level: LevelModule, cid: StringName, body: RichTextLabel, width: floa
 	_width = width
 	_terms = body.get_meta(&"card_terms")
 	_rank = level.count_of(cid) + 1
-	add_theme_constant_override("separation", 0)
+	UiTheme.spacing(self, 0)
 	var run := level.run_state()
 	if not _specific(run, cid):
 		_from_face(body.get_meta(&"card_text"), body.get_meta(&"card_most"), cid)
@@ -173,7 +173,7 @@ func _stat(caption: String, at: Callable) -> void:
 func _rule() -> void:
 	var rule := ColorRect.new()
 	rule.color = Color("dab3f580")
-	rule.custom_minimum_size = Vector2(_width, 1)
+	rule.custom_minimum_size = Vector2(_width, 1.3)     # 界面缩小到 0.8 倍时，1 像素的线会落空
 	var slot := CenterContainer.new()
 	slot.custom_minimum_size.y = 15
 	slot.add_child(rule)
@@ -192,8 +192,7 @@ func _note(text: String) -> void:
 func _text(text: String, px: int) -> void:
 	var line := UiTheme.rich_block(_width, px, Glossary.mark_rich(text, _terms))
 	line.size.x = _width
-	line.add_theme_color_override("default_color", PAPER_TEXT)
-	line.add_theme_constant_override("line_separation", 0)
+	UiTheme.rich_ink(line, PAPER_TEXT, 0)
 	add_child(line)
 
 
