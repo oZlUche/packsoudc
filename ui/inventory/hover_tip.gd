@@ -174,6 +174,8 @@ class TipWindow extends PanelContainer:
 	## 点了丝带（[HoverTip] 接：切收藏）
 	signal fav_clicked()
 
+	const TriggerBadge := preload("res://ui/widgets/trigger_badge.gd")
+
 	func _init(width: float) -> void:
 		UiTheme.panel(self, -1, UiTheme.PANEL_TOOLTIP)
 		# 185：皮革窗是深底，挂亮字 —— 嵌在浅石板（战斗屏）里也不继承墨字（名牌同款）
@@ -578,7 +580,7 @@ class TipWindow extends PanelContainer:
 			heading = String(full.rank_line)
 			UiTheme.set_rich(header_tags, String(full.tags_line))
 		UiTheme.set_rich(head, heading)
-		UiTheme.set_rich(body, String(full.get("body", "")))
+		UiTheme.set_rich(body, TriggerBadge.decorate(String(full.get("body", ""))))
 		UiTheme.set_rich(foot, String(full.get("foot", "")))
 		# 193：没有正文（只有价值与重量）→ 分隔线与正文都藏，只剩 头 / 虚线 / 脚注
 		var has_body := not Glossary.strip_bbcode(String(full.get("body", ""))).strip_edges().is_empty()
@@ -587,7 +589,7 @@ class TipWindow extends PanelContainer:
 		fight_body.visible = fight != ""
 		UiTheme.set_rich(fight_title, String(full.get("fight_title", "")))
 		pinned_fight = full.get("pinned_fight", Callable())
-		UiTheme.set_rich(fight_body, fight)
+		UiTheme.set_rich(fight_body, TriggerBadge.decorate(fight))
 		var pot := String(full.get("pot", ""))     # 作者 11-27（71）：「下锅」小节在正文前面
 		pot_on_pin = bool(full.get("pot_on_pin", false))
 		build_detail = String(full.get("build_detail", ""))
@@ -595,7 +597,7 @@ class TipWindow extends PanelContainer:
 		pot_dash.visible = pot_shown
 		pot_body.visible = pot_shown
 		UiTheme.set_rich(pot_title, String(full.get("pot_title", "")))
-		UiTheme.set_rich(pot_body, pot)
+		UiTheme.set_rich(pot_body, TriggerBadge.decorate(pot))
 		sep.visible = (has_body or pot_shown) and fight == ""     # 417：有「战斗」小节时它的虚线就是分隔
 		body.visible = has_body
 		if pinned:
@@ -623,12 +625,12 @@ class TipWindow extends PanelContainer:
 			var parts := [pinned_body if pinned_body != "" else plain_body, honor_route, build_detail].filter(func(x: String) -> bool: return x != "")
 			var full_body := "\n".join(parts)
 			if full_body != plain_body:
-				UiTheme.set_rich(body, full_body)
+				UiTheme.set_rich(body, TriggerBadge.decorate(full_body))
 				body.visible = true
 		if item_mode and pinned_fight.is_valid():
 			var detail := String(pinned_fight.call())
 			if not detail.is_empty():
-				UiTheme.set_rich(fight_body, detail)
+				UiTheme.set_rich(fight_body, TriggerBadge.decorate(detail))
 		if item_mode and not story_body.text.is_empty():     # ITEM-STORY-01
 			story_dash.show()
 			story_body.show()

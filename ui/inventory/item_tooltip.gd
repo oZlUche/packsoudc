@@ -1626,7 +1626,7 @@ static func canteen_line(def: ItemDef) -> String:
 			var v := float(e.get("flat", e.get("pct", 0.0)))
 			name = "[%s] " % UiText.t("trig.battle_start") + EffectSays.gain(CombatEffect.Target.SELF, UiText.t("tip.bracket") % StatAxes.name_of(StatAxes.REGEN_HP if e.has("flat") else StatAxes.REGEN_HP_PCT, 1))
 			amount = "×" + Canteen.num(v)
-			rows.append([EffectRows.with_icons(name) + "[b][color=%s]%s[/color][/b]" % [POT_VAL, amount], ""])     # 一整句放左栏（右栏窄，「×5」会折行）
+			rows.append([EffectRows.with_icons(name), "[b][color=%s]%s[/color][/b]" % [POT_VAL, amount]])
 			name = ""
 		var ch := Canteen.viewer     # 355：对当前角色实际加多少，玩家不用自己算固定值和百分比哪个划算
 		# 11-27：只有百分比才要折算；固定值对谁都一样，再写一遍带角色名的同数会被看成「直接吃的效果」（食材局里不能吃）

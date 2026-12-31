@@ -1,8 +1,8 @@
 {
   "id": "god_pick",
   "steps": [
-    {"target": "shrines", "text": "「？？？？」表示尚未解锁。拜访神殿后，奉这位神出征一次即可解锁，胜负都算。", "texts": {"en": "Visit a temple and complete a run following its god to unlock them, win or lose. Locked gods appear as ????."}},
-    {"target": "none", "text": "选择【无信者】后，升级时只会出现通用牌。", "texts": {"en": "Choose Faithless to follow no god. You'll only see general cards when you level up."}},
-    {"target": "choose", "text": "点【奉祂】，本局便奉这位神出征。", "texts": {"en": "Select Follow to devote this run to the chosen god."}}
+    {"target": "shrines", "text": "「未开放」表示尚未解锁。拜访神殿后，奉这位神出征一次即可解锁，胜负都算。", "texts": {"en": "Visit a temple and complete a run following its god to unlock them, win or lose. Unavailable gods are marked Locked."}},
+    {"target": "none", "text": "选择【无信者】，靠自己的本领出征。", "texts": {"en": "Choose Faithless to rely on your own skills."}},
+    {"target": "choose", "text": "点左侧列表中的神名，本局便奉这位神出征。", "texts": {"en": "Select a name on the left to devote this run to the chosen god."}}
   ]
 }

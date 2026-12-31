@@ -647,10 +647,22 @@ static func frame_prep(t: TestCase, root: Window) -> void:
 	t.eq(setup.last_page(), 2, "383：还是三页")
 	t.check(setup.bar(setup.BAR_MEAL).visible and not setup.bar(setup.BAR_MEAL).open, "食物横条在、默认折叠")
 	t.check(setup.meal_head_text() != "" and setup.meal_head_text() != UiText.t("canteen.empty_chip"), "折叠时写这一锅的效果：%s" % setup.meal_head_text())
-	t.check(setup.open_bar(setup.BAR_MEAL) and setup._meal_box.is_visible_in_tree(), "点开")
+	t.check(setup.open_bar(setup.BAR_MEAL) and setup._departure.meals.is_visible_in_tree() and setup._departure.meals.rows.get_child_count() == 2, "点开食物页能看到两份配方")
 	t.eq((setup._meal_box.find_child("PotName", true, false) as Label).text, UiText.t("canteen.this_pot") % "酸麦", "名字：酸麦")
 	t.eq(setup.meal_buttons().size(), 2, "两份配方可换")
 	t.eq(Bare.audit(setup._meal_box, "canteen355_prep"), [] as Array[String], "字不裸")
+	var picker = setup._departure.meals
+	picker.action.pressed.emit()
+	var before := cn.store.item_count()
+	for id in ["mountain_yam", "fowl_leg", "sour_wheat"]:
+		var add := picker.rows.get_node_or_null("Add_" + id) as Button
+		t.check(add != null and not add.disabled, "仓库可选食材 " + id)
+		if add != null:
+			add.pressed.emit()
+	t.eq(setup.meal_state(), Canteen.PLAN_FREE, "出征页自由搭配")
+	t.eq(int(setup.meal_effect().get("count", 0)), 3, "连续加入三件食材")
+	t.check(cn.store.item_count() == before and cn.pot.item_count() == 0, "预览不取走仓库食材")
+	picker.action.pressed.emit()
 	t.eq(setup.choose_menu(0), 0, "换成「山薯」")
 	t.eq((setup._meal_box.find_child("PotName", true, false) as Label).text, UiText.t("canteen.this_pot") % "山薯", "名字跟着换")
 	t.check(cn.pot.item_count() == 0 and cn.store.has_item(yam.uid), "383：出发前不动锅和仓库")

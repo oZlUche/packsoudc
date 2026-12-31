@@ -313,10 +313,14 @@ func open(_payload: Dictionary) -> void:
 		margin.add_theme_constant_override("margin_" + side, PAGE_MARGIN)
 	margin.add_theme_constant_override("margin_bottom", NAV_ROOM)     # 161：底下留给右下角那两颗大按钮
 	_area = _painted_screen(PAGE_ART[0])     # 179：整屏一幅画（157 补充三的整块石板不要了），各块内容坐凹槽板；翻页换画（[constant PAGE_ART]）
+	_plain.color = Color("292323")
+	_plain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_plain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_area.add_child(_plain)
 	_area.add_child(margin)
 	var col := _vbox(PAGE_SEP)
 	margin.add_child(col)
-	_title = TitlePlate.new(UiText.t("setup.page_1"))
+	_title = DepartureTitle.new(UiText.t("setup.page_1"))
 	_title.wood = true     # 选人页 B（作者 11:56「左上角跟着更新」）：木框羊皮纸
 	var title_row := _hbox(20)
 	title_row.add_child(_title)
@@ -399,7 +403,16 @@ func _build_char_row() -> HBoxContainer:
 	return row
 
 
-## 第一页：并排几张竖卡 —— 角色（总有）、食物（食堂开了才有）、信仰（万神院到了才有）、阵营专精；进来展开角色，同一时间只展开一张
+class DepartureTitle extends TitlePlate:
+	func _font() -> Font:
+		return preload("res://assets/fonts/display_heavy.otf")
+
+
+var _departure
+var _plain := ColorRect.new()
+
+
+## 四项沿用原有的展开状态和解锁条件。选人、信仰共用竖排列表，食物页共用底栏，专精仍用折叠卡。
 func _build_character_page() -> Control:
 	_bar_col = _hbox(BAR_GAP)
 	_bar_col.name = "Cards"
@@ -423,7 +436,14 @@ func _build_character_page() -> Control:
 	for c: Control in [_joint_tabs, _spec_picker, _joint_picker]:
 		spec_box.add_child(c)
 	_add_bar(BAR_SPECIALTY, UiText.t("spec.title"), spec_box)
-	return _bar_col
+	var page := Control.new()
+	_bar_col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	page.add_child(_bar_col)
+	_departure = preload("res://ui/game/departure_picker.gd").new()
+	page.add_child(_departure)
+	_departure.bind_screen(self)
+	page.resized.connect(func(): _departure.scale = page.size / Vector2(1534, 640))
+	return page
 
 
 func _add_bar(id: StringName, title: String, inner: Control) -> FoldCard:
@@ -1171,6 +1191,19 @@ func _on_bar_toggled(id: StringName, on: bool) -> void:
 			if on:
 				_fill_specialty()
 				FirstMetNote.offer(self, flow, [[&"faction_specialties", FirstMetNote.rect_of.bind(_spec_picker)]])
+	if on:
+		close_guide()
+	_sync_departure()
+
+
+func _sync_departure() -> void:
+	if _departure == null:
+		return
+	var choosing := bar(BAR_CHARACTER).open or bar(BAR_FAITH).open or bar(BAR_MEAL).open
+	_bar_col.visible = not choosing
+	_departure.visible = choosing
+	if choosing:
+		_departure.refresh(bar(BAR_FAITH).open)
 
 
 ## 各条的显隐与头上的大致信息
@@ -1195,6 +1228,7 @@ func _sync_bar_heads() -> void:
 		_fill_faith_head()
 	if bar(BAR_SPECIALTY).visible:
 		_fill_specialty()
+	_sync_departure()
 
 
 func _clear_head(id: StringName) -> VBoxContainer:
@@ -1873,7 +1907,7 @@ func god_coach() -> CoachOverlay:
 func _show_god_coach() -> void:
 	if not is_inside_tree() or _god_coach != null or _faith_panel == null or not CoachOverlay.due(flow, GOD_COACH):
 		return
-	var shrines: Node = _faith_panel
+	var shrines: Node = _departure
 	_god_coach = CoachOverlay.run_on(self, GOD_COACH, flow, font, func(id: StringName) -> Rect2: return god_target(shrines, id))
 	if _god_coach != null:
 		_god_coach.closed.connect(func(): _god_coach = null)
@@ -1900,6 +1934,8 @@ static func god_target(shrines: Node, id: StringName) -> Rect2:
 ## 383（作者 2026-11-23）：食物横条展开 —— 左边「这一锅」（效果按选着的角色算终值、饱腹；没确认的那一锅有【确认这一锅】），
 ## 右边一列配方，每份【应用】（缺料标「缺 N 样」）。开过饭只能看。样张 s383-departure/v2-2、v2-4
 func _sync_meal() -> void:
+	if _departure != null and bar(BAR_MEAL).open:
+		_departure.meals.refresh()
 	if _meal_box == null:
 		return
 	for c in _meal_box.get_children():
@@ -1994,6 +2030,31 @@ func confirm_meal() -> void:
 	_meal_confirmed = true
 	_sync_meal()
 	_fill_meal_head()
+
+
+## 自由搭配只写本次出征计划，沿用出发时才取料的流程。
+func plan_ingredients(cells: Array) -> bool:
+	if not flow.canteen_open() or meal_state() == Canteen.PLAN_EATEN:
+		return false
+	var cn := flow.meta.canteen
+	var stock := {}
+	for it in cn.store.items():
+		if Canteen.is_ingredient(it.def) and not it.is_locked_by_player():
+			stock[it.def.id] = stock.get(it.def.id, 0) + 1
+	for cell in cells:
+		var id := StringName(cell.id)
+		if stock.get(id, 0) <= 0:
+			return false
+		stock[id] -= 1
+	var trial := Canteen.from_dict(cn.to_dict(), flow.items)
+	if not cells.is_empty() and (not trial.load_cells(cells).is_empty() or trial.food_count() != cells.size()):
+		return false
+	_meal = {"state": Canteen.PLAN_EMPTY if cells.is_empty() else Canteen.PLAN_FREE,
+		"name": "", "cells": cells.duplicate(true), "meal": {} if cells.is_empty() else trial.current_meal(), "gaps": 0}
+	_meal_confirmed = false
+	_fill_meal_head()
+	_sync_meal()
+	return true
 
 
 func meal_buttons() -> Array[Button]:
@@ -2197,6 +2258,7 @@ func show_page(i: int) -> void:
 		_fit_warehouse()     # 作者 10-31 木架：框的边距要等进了树、主题生效才算得出来，翻到这页再量一次
 		_preset_hint()
 	_repaint(PAGE_ART[_page])
+	_plain.visible = _page == 0
 	if _enter_btn != null:
 		_enter_btn.text = UiText.t("setup.depart") if _page == last_page() else UiText.t("menu.continue")
 	if _back_btn != null:
@@ -3299,7 +3361,7 @@ func _role_hint() -> void:
 
 func _place_role_hint(paper: PanelContainer) -> void:
 	if is_instance_valid(paper) and paper == _guide:
-		paper.position.y = bar(BAR_CHARACTER).head.get_global_rect().end.y - global_position.y + 8.0
+		paper.position.y = _departure.get_global_rect().position.y - global_position.y + 8.0
 
 
 func choose_character(i: int) -> void:

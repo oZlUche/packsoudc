@@ -80,7 +80,7 @@ static func frame_three_screens_and_bars(t: TestCase, root: Window) -> void:
 	t.eq(setup.last_page(), 2, "第三页是最后一页")
 	t.eq(setup._title.text, "出征准备", "第一页标题「出征准备」")
 	var ch_bar: FoldCard = setup.bar(setup.BAR_CHARACTER)
-	t.check(ch_bar != null and ch_bar.visible and ch_bar.open and setup._char_row.is_visible_in_tree(), "角色卡在、进来就展开")
+	t.check(ch_bar != null and ch_bar.visible and ch_bar.open and setup._departure.rows.is_visible_in_tree() and setup._departure.selected == setup.character_index, "角色卡在、进来就展开")
 	t.check(not setup.bar(setup.BAR_MEAL).visible and not setup.bar(setup.BAR_FAITH).visible, "食堂没开、万神院没到：只有角色一条")
 	var head := ch_bar.summary.find_child("HeadText", true, false) as Label
 	t.check(head != null and head.text == Names.of(setup.character()), "收着时写角色名（%s）" % [head.text if head != null else ""])
