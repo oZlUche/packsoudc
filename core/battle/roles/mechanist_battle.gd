@@ -268,7 +268,7 @@ func interject(ctx: BattleContext, me: CombatantRuntime) -> bool:
 	return true
 
 
-## 按现在的回复速度，欠着的最早哪一刻付得起
+## 按现在的回复速度，欠着的最早哪一刻付得起；带它的那件停着，就等停完那一刻（CHK-1225-187：报「现在」会让时间不再往前走）
 func next_due(ctx: BattleContext, me: CombatantRuntime) -> int:
 	if pending.is_empty() or me.dead:
 		return -1
@@ -278,11 +278,16 @@ func next_due(ctx: BattleContext, me: CombatantRuntime) -> int:
 	for row: Dictionary in pending.values():
 		var need := int(row.need)
 		var gap := need - me.resources.current(key)
-		if gap <= 0:
-			return ctx.now
-		if rate <= 0 or need > me.resources.maximum(key):
-			continue
-		var due := ctx.now + ceili(float(gap) * StatMath.ONE / rate)
+		var due := ctx.now
+		if gap > 0:
+			if rate <= 0 or need > me.resources.maximum(key):
+				continue
+			due += ceili(float(gap) * StatMath.ONE / rate)
+		var source := RuleEngine._own_rule(me, row.source)
+		if source != null and ItemHold.holds(me, source, due):
+			due = maxi(due, int(me.held.get(source.source_uid, 0)))
+			if ItemHold.holds(me, source, due):
+				continue     # 掉到冰下、被抓走、扔出去的：回来那一刻另有时刻
 		if best < 0 or due < best:
 			best = due
 	return best
