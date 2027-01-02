@@ -137,11 +137,12 @@ static func _near_lane(run: RunState, plate: Dictionary, bag: ItemInstance, lane
 		if run.board.cell_uid(cell) != GridInventory.EMPTY_UID or run.board.bag_at(cell) != bag.uid or not run.board.is_covered(cell):
 			continue
 		for letter in LETTERS:
-			var hit := _hit(run, plate, lane, {cell: [letter, false]})
+			var hit := _hit(run, plate, lane, {cell: [letter, Items.FIRST]})
 			if not _counts(hit, now):
 				continue
 			# 后来才认得的（看轻重的武器、带元素的材料）读法略有不同：两种都成同一条，才敢标
-			if letter in "BCD" and _hit(run, plate, lane, {cell: [letter, true]}).get("id", "") != hit["id"]:
+			var later: Array = {"B": [Items.GAPPED], "C": [Items.GAPPED, Items.NOW], "D": [Items.GAPPED]}.get(letter, [])
+			if later.any(func(since: int) -> bool: return _hit(run, plate, lane, {cell: [letter, since]}).get("id", "") != hit["id"]):
 				continue
 			all.append({"id": hit["id"], "cell": cell, "letter": letter, "at": (hit["uids"] as Array).find(Grid.GHOST), "plate": bag.uid, "lane": lane,
 				"uids": (hit["uids"] as Array).filter(func(uid: int) -> bool: return uid != Grid.GHOST), "extra": hit["extra"], "order": all.size()})
@@ -160,7 +161,9 @@ static func fills(run: RunState, it: ItemInstance, star: Dictionary) -> bool:
 	for turn in 4:
 		if Items.letter_of(it.def, turn, plates[0]["elements"]) != star["letter"]:
 			continue
-		var weighed := Items.letter_of(it.def, turn, plates[0]["elements"], false) == ""
+		var since: int = Items.FIRST
+		while since < Items.NOW and Items.letter_of(it.def, turn, plates[0]["elements"], since) == "":
+			since += 1
 		var cells := it.def.cells_rotated(turn)
 		for c in cells:
 			var origin: Vector2i = star["cell"] - c
@@ -168,7 +171,7 @@ static func fills(run: RunState, it: ItemInstance, star: Dictionary) -> bool:
 				continue
 			var ghost := {}
 			for d in cells:
-				ghost[origin + d] = [star["letter"], weighed]
+				ghost[origin + d] = [star["letter"], since]
 			var hit := _hit(run, plates[0], star["lane"], ghost)
 			if _counts(hit, now) and hit["id"] == star["id"]:
 				return true

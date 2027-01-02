@@ -49,16 +49,20 @@ func lines(run: RunState) -> Array:
 static func with_tail(read: Array, extra: Array) -> Array:
 	if not extra.is_empty() and not read.is_empty():
 		var line: Dictionary = read[extra[0]]
-		if String(extra[3]) != String(extra[2]) and not line.has("before"):
-			line["before"] = {"text": line["text"], "uids": line["uids"].duplicate()}
-		if line.has("turn"):
-			line["turn_at"] = String(line["text"]).length()     # 接在拐弯以后
-		line["text"] += String(extra[2])
-		line["uids"].append(int(extra[1]))
-		if line.has("before") and String(extra[3]) != "":
-			line["before"]["text"] += String(extra[3])
-			line["before"]["uids"].append(int(extra[1]))
+		if not line.has("before") and (extra[3] as Array).any(func(old: String) -> bool: return old != extra[2]):
+			line["before"] = [line.duplicate(true), line.duplicate(true)]
+		_add_tail(line, extra[1], extra[2])
+		for i in (line.get("before", []) as Array).size():
+			_add_tail(line["before"][i], extra[1], extra[3][i])
 	return read
+
+
+static func _add_tail(line: Dictionary, uid: int, letter: String) -> void:
+	if line.has("turn"):
+		line["turn_at"] = String(line["text"]).length()     # 接在拐弯以后
+	if letter != "":
+		line["text"] += letter
+		line["uids"].append(uid)
 
 
 ## 每条线对上谁（换名还在冷却的，照旧名再对一次）
@@ -77,8 +81,18 @@ func name_lines(read: Array, rows: Array, dist: Distance, commit: bool, board: G
 	return out
 
 
-## 这条线对上哪张配方：五枚的多读拐弯那一格；看轻重认出来的武器把原来更长的线断开了，就照旧认法（STAR-TUNE-01）
+## 这条线对上哪张配方；后来才认得的武器把原来更长的线断开了，就照旧认法（STAR-TUNE-01）
 func match_line(line: Dictionary, rows: Array, board: GridInventory) -> Dictionary:
+	var best := _match(line, rows, board)
+	for old: Dictionary in line.get("before", []):
+		var was := _match(old, rows, board)
+		if _length(was) > _length(best):
+			best = was
+	return best
+
+
+## 照一种认法读：五枚的多读拐弯那一格
+func _match(line: Dictionary, rows: Array, board: GridInventory) -> Dictionary:
 	if line.has("turn"):
 		var at := int(line.get("turn_at", String(line["text"]).length()))
 		var uids: Array = line["uids"].duplicate()
@@ -87,11 +101,7 @@ func match_line(line: Dictionary, rows: Array, board: GridInventory) -> Dictiona
 		var bent: Dictionary = Matcher.resolve([{"text": String(line["text"]).insert(at, String(line["turn"][1])), "uids": uids}], five)[0]
 		if not bent.is_empty():
 			return bent
-	var hit := _hit(line, rows, board)
-	if not line.has("before"):
-		return hit
-	var was := _hit(line["before"], rows, board)
-	return was if _length(was) > _length(hit) else hit
+	return _hit(line, rows, board)
 
 
 static func _length(hit: Dictionary) -> int:

@@ -12,14 +12,14 @@ const PIECE := {"A": &"whetstone", "B": &"bandage", "C": &"steam_vent", "D": &"s
 
 
 static func run_weight(t: TestCase) -> void:
-	t.begin("轻重：8 重以上算火，3 重以下算风，中间的不算；带元素的、名单上的、盾照旧")
+	t.begin("轻重：3 重以下算风，更重的算火；带元素的、名单上的、盾照旧")
 	var db := TestSupport.load_content().items as ItemDatabase
-	for row: Array in [[&"antler_pike", "C"], [&"broadsword", "C"], [&"pruning_knife", "D"], [&"belaying_pin", "D"], [&"foreman_pick", ""], [&"shortbow", ""],
+	for row: Array in [[&"antler_pike", "C"], [&"broadsword", "C"], [&"pruning_knife", "D"], [&"belaying_pin", "D"], [&"foreman_pick", "C"], [&"shortbow", "C"], [&"poisoned_knife", "C"],
 		[&"shortsword", "D"], [&"knife", "D"], [&"frost_wand", "B"], [&"kite_shield", "A"]]:
 		var def := db.get_def(row[0])
 		t.eq(Items.letter_of(def), row[1], "%s：%d 重" % [row[0], ItemWeight.of(def)])
 	var blade := db.get_def(&"broadsword").duplicate() as ItemDef
-	for row: Array in [[7, ""], [8, "C"], [4, ""], [3, "D"]]:
+	for row: Array in [[8, "C"], [4, "C"], [3, "D"]]:
 		blade.id = &"plain_blade"
 		blade.weight = row[0]
 		t.eq(Items.letter_of(blade), row[1], "%d 重" % row[0])
@@ -31,15 +31,15 @@ static func run_weight(t: TestCase) -> void:
 
 
 static func run_kept(t: TestCase) -> void:
-	t.begin("旧摆法：不看轻重时成形的线，现在一条不少，也没有变短")
+	t.begin("旧摆法：两种旧认法下成形的线，现在一条不少，也没有变短")
 	var db := TestSupport.load_content().items as ItemDatabase
 	var core := Core.new()
 	core.borrow(1)
-	var pool: Array[StringName] = [&"whetstone", &"round_shield", &"bandage", &"salve", &"knife", &"antidote_kit", &"flame_fang", &"frost_fang", &"ember_box", &"broadsword", &"pruning_knife", &"short_knife"]
+	var pool: Array[StringName] = [&"whetstone", &"round_shield", &"bandage", &"salve", &"knife", &"antidote_kit", &"flame_fang", &"frost_fang", &"ember_box", &"broadsword", &"pruning_knife", &"short_knife", &"poisoned_knife", &"mine_mattock"]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31
-	var seen := 0
-	var cut := 0
+	var seen := [0, 0]
+	var cut := [0, 0]
 	for n in 1500:
 		var g := GridInventory.new(Vector2i(4, 5), RunState.BOARD_ID, true)
 		var bag := Bags._bag(4, 2)
@@ -49,13 +49,14 @@ static func run_kept(t: TestCase) -> void:
 			if g.can_place_item(it, Vector2i(x, 0), 0):
 				g.place(it, Vector2i(x, 0))
 		var line: Dictionary = Grid.read(g, bag.uid, "ruler", core.elements, {})[0]
-		var was: Dictionary = core._hit(line.get("before", line), core.recipes, g)
-		if was.is_empty():
-			continue
-		seen += 1
-		cut += int(Core._length(core._hit(line, core.recipes, g)) < Core._length(was))
-		t.check(Core._length(core.match_line(line, core.recipes, g)) >= Core._length(was), "%s → %s" % [was["id"], line["text"]])
-	t.check(seen > 50 and cut > 0, "成形的 %d 条，其中 %d 条中间夹了看轻重才认得的" % [seen, cut])
+		for i in 2:
+			var was: Dictionary = core._match(line["before"][i] if line.has("before") else line, core.recipes, g)
+			if was.is_empty():
+				continue
+			seen[i] += 1
+			cut[i] += int(Core._length(core._match(line, core.recipes, g)) < Core._length(was))
+			t.check(Core._length(core.match_line(line, core.recipes, g)) >= Core._length(was), "%s → %s" % [was["id"], line["text"]])
+	t.check(seen.min() > 50 and cut.min() > 0, "两种旧认法成形的 %s 条，其中 %s 条中间夹了后来才认得的" % [seen, cut])
 
 
 static func run_turn(t: TestCase) -> void:

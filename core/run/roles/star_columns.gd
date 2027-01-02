@@ -37,10 +37,10 @@ static func reads(run: RunState) -> bool:
 
 #region 元素
 ## 这件道具的元素（A 地、B 水、C 火、D 风）；没有 = 空
-static func letter_of(run: RunState, it: ItemInstance) -> String:
+static func letter_of(run: RunState, it: ItemInstance, reading: int = Items.NOW) -> String:
 	if it == null or it.def == null or it.def.is_bag or _shut(run, it):
 		return ""
-	return Items.letter_of(it.def, it.rotation)
+	return Items.letter_of(it.def, it.rotation, Items.LISTED, reading)
 
 
 ## 棋盘上折着的、封着的（uid → true），读线时跳过
@@ -107,16 +107,17 @@ static func _on_line(board: GridInventory, plate: ItemInstance, cells: Array) ->
 ## 借到哪一件：{uid, letter, plate, line}；plate = 0：盘外没有能借的，读的是棋盘上第一件，只给增益。空 = 休眠
 static func borrowed(run: RunState) -> Dictionary:
 	var board := run.battle_board()
-	for plate in plates(run):
-		var all := lines(run, plate)
-		for i in all.size():
-			var cells: Array = all[i]
-			var uid := board.cell_uid(cells[-1] + (cells[-1] - cells[-2]))
-			if uid <= 0 or _on_line(board, plate, cells).has(uid):
-				continue
-			var letter := letter_of(run, board.get_item(uid))
-			if letter != "":
-				return {"uid": uid, "letter": letter, "plate": plate.uid, "line": i}
+	for reading: int in [Items.GAPPED, Items.NOW]:     # 以前就借得到的先借，接在别的线上的不会被抢走
+		for plate in plates(run):
+			var all := lines(run, plate)
+			for i in all.size():
+				var cells: Array = all[i]
+				var uid := board.cell_uid(cells[-1] + (cells[-1] - cells[-2]))
+				if uid <= 0 or _on_line(board, plate, cells).has(uid):
+					continue
+				var letter := letter_of(run, board.get_item(uid), reading)
+				if letter != "":
+					return {"uid": uid, "letter": letter, "plate": plate.uid, "line": i}
 	var first := {}
 	var best := Vector2i.ZERO
 	for it: ItemInstance in board.items():
@@ -131,7 +132,7 @@ static func borrowed(run: RunState) -> Dictionary:
 	return first
 
 
-## 借来的那一件接在这块盘哪条线的后面：[第几条, uid, 字母, 照旧认法的字母]；没有 = 空。星轨配方读线时用
+## 借来的那一件接在这块盘哪条线的后面：[第几条, uid, 字母, [照每种旧认法的字母]]；没有 = 空。星轨配方读线时用
 static func tail(run: RunState, plate_uid: int) -> Array:
 	if not has(run, BORROW):
 		return []
@@ -139,7 +140,7 @@ static func tail(run: RunState, plate_uid: int) -> Array:
 	if got.is_empty() or int(got["plate"]) != plate_uid:
 		return []
 	var it := run.battle_board().get_item(int(got["uid"]))
-	return [got["line"], got["uid"], got["letter"], Items.letter_of(it.def, it.rotation, Items.LISTED, false)]
+	return [got["line"], got["uid"], got["letter"], Grid.OLD.map(func(reading: int) -> String: return Items.letter_of(it.def, it.rotation, Items.LISTED, reading))]
 
 
 static func _give_borrow(run: RunState, spec: CombatantSpec) -> void:
