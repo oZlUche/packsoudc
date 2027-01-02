@@ -259,12 +259,6 @@ func refresh() -> void:
 		if t == source and not produce.is_empty():     # SMALL-READ-01：哪一环多产什么，停在这一行上看
 			_list[-1].mouse_filter = Control.MOUSE_FILTER_PASS
 			_list[-1].tooltip_text = UiText.t("hud.produce") + "\n" + "\n".join(produce)
-	if run.weather != &"":     # WEATHER-01：这一趟的天候，停上去看一好一坏
-		_add_row(&"", Weather.title(run.weather), "")
-		var row := _list[-1]
-		row.mouse_filter = Control.MOUSE_FILTER_PASS
-		row.tooltip_text = Weather.tip(run.weather)
-		(row.get_child(0) as _Mark).weather = run.weather
 	var look := MendedPlaces.look(run)
 	if not look.is_empty():     # TRACE-01：这张图修好的那处，停上去看它带来什么
 		_add_row(&"", UiText.t("mend." + String(look["key"])), "")
