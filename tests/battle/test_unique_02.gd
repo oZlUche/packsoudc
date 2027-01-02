@@ -280,7 +280,7 @@ static func run_tips(t: TestCase) -> void:
 	var knife := U1._put(board, db, &"knife", Vector2i(0, 1), 1)
 	var spare := U1._put(board, db, &"late_clasp", Vector2i(3, 0), 1)
 	t.check(RuleBreakers.tip_lines(clasp, board)[1].contains(Names.of_item(knife)), "写明管着匕首")
-	t.check(RuleBreakers.tip_lines(spare, board)[1].contains("已有一件"), "第二件写明不起作用")
+	t.check(RuleBreakers.tip_lines(spare, board)[1].contains(UiText.t("tip.breaker_spare")), "第二件写明不起作用")
 	var was := UiText.lang
 	for lang: String in ["zh", "en"]:
 		UiText.lang = lang
