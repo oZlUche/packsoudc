@@ -4180,14 +4180,17 @@ func map_view() -> MapView:
 
 ## FACTION-01：新指出来的路说一句（勘探员开局、随行救护换来的）
 func _tell_route(spec: SpecialtyModule) -> void:
-	if spec.hints.is_empty() or spec.hints.size() <= _routes_told:
-		return
-	_routes_told = spec.hints.size()
 	var h := spec.latest()
+	var more := spec.hints.size() > _routes_told
+	_routes_told = maxi(_routes_told, spec.hints.size())
+	if h.is_empty() or h == _route_said or not (more or (spec.asked and h == spec.newest)):     # 问来的可能顶掉同一种的旧的，条数不变
+		return
+	_route_said = h
 	_hud_host.notice(UiText.t("spec.hint_say") % [SpecialtyRoute.name_of(h), SpecialtyBearing.text(self, h), int(h["steps"])])
 
 
 var _routes_told := 0     # 这一屏说过几条
+var _route_said := {}     # 刚说过的那条
 
 
 ## 186：给玩家的一句 —— 226 批一起是告示卷轴（[method GameScreen.say]），调试台的提示行也记一份。组件（腰带）也走它

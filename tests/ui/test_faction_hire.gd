@@ -4,6 +4,7 @@ extends RefCounted
 
 const F := preload("res://tests/ui/test_faction_specialty.gd")
 const F2 := preload("res://tests/ui/test_faction_specialty_2.gd")
+const T4 := preload("res://tests/ui/test_faction_04.gd")
 const THREE := {"legion": 25, "society": 25, "growers": 25, "cartographers": 25, "greylamp": 10, "envoy": 9}
 
 
@@ -208,3 +209,22 @@ static func run_second_map(t: TestCase) -> void:
 	m.restore(d["specialty"])
 	t.eq(m.slots.map(func(s: SpecialtySlot) -> Array: return [s.faction, s.started, s.data, s.hints]), [[&"cartographers", true, {"first_search": -1}, []], [&"pantheon", true, {}, []]], "两项")
 	t.eq(int(a["specialty"]["slots"][0]["data"]["first_search"]), 7, "旧图那份没动")
+
+
+static func frame_latest_route(t: TestCase, root: Window) -> void:
+	t.begin("清单 188 · 同雇勘探员和随行救护：问哪儿就说哪儿，和雇的先后无关；两项指着同一处也照说")
+	for order: Array in [[&"cartographers", &"greylamp"], [&"greylamp", &"cartographers"]]:
+		for kind: StringName in [&"extract", &"rest"]:
+			var game = F._game(root, {"cartographers": 25, "greylamp": 25})
+			var setup = F._setup(game)
+			for id: StringName in order:
+				t.check(setup.hire(id, kind if id == &"cartographers" and kind == &"rest" else &""), "雇 %s" % id)
+			var run: RunState = F._depart(t, game, setup)
+			var node := run.map.get_node(T4._rests(run)[0])
+			run.travel.current_id = node.id
+			var got: Dictionary = Specialties.effect_of(&"greylamp").help(run, node, kind)
+			t.eq([got.get("kind"), SpecialtyModule.of(run).latest(), game.base()._route_said], [String(kind), got, got], "%s，问 %s" % [order, kind])
+			var said: Dictionary = game.base()._route_said
+			SpecialtyModule.of(run)._on_moved(MoveIntent.step(node.id, node.id, 1), false)
+			t.eq(game.base()._route_said, said, "只是走了一步，不再说一遍")
+			F._close(game)

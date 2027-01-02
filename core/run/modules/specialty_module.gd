@@ -13,6 +13,11 @@ signal updated()
 
 ## 按选的先后（显示用）；效果一律按委托簿的先后做（[method ordered]），换个选法结果不变
 var slots: Array[SpecialtySlot] = []
+## 最后指出来的那条路，不管是哪一项指的；不进存档
+var newest: Dictionary = {}
+## 那条是玩家问来的，不是走一步自己换的：条数没变也要说一句
+var asked := false
+var _moving := false
 ## 指过的路，各项合在一起；两项指着同一处的只留一条
 var hints: Array[Dictionary]:
 	get:
@@ -79,9 +84,15 @@ func install(state: RunState) -> void:
 		s._run = state
 		if not s.updated.is_connected(_on_slot_updated):
 			s.updated.connect(_on_slot_updated)
+			s.pointed.connect(_on_pointed)
 	_tidy_old()
 	for s in ordered():
 		s.effect().wire(s)
+
+
+func _on_pointed(hint: Dictionary) -> void:
+	newest = hint
+	asked = not _moving
 
 
 func _on_slot_updated() -> void:
@@ -112,19 +123,20 @@ func start() -> String:
 	return ""
 
 
-## 最近指出来的那条路（刚读档、还没指过新的 = 空）
+## 最近指出来的那条路（刚读档、还没指过新的 = 记着的最后一条）
 func latest() -> Dictionary:
+	if not newest.is_empty() and slots.any(func(s: SpecialtySlot) -> bool: return s.hints.has(newest)):
+		return newest
 	var all := hints
-	for s in slots:
-		if not s.latest.is_empty() and all.has(s.latest):
-			return s.latest
 	return all[-1] if not all.is_empty() else {}
 
 
 func _on_moved(intent: MoveIntent, _first: bool) -> void:
 	if not paused and _run != null and _run.map != null and _run.map.has_node(intent.to_id):
+		_moving = true
 		for s in ordered():
 			s.effect().on_moved(s, _run.map.get_node(intent.to_id))
+		_moving = false
 
 
 func _on_search_opened(node: MapNode, session: SearchSession) -> void:

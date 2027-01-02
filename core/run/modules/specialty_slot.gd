@@ -5,6 +5,8 @@ extends RefCounted
 
 ## 状态那几行变了（开局、救了人、装了捆）
 signal updated()
+## 又指了一条路
+signal pointed(hint: Dictionary)
 
 var faction: StringName = &""
 ## 出征时挑的那一种（追迹者：哪种野兽）
@@ -16,8 +18,6 @@ var started := false
 var hints: Array[Dictionary] = []
 ## 出征时带进来的那几样（辨迹、关税协定），只在开局用，不进存档
 var input: Dictionary = {}
-## 最近指出来的那条路
-var latest: Dictionary = {}
 
 var _run: RunState = null
 
@@ -46,7 +46,7 @@ func paused() -> bool:
 func add_hint(hint: Dictionary) -> void:
 	if not hint.is_empty():
 		hints.append(hint)
-		latest = hint
+		pointed.emit(hint)
 		updated.emit()
 
 
