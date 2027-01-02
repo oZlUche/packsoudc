@@ -2386,9 +2386,9 @@ const TEXT := {
 	"level.kind_qual": {"zh": "质变", "en": "Transformation"},
 	"level.upgrade": {"zh": "升级", "en": "Upgrade"},
 	"favor.title": {"zh": "神恩", "en": "Favor"},
-	"favor.quals": {"zh": "质变 %d", "en": "Transformations %d"},
-	"favor.cards": {"zh": "神的牌", "en": "God cards"},
-	"favor.none": {"zh": "还没有质变牌", "en": "No Transformations yet"},
+	"favor.quals": {"zh": "信仰质变 %d", "en": "Faith Transformations %d"},
+	"favor.cards": {"zh": "信仰强化", "en": "Faith Boosts"},
+	"favor.none": {"zh": "还没有信仰质变", "en": "No Faith Transformations yet"},
 	"level.layer": {"zh": "第 %d 层", "en": "Stack %d"},
 	"level.layer_of": {"zh": "第 %d / %d 层", "en": "Stack %d / %d"},     # 作者 12-25：有上限的牌把上限写在角标上
 	"level.reroll": {"zh": "重选 %d", "en": "Reroll %d"},     # 396：原来叫「换牌」
