@@ -26,7 +26,7 @@
       "display_names": {
         "en": "Drill"
       },
-      "description": "所有武器的耐力消耗和重量均降低 20%。",
+      "description": "所有武器的耐力消耗和重量均降低两成。",
       "descriptions": {
         "en": "All weapons cost a fifth less Stamina and weigh a fifth less."
       },
@@ -60,7 +60,7 @@
       "display_names": {
         "en": "Guard"
       },
-      "description": "格挡最高的盾计入全部格挡，其余盾各计入 40%。盾牌总格挡与其他来源的格挡取较高值。",
+      "description": "格挡最高的盾计入全部格挡，其余盾各计入四成。盾牌总格挡与其他来源的格挡取较高值。",
       "descriptions": {
         "en": "The highest Shield counts in full toward Block; every other Shield adds two fifths of its own Block, then the total is compared with other sources."
       }

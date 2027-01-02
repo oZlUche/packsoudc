@@ -43,7 +43,6 @@ func _init() -> void:
 	_title = Label.new()
 	_title.name = "Title"
 	_title.theme_type_variation = UiTheme.LABEL_HUD_LEGEND
-	_title.add_theme_color_override("font_color", Color("422d21"))
 	_title.text = UiText.t("hud.legend")
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE

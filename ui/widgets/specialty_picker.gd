@@ -120,11 +120,10 @@ func _card(f: FactionDef, st: StringName, on: bool, pick: StringName, why_of: Ca
 
 ## 底下一行：已雇几项、一共多少、再雇一项加多少；一项都没雇、上回雇过的，多一颗【沿用上次】
 func _bill(book: CommissionBook, ids: Array[StringName], may_again: bool) -> Control:
-	var row := HBoxContainer.new()
+	var row := UiTheme.hbox(12)
 	row.name = "Bill"
 	row.custom_minimum_size.y = BILL_H
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 12)
 	var cost := Specialties.quote(book, ids)
 	row.add_child(UiTheme.make_label(UiText.t("spec.count") % [ids.size(), Specialties.MAX], 18, UiTheme.INK_DEFAULT))
 	var total := CoinLabel.make(cost, 18, UiTheme.INK_DEFAULT)

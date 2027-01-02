@@ -16,7 +16,7 @@ display_name = "偷袭"
 display_names = {
 "en": "Ambush"
 }
-description = "本场战斗对手生命上限降低 30%。可用 {uses} 次，每到休息点恢复 {rest_recharge} 次。"
+description = "本场战斗对手生命上限降低三成。可用 {uses} 次，每到休息点恢复 {rest_recharge} 次。"
 descriptions = {
 "en": "The enemy starts three tenths down on Health. {uses} uses, +{rest_recharge} per rest spot."
 }

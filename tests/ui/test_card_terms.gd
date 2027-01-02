@@ -28,7 +28,7 @@ static func run(t: TestCase) -> void:
 	t.check(ids.has("mech:ground") and ids.has("mech:dome") and ids.has("mech:pillar"), "支柱牌认出大地、穹顶、支柱：%s" % [ids])
 	ids = _ids(CardTerms.found_in(String(UiText.TEXT["gcard.god_sun_dusk"]["zh"])))
 	t.check(ids.has("mech:day") and ids.has("mech:night"), "黄昏牌认出白昼、黑夜")
-	ids = _ids(CardTerms.found_in(String(UiText.TEXT["gcard.god_brute_pain"]["zh"])))
+	ids = _ids(CardTerms.found_in(String(UiText.TEXT["bonus.damage_amp_self_half"]["zh"])))
 	t.check(ids.has("直接伤害"), "固定词条照认（直接伤害）")
 	var bb := LevelPickPanel.body_bbcode("每层怒气 +5% 伤害", CardTerms.found_in("每层怒气 +5% 伤害"))
 	t.check(bb.contains("[url=term:mech:rage]"), "牌面富文本把怒气标成关键词：%s" % bb)

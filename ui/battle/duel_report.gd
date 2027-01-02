@@ -250,9 +250,13 @@ func _gift_page(side: int, given: SupportMeter) -> VBoxContainer:
 			list.add_child(cell)
 			for from: Dictionary in row["from"]:
 				var line := _line(_face(side, int(from["uid"])), from["name"], [str(absi(from["stacks"])), _times(from)], SMALL_SIZE, DamageMeterWindow.INK_DIM)
-				var inset := MarginContainer.new()
+				var inset := UiTheme.hbox(0)
 				inset.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				inset.add_theme_constant_override("margin_left", int(ICON))
+				var indent := Control.new()
+				indent.custom_minimum_size.x = ICON
+				indent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				inset.add_child(indent)
+				line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				inset.add_child(line)
 				cell.add_child(inset)
 	return page
