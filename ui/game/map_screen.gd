@@ -169,9 +169,19 @@ func _init_station() -> void:
 	add_child(_station_button)
 	_station_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_station_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_station_button.offset_top = -196
-	_station_button.offset_bottom = -142
 	_station_button.hide()
+	_station_button.minimum_size_changed.connect(_place_station)
+	resized.connect(_place_station)
+	_place_station()
+
+
+## 校时键平时和右下角那排键同高；那排伸到它身上时，放到那排下面（和别的地点键一样高）。不往上让：上面是下一步要点的地点
+func _place_station() -> void:
+	if _station_button == null:
+		return
+	var touch := size.x - _row_width < size.x * 0.5 + _station_button.get_combined_minimum_size().x * 0.5 + KEYS_GAP
+	_station_button.offset_top = -130.0 if touch else -196.0
+	_station_button.offset_bottom = _station_button.offset_top + 54.0
 
 
 #region ROLE-MERCHANT-01 行商运输单
@@ -235,6 +245,8 @@ func merchant_ledger() -> MerchantLedger:
 
 #region 右下角那一排键
 const KEYS_GAP := 12.0
+## 那一排的左边离屏幕右边多远；一颗都没有 = 0
+var _row_width := 0.0
 
 
 ## 加进那一排：出现、收起、换字都重排整排
@@ -256,6 +268,8 @@ func _place_row_keys() -> void:
 		if key != null and key.visible:
 			key.offset_right = -right
 			right += key.get_combined_minimum_size().x + KEYS_GAP
+	_row_width = right - KEYS_GAP if right > KEYS_IN else 0.0
+	_place_station()
 #endregion
 
 
