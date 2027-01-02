@@ -204,6 +204,7 @@ func toggle():
 func _input(e):
 	if not opened or not is_visible_in_tree(): return
 	if e.is_action_pressed("ui_cancel"):
+		if ModalFocus.top_in(get_viewport()) != null: return     # 上面开着背包或弹窗：这一下 Esc 归它
 		toggle()
 		get_viewport().set_input_as_handled()
 	elif e is InputEventMouseButton and e.pressed and not tray.get_global_rect().has_point(e.position) and not pouch.get_global_rect().has_point(e.position):

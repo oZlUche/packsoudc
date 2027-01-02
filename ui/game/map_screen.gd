@@ -51,6 +51,10 @@ var _skills_box: HBoxContainer
 ## ROLE-ACTIONS-01：顶栏「角色操作」一格（改星、换命、星路、传动、拆分、取货），默认显示；没按钮的角色这格不占位置
 var _role_box: HBoxContainer
 var _dock = preload("res://ui/game/map_action_dock.gd").new()
+## 【问路】【守规矩】这一排键和它们翻开的小纸片：在右下角那排图标上面、腰包左边，腰包拉开也碰不到（CHK-1225-190）
+const KEYS_IN := 148.0
+const KEYS_UP := 146.0
+const PAPER_UP := 206.0
 ## 星路菜单里的几行：[文字, 回调]；整句的进度写在 [member _guide_tip]（星路键的悬浮窗）
 var _guide_rows: Array = []
 var _guide_tip: String = ""
@@ -247,8 +251,8 @@ func _sync_sketch() -> void:
 		_sketch.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 		_sketch.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		_sketch.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_sketch.offset_right = -12
-		_sketch.offset_bottom = -122
+		_sketch.offset_right = -KEYS_IN
+		_sketch.offset_bottom = -KEYS_UP
 		mod.updated.connect(_sync_sketch)
 	var why := mod.why_not()
 	_sketch.disabled = why != ""
@@ -297,9 +301,9 @@ func _sync_rule() -> void:
 		_rule_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 		_rule_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		_rule_key.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_rule_key.offset_bottom = -122
+		_rule_key.offset_bottom = -KEYS_UP
 		RuleRunModule.of(_run).updated.connect(_sync_rule)
-	var right := 12.0
+	var right := KEYS_IN
 	for key: Button in [_sketch, _joint_key]:
 		if key != null and key.visible:
 			right += key.get_combined_minimum_size().x + 12.0
@@ -369,9 +373,9 @@ func _sync_joint() -> void:
 		_joint_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 		_joint_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		_joint_key.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_joint_key.offset_bottom = -122
+		_joint_key.offset_bottom = -KEYS_UP
 		mod.updated.connect(_sync_station)
-	_joint_key.offset_right = -24 - _sketch.get_combined_minimum_size().x if _sketch != null and _sketch.visible else -12.0
+	_joint_key.offset_right = -KEYS_IN - (_sketch.get_combined_minimum_size().x + 12.0 if _sketch != null and _sketch.visible else 0.0)
 	var holding := mod.kept != &""
 	_joint_key.text = UiText.t("joint.eat_kept") % Names.of(mod.item(mod.kept)) if holding else JointServices.name_of(mod.service)
 	var why := mod.why_not() if not holding else "" if mod.kept_ready() else UiText.t("joint.next_rest")
@@ -393,7 +397,7 @@ func use_joint() -> void:
 		_joint_panel.done.connect(_joint_done)
 		_joint_panel.looked.connect(_view.focus)
 		add_child(_joint_panel)
-		_joint_panel.pin(12, 176)
+		_joint_panel.pin(KEYS_IN, PAPER_UP)
 		_sync_station()
 
 
@@ -452,8 +456,8 @@ func _sync_case() -> void:
 		_case_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 		_case_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		_case_key.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_case_key.offset_bottom = -122
-	var right := -12.0
+		_case_key.offset_bottom = -KEYS_UP
+	var right := -KEYS_IN
 	for b: Button in [_sketch, _joint_key]:
 		if b != null and b.visible:
 			right -= b.get_combined_minimum_size().x + 12.0
@@ -488,8 +492,8 @@ func use_case() -> void:
 		_case_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 		_case_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		_case_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_case_panel.offset_right = -12
-		_case_panel.offset_bottom = -176
+		_case_panel.offset_right = -KEYS_IN
+		_case_panel.offset_bottom = -PAPER_UP
 
 
 func case_panel() -> CasePanel:
@@ -529,8 +533,8 @@ func _sync_waymark() -> void:
 		_way_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 		_way_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		_way_key.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_way_key.offset_bottom = -122
-	var right := -12.0
+		_way_key.offset_bottom = -KEYS_UP
+	var right := -KEYS_IN
 	for b: Button in [_sketch, _joint_key, _case_key]:
 		if b != null and b.visible:
 			right -= b.get_combined_minimum_size().x + 12.0
@@ -557,8 +561,8 @@ func use_waymark() -> void:
 	_way_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	_way_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_way_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_way_panel.offset_right = -12
-	_way_panel.offset_bottom = -176
+	_way_panel.offset_right = -KEYS_IN
+	_way_panel.offset_bottom = -PAPER_UP
 
 
 func waymark_panel() -> WaymarkPanel:
@@ -3058,6 +3062,7 @@ func _after_move() -> void:
 				reach[id] = true
 				cost[id] = 1
 				teleport[id] = true
+	_view.home_id = _run.travel.history[0] if not _run.travel.history.is_empty() else -1
 	_view.reachable = reach
 	_view.reach_cost = cost
 	_view.reach_teleport = teleport

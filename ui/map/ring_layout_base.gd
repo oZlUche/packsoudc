@@ -167,6 +167,7 @@ func _ensure_solved(graph: MapGraph) -> void:
 	_warnings = solver.warnings
 	_cache_graph = graph
 	_cache_version = graph.version
+	_reserved = false     # 图改过、角度重解了：留位也重来，和读档重开时一样
 
 
 ## 以 [param center] 为圆心、[param radius] 为半径，从 a 沿短的那一边扫到 b 的弧上的采样点。
@@ -182,8 +183,9 @@ static func arc_points(a: Vector2, b: Vector2, center: Vector2, radius: float) -
 	return pts
 
 
-## 只在第一次确定起点后给棋子底座、箭头和邻点光圈留位。走路或缩放时不再次挪点。
+## 给出生点的棋子底座、箭头和邻点光圈留位，图没变就只做一次。走路或缩放时不再次挪点。
 func reserve_space(g: MapGraph, rect: Rect2, here: int, near: Dictionary, z: float, base: float, ring_r: float) -> void:
+	_ensure_solved(g)
 	if _reserved or z <= 0.0:
 		return
 	_reserved = true
