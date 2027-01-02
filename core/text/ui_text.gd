@@ -1898,18 +1898,18 @@ const TEXT := {
 	"make.lend": {"zh": "开头 %d 次出手的直接伤害 +%s%%，首次等待缩短 %s%%", "en": "direct damage of the first %d strikes +%s%%, first wait %s%% shorter"},
 	"make.rest": {"zh": "回复已损耐力的 %s%%、已损生命的 %s%%", "en": "restore %s%% of missing Stamina and %s%% of missing Health"},
 	"log.habit_hurry": {"zh": "%s看准对手出手，早了 %s 秒", "en": "%s reads the foe's strikes, %ss early"},
-	"tip.habit_cycle": {"zh": "每 %d 击为一轮，伤害依次为 %s", "en": "Cycles %d hits for %s damage"},
+	"tip.habit_cycle": {"zh": "%d 击为一轮，伤害依次为 %s", "en": "Cycles %d hits for %s damage"},
 	"tip.habit_wear": {"zh": "每次命中后，本场战斗中该武器伤害 −%s，最低为 %s", "en": "Each hit lowers its own damage by %s this battle, down to %s"},
-	"tip.habit_hurry": {"zh": "对手武器每出手 1 次，本武器剩余冷却缩短 %s 秒", "en": "Each time an opposing weapon strikes, this cooldown shortens by %ss"},
+	"tip.habit_hurry": {"zh": "对手武器每出手一次，本武器剩余冷却缩短 %s 秒", "en": "Each time an opposing weapon strikes, this cooldown shortens by %ss"},
 	"tip.habit_hurry_self": {"zh": "每次命中后，下次出手提前 %s 秒", "en": "Each hit brings it %ss sooner"},     # FUSE-01
 	"tip.adj_early": {"zh": "开战时，相邻的%s在前 %d 秒内【急速】+%s%%", "en": "Adjacent %s: for the first %d s, Haste +%s%%"},     # MINE-BOSS-03
 	"tip.adj_push": {"zh": "命中后，相邻的%s下次出手提前 %s 秒", "en": "On hit, adjacent %s strike %ss sooner"},
-	"fx.cycle_damage": {"zh": "每 %d 击为一轮，伤害比例依次为 %s%%", "en": "cycling %d hits at %s%%"},
-	"fx.throw_self": {"zh": "投出 %s 秒，期间原占格视为空格。返回后开始冷却。", "en": "Leaves for %ss: its cells count as empty, and its cooldown starts once it is back"},
+	"fx.cycle_damage": {"zh": "%d 击为一轮，伤害比例依次为 %s%%", "en": "cycling %d hits at %s%%"},
+	"fx.throw_self": {"zh": "投出 %s 秒，期间原占格视为空格，返回后开始冷却", "en": "Leaves for %ss: its cells count as empty, and its cooldown starts once it is back"},
 	"fx.throw_back_hit": {"zh": "返回时再攻击 1 次，伤害为 %d%%", "en": "hits again on the way back for %d%% damage"},
 	"fx.throw_back_delay": {"zh": "返回时，使对手最先就绪的武器推迟 %s 秒出手", "en": "on return, delays the foe's soonest weapon by %ss"},
 	"fx.throw_air": {"zh": "空中已有 %d 把时，本次伤害 +%d%%", "en": "with %d already in the air, this throw deals +%d%% damage"},
-	"fx.throw_beside": {"zh": "投出相邻矿石或石料中最重的 1 件，伤害为其重量 ×%s。无符合条件的材料时不投出。战后归还。", "en": "Throws a touching ore or stone, heaviest first, for %s× its weight; throws nothing without one. All return after battle"},
+	"fx.throw_beside": {"zh": "投出相邻矿石或石料中最重的 1 件，伤害为其重量 ×%s。没有符合条件的材料时不投出，战后归还", "en": "Throws a touching ore or stone, heaviest first, for %s× its weight; throws nothing without one. All return after battle"},
 	"fx.throw_idle": {"zh": "投出本场尚未行动的最重道具，伤害为其重量 ×%s。该道具本场失效，战后归还。", "en": "Throws your heaviest item that has not acted for %s× its weight; it does nothing more this battle and returns after"},
 	"log.throw_out": {"zh": "%s把%s扔了出去", "en": "%s hurls %s"},
 	"fx.delay_foe_weapon": {"zh": "命中后，使对手最先就绪的武器推迟 %s 秒出手", "en": "On hit, delay the foe's soonest weapon by %ss"},
@@ -4869,10 +4869,10 @@ const TEXT := {
 	"tip.living_band": {"zh": "每次战斗胜利后，向相邻空格生长 1 格（%d/%d）。撤离后恢复为 1 格。", "en": "Grows into an empty cell beside it after each win (%d/%d); shrinks back to one cell when you extract"},     # MAP06-E 活根环
 	"tip.adj_grant": {"zh": "%s%s", "en": "%s: %s"},     # condition + effects
 	"tip.adj_grant_limit": {"zh": "（最多影响 %d 件）", "en": " (%d item only)"},     # HOUR-ITEM-01
-	"tip.need_same_tempo": {"zh": "两侧各与 1 件武器相邻，且两件武器的基础冷却相差不足 0.3 秒时，两件武器均%s", "en": "With a weapon on each side whose base intervals differ by less than 0.3s, both gain %s"},
-	"tip.need_same_name": {"zh": "两端各与 1 件同名武器相邻时，两件武器均%s", "en": "With the same weapon at each end, both gain %s"},
+	"tip.need_same_tempo": {"zh": "两侧各与一件武器相邻，且两件武器的基础冷却相差不足 0.3 秒时，两件武器均%s", "en": "With a weapon on each side whose base intervals differ by less than 0.3s, both gain %s"},
+	"tip.need_same_name": {"zh": "两端各与一件同名武器相邻时，两件武器均%s", "en": "With the same weapon at each end, both gain %s"},
 	"tip.adj_next_to": {"zh": "与%s相邻时", "en": "Next to %s:"},
-	"tip.adj_per_next": {"zh": "每有 1 件相邻的%s，", "en": "Per adjacent %s:"},
+	"tip.adj_per_next": {"zh": "每有一件相邻的%s", "en": "Per adjacent %s:"},
 	"tip.adj_feed": {"zh": "装进%s：\n%s", "en": "In %s:\n%s"},
 	"tip.adj_host": {"zh": "宿主", "en": "its host"},
 	# —— 221 F5a：text template context (core/text/text_template.gd) ——

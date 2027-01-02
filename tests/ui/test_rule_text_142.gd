@@ -14,12 +14,12 @@ static func run_six_items(t: TestCase) -> void:
 	t.begin("142 · 六件流血 / 中毒道具：谁施加、施加给谁、几层、方向、条件都写出来")
 	var c := TestSupport.load_content()
 	var want := {
-		&"bloodhound_sigil": "[你给对手施加流血时] 使自身获得【强攻】×1",
-		&"bloodlust_bracer": "[你给对手施加流血时] 使自身获得【加速】×1",
+		&"bloodhound_sigil": "[己方使对手的流血层数增加时] 使自身获得【强攻】×1",
+		&"bloodlust_bracer": "[己方使对手的流血层数增加时] 使自身获得【加速】×1",
 		&"festering_blade": "[每 1.4 秒] 造成物理伤害，使对手获得流血×1",
 		&"bloodletter": "[每 1.1 秒] 造成物理伤害，使对手获得流血×1 / [出手时] 若对手流血至少 6 层，对手每层流血造成 4 点物理伤害",
 		&"wound_salt": "[造成物理伤害前] 若对手有流血，伤害 +20%",
-		&"viper_gland": "[你给对手施加中毒时] 使对手获得【剧毒】×1",
+		&"viper_gland": "[己方使对手的中毒层数增加时] 使对手获得【剧毒】×1",
 	}
 	for id in want:
 		var def := c.items.get_def(id)
@@ -32,15 +32,15 @@ static func run_triggers_from_fields(t: TestCase) -> void:
 	t.begin("142 · 扳机按字段说：状态施加 / 掉光 / 层数、伤害方向与类型、资源、出手")
 	var a := OnStatusApplied.new()
 	a.buff_id = &"poison"
-	t.eq(a.describe(), "你给对手施加中毒时", "默认：你施加给对手")
+	t.eq(a.describe(), "己方使对手的中毒层数增加时", "默认：你施加给对手")
 	a.on_self = true
 	a.by_self = false
-	t.eq(a.describe(), "你被施加中毒时", "自己身上、不认施加者")
+	t.eq(a.describe(), "自身的中毒层数增加时", "自己身上、不认施加者")
 	a.on_self = false
-	t.eq(a.describe(), "对手被施加中毒时", "对手身上、不认施加者")
+	t.eq(a.describe(), "对手的中毒层数增加时", "对手身上、不认施加者")
 	var r := OnStatusRemoved.new()
 	r.buff_id = &"bleed"
-	t.eq(r.describe(), "你的流血层数归零时", "层数归零：默认自己")
+	t.eq(r.describe(), "自身的流血层数归零时", "层数归零：默认自己")
 	var s := OnStacksAtLeast.new()
 	s.buff_id = &"bleed"
 	s.stacks = 4
@@ -59,12 +59,12 @@ static func run_triggers_from_fields(t: TestCase) -> void:
 	d.crit_only = true
 	t.eq(d.describe(), "受到暴击时", "只认暴击")
 	var low := OnResourceBelow.new()
-	t.eq(low.describe(), "你的生命低于 30% 时", "资源低于")
+	t.eq(low.describe(), "自身生命低于 30% 时", "资源低于")
 	low.full = true
 	low.direction = OnResourceBelow.Direction.ABOVE
-	t.eq(low.describe(), "你的生命达到上限时", "达到上限")
+	t.eq(low.describe(), "自身生命达到上限时", "达到上限")
 	var f := OnItemFired.new()
-	t.eq(f.describe(), "你的其他道具出手时", "出手：默认自己这边的其他道具")
+	t.eq(f.describe(), "自身的其他道具出手时", "出手：默认自己这边的其他道具")
 	f.same_side = false
 	t.eq(f.describe(), "对手出手时", "听对手")
 	f.same_side = true
@@ -110,7 +110,7 @@ static func run_costs_from_fields(t: TestCase) -> void:
 	sa.consume = true
 	rule.trigger = sa
 	rule.costs = [] as Array[Cost]
-	t.eq(Glossary.rule_text(rule), "[你的流血达到 3 层时（消耗这 3 层）] 每 1.0 秒最多一次，造成物理伤害", "扳机隐含的扣层不再当条件写一遍；非自发的冷却写成「最多一次」")
+	t.eq(Glossary.rule_text(rule), "[自身的流血达到 3 层时（消耗这 3 层）] 每 1.0 秒最多一次，造成物理伤害", "扳机隐含的扣层不再当条件写一遍；非自发的冷却写成「最多一次」")
 
 
 static func run_no_ids_in_items(t: TestCase) -> void:

@@ -178,8 +178,8 @@ static func run_text(t: TestCase) -> void:
 	var db := _db()
 	var fire := _with_charges(db, &"fire_crystal", 2)
 	var line := TextTemplate.strip_bbcode(ItemTooltip.wear_line(fire))
-	t.check(line.contains("用完就碎"), "耐久行：%s" % line)
-	t.check(line.contains("只能卖钱"), "耐久行写碎了只能卖钱（说明留给作者后挪到这里）")
+	t.check(line.contains("耐久耗尽后破碎"), "耐久行：%s" % line)
+	t.check(line.contains("仅可出售"), "耐久行写碎了只能卖钱（说明留给作者后挪到这里）")
 	# 作者 11-07：每行内容完整 —— 数字一行、说明一行；供给句「装进法杖：」一行、每条效果各一行
 	t.eq(line.split("\n")[0], "耐久 2 / %d" % fire.def.wear.max_charges, "耐久数字自成一行：%s" % line)
 	var feed := AdjacencyText.feed(fire.def.adjacency).split("\n")
@@ -189,7 +189,7 @@ static func run_text(t: TestCase) -> void:
 	var into_inst := ItemInstance.create(into)
 	into_inst.state[WearProfile.CHARGES_KEY] = 2
 	var into_line := TextTemplate.strip_bbcode(ItemTooltip.wear_line(into_inst))
-	t.check(into_line.contains("用完碎成") and into_line.contains(Names.of(db.get_def(&"crystal_shards"))), "写了换成什么：%s" % into_line)
+	t.check(into_line.contains("耐久耗尽后碎成") and into_line.contains(Names.of(db.get_def(&"crystal_shards"))), "写了换成什么：%s" % into_line)
 	var ctx := ContentImporter.Context.new()
 	for id in [&"fire_crystal", &"knife"]:
 		ctx.items[id] = db.get_def(id).duplicate(true)
