@@ -180,6 +180,7 @@ func _ready() -> void:
 	flow.screen_changed.connect(_on_screen_changed)
 	ItemTooltip.recipe_probe = flow.knows_recipe     # 305：悬浮窗只列玩家知道的配方
 	ItemTooltip.item_probe = flow.has_met
+	ItemTooltip.hand_probe = _tooltip_hand_over     # 委托道具交给谁；营地里也要
 	flow.run_changed.connect(_on_run_changed)     # 101 第 5 刀：只属于一局的 UI 接线（信仰探针）
 	ItemTooltip.new_place_probe = _tooltip_new_place     # PAGES-02：挎包变好后悬浮窗跟着写；营地里也要
 	flow.derive_techs()     # 110 / 120：新档也按进度表推算科技派生值
@@ -435,6 +436,10 @@ func _tooltip_star_page(run: RunState) -> Array:
 		var god := StarGods.has(run) and StarGods.ORDERS.has(id)
 		return {"id": id, "name": StarGods.god_name(run, id) if god else StarLines.name_of(id), "text": "" if god else StarLines.describe(id, hit["extra"])})
 	return page
+
+
+func _tooltip_hand_over(inst: ItemInstance) -> Array:
+	return HandOver.rows(inst, flow)
 
 
 func _tooltip_new_place(def: ItemDef) -> int:

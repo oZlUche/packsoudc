@@ -6062,6 +6062,17 @@ const TEXT := {
 	"tip.stone_xp": {"zh": "基石：经验值 +%s%%", "en": "Cornerstone: XP +%s%%"},
 	"tip.stone_none": {"zh": "基石：这一类道具没有加成", "en": "Cornerstone: no bonus for this kind of item"},
 	"tip.role_pillar_text": {"zh": "既不是大地也不是穹顶的道具（夹在中间那几圈）。", "en": "An item that is neither Earth nor Dome (in the rings between)."},
+	"hand.to": {"zh": "交给", "en": "Deliver to"},     # 委托道具交给谁、交到哪（[HandOver]）
+	"hand.at": {"zh": "地点", "en": "Where"},
+	"hand.camp": {"zh": "营地", "en": "Camp"},
+	"hand.attendant": {"zh": "接应员", "en": "Attendant"},
+	"hand.extract": {"zh": "撤离点", "en": "Extraction point"},
+	"hand.extract_free": {"zh": "免费撤离点", "en": "Free extraction point"},
+	"hand.extract_paid": {"zh": "付费撤离点", "en": "Paid extraction point"},
+	"hand.extract_of": {"zh": "%s的撤离点", "en": "Extraction point, %s"},
+	"hand.marked": {"zh": "「交货」%s", "en": "%s marked Deliver"},
+	"hand.either": {"zh": "「交货」%s或%s", "en": "%s or %s marked Deliver"},
+	"hand.safe_point": {"zh": "地图标出的安全点", "en": "Marked safe point"},
 	"tip.trip_loan": {"zh": "走完这一趟归还", "en": "Returned when the trip ends"},     # ROLE-EVENT-01
 	"tip.pinned": {"zh": "随身：拿不下、丢不掉", "en": "Kit: can't be removed or dropped"},     # 255：悬浮窗最后一行灰小字
 	# USE-01：悬浮窗「哪里用得到」展开的那一列、仓库筛选
