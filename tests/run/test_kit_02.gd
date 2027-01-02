@@ -186,7 +186,7 @@ static func run_prism(t: TestCase) -> void:
 	var plain := _begin(t, "_r0")
 	if plain != null:
 		t.check(not plain.items.ids().has(&"split_prism_4"), "没带星轨仪：不进商店和掉落")
-		t.eq(KitModule.of(plain).tip_line(ItemInstance.create(plain.items.get_def(&"split_prism_2"))), UiText.t("kit.prism_no_star"), "带着的写明原因")
+		t.eq(KitModule.of(plain).tip_line(ItemInstance.create(plain.items.get_def(&"split_prism_2"))), TipTone.dark(UiText.t("kit.prism_no_star")), "带着的写明原因")
 		plain.dispose()
 	var s := _star_run({"chapter": c.chapter, "items": c.items, "enemies": c.enemies, "sets": c.sets})
 	var tools := KitModule.of(s).tools
@@ -232,7 +232,7 @@ static func run_prism(t: TestCase) -> void:
 	var rot_: int = prism.rotation
 	s.board.remove(prism.uid)
 	t.eq(_armor(s), base, "拿开分光镜立即还原")
-	t.eq(tools.tip_line(crystal), UiText.t("kit.prism_away") % UiText.t("kit.star_C"), "悬停写还是火")
+	t.eq(tools.tip_line(crystal), TipTone.dark(UiText.t("kit.prism_away") % UiText.t("kit.star_C")), "悬停写还是火")
 	t.check(s.board.place(prism, spot_, rot_), "放回去")
 	t.eq(_armor(s), lit, "放回去照旧，不用再指定")
 	s.dispose()
@@ -288,7 +288,7 @@ static func run_folder(t: TestCase) -> void:
 		var tools := kits.tools
 		t.check(not run.items.ids().has(&"scripture_folder_2"), "没开重选：不进商店和掉落")
 		var folder := K1._put(run, StringName("scripture_folder_%d" % tier))
-		t.eq(kits.tip_line(folder), UiText.t("kit.folder_no_reroll"), "带着的写明原因")
+		t.eq(kits.tip_line(folder), TipTone.dark(UiText.t("kit.folder_no_reroll")), "带着的写明原因")
 		var lv := _offer(run)
 		kits.install(run)
 		t.check(run.items.ids().has(&"scripture_folder_2"), "开了重选：进池")

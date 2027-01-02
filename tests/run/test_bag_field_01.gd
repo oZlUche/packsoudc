@@ -238,7 +238,7 @@ static func run_map(t: TestCase) -> void:
 	for id in run2.map.node_ids():
 		run2.travel.arrivals[id] = true
 	(got2[3] as FieldBagModule).steps["map_folder"] = 3
-	t.eq((got2[3] as FieldBagModule).tip_line(got2[2]), UiText.t("field.map_no_fork"), "没有岔路：写原因")
+	t.eq((got2[3] as FieldBagModule).tip_line(got2[2]), TipTone.dark(UiText.t("field.map_no_fork")), "没有岔路：写原因")
 	Support.cleanup(PREFIX + "_mapn")
 
 

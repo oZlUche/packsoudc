@@ -39,12 +39,17 @@ static func tell_all(lines: Array[String], on: bool) -> Array[String]:
 ## 整段压灰：里面原来的颜色都去掉。一行一段、两列的每列一段，后面照样能拆行排表
 static func dark(text: String) -> String:
 	var rows: Array[String] = []
-	for line in _color.sub(text, "", true).split("\n"):
+	for line in plain(text).split("\n"):
 		var cells: Array[String] = []
 		for cell in line.split(EffectRows.SEP):
 			cells.append("[color=%s]%s[/color]" % [DIM, cell] if cell != "" else "")
 		rows.append(EffectRows.SEP.join(cells))
 	return "\n".join(rows)
+
+
+## 去掉颜色的原话：同一句拿去当按钮的灰掉理由时用，那里不认标记
+static func plain(text: String) -> String:
+	return _color.sub(text, "", true)
 
 
 ## 这一段是不是灰的
