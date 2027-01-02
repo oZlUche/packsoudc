@@ -241,7 +241,7 @@ static func run_brutus(t: TestCase) -> void:
 		s.events._proceed(rnode, &"rest")
 		t.eq(got, [s.node_rules.rest_restore + rest.amount], "休息回 规则 + %d" % rest.amount)
 	s.vitality.current = s.vitality.maximum
-	t.eq(s.use_skill(sw.id), "体力是满的", "满的不让用")
+	t.eq(s.use_skill(sw.id), "体力已满", "满的不让用")
 	s.vitality.current = s.vitality.maximum - 2
 	t.eq(s.use_skill(sw.id), "", "用了")
 	t.eq(s.vitality.current, s.vitality.maximum - 2 + sw.amount, "回 %d 点" % sw.amount)

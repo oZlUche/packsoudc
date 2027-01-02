@@ -72,7 +72,7 @@ static func run_belt_use(t: TestCase) -> void:
 	belt.add(&"smoke_bomb", 1)
 	var mend := BeltSkillDef.find(&"aid_pack").effects[0] as MendVitality
 	s.vitality.current = s.vitality.maximum
-	t.eq(s.hooks.belt_use(&"aid_pack"), "体力是满的", "满的不让用")
+	t.eq(s.hooks.belt_use(&"aid_pack"), "体力已满", "满的不让用")
 	t.eq(belt.count_of(&"aid_pack"), 2, "没用掉")
 	s.vitality.current = s.vitality.maximum - 2
 	var used: Array = []
@@ -85,7 +85,7 @@ static func run_belt_use(t: TestCase) -> void:
 	t.eq(s.hooks.belt_use(&"smoke_bomb"), "只能在开战前用", "烟雾弹：地图上用不了")
 	var node := CS._battle_node(s)
 	s.events.pending_battle = {"node": node.id, "type": "core", "content": node.content, "kind": "node"}
-	t.eq(s.hooks.belt_use(&"smoke_bomb"), "核心的战斗躲不开", "核心点用不了")
+	t.eq(s.hooks.belt_use(&"smoke_bomb"), "核心战斗无法跳过", "核心点用不了")
 	s.vitality.current = 1
 	s.events.pending_battle = {"node": node.id, "type": "battle", "content": node.content, "kind": "node"}
 	t.eq(s.hooks.belt_use(&"aid_pack"), "开战前用不了", "急救包开战前用不了")
