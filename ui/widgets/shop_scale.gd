@@ -1,5 +1,5 @@
 ## 290（局内商店重做，作者 2026-11-07 15:11）：商店中下那座天秤 —— 左盘 = 你拿的货的售价（+ 商人放上的钱），右盘 = 你给的东西的收购价 + 你放上的钱。
-## 总价高的那边往下沉，横梁正中挂差额牌（「还差 N」「够了」「找你 N」「他只付得起 N」），秤座就是「成交」键（屏放进 `controls.deal` 那一格）。
+## 总价高的那边往下沉，横梁正中挂差额牌（「还差 N」「够了」「找你 N」「他只付得起 N」），秤座下的「成交」「全部撤回」两键以 `controls.deal` 居中。
 ##
 ## 和 256 求饶的 [BalanceScale] 同一套拆法与版式键（底座 / 横梁绕 pivot 转 / 两只盘只平移、挂在梁的钩上 / 一枚金币按摞堆）：
 ## 版式 `shop/scale_layout.json`，图 `shop/scale_base`、`shop/scale_beam`、`shop/scale_pan_left`、`shop/scale_pan_right`、`shop/scale_coin`。
