@@ -95,7 +95,7 @@ var items_dropped: Array[String] = []
 ## 这次从池里发的：奖励 key → 道具 id（[Say] 的 `{reward_name}` 用）
 var reward_names: Dictionary = {}
 var restored: int = 0
-## 372：这一次加的经验值（祷告）
+## 372：这一次加的经验值（[GainXp]）
 var xp_gained: int = 0
 var spent: int = 0
 var money: int = 0

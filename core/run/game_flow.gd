@@ -56,7 +56,7 @@ signal empty_slot_settled
 ## 每到一个未访问过的节点，食堂餐的饱腹度减一，局内吃道具见 food。 Canteen satiety drops on first visits to new nodes. For edible items, see food.
 ##
 ## [code]level[/code] 局内升级 / In-run leveling[br]
-## 管理本局经验、升级选牌和祷告，局外科技另管。 Controls run XP, level-up card choices and prayers. Base research is separate.
+## 管理本局经验和升级选牌，局外科技另管。 Controls run XP and level-up card choices. Base research is separate.
 ##
 ## 难度机制，均可暂停 / Difficulty mechanics, all pausable
 ## [code]hunters[/code] 猎手追击 / Hunter encounters[br]
@@ -7362,10 +7362,8 @@ func _adopt(state: RunState) -> void:
 	ev.event_resolved.connect(func(node: MapNode, outcome: StringName, detail: Dictionary):
 		_choice_detail = detail     # SEEN-01
 		# 196：营地里只回了体力、扣了倒计时（扎营）不弹结果页 —— 营地里冒一行字说回了几点
-		if _camp_choice and detail.keys().all(func(k): return k in ["restored", "waited", "xp"]):
+		if _camp_choice and detail.keys().all(func(k): return k in ["restored", "waited"]):
 			_camp_extra += int(detail.get("restored", 0))
-			if int(detail.get("xp", 0)) > 0:     # 372：神坛祷告 —— 营地重开、冒一行经验值，不弹结果页
-				camp_rest = {"node": node.id, "restored": int(camp_rest.get("restored", 0)), "xp": int(camp_rest.get("xp", 0)) + int(detail["xp"])}
 			return
 		# 作者 10-27「每次搜索也会增加倒计时」：搜一次只扣了倒计时，直接进容器屏，不先弹结果页
 		if detail.keys() == ["waited"] and _chosen_option != null and _chosen_option.outcomes.any(func(o): return o is OpenSearch):

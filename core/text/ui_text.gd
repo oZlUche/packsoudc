@@ -2414,7 +2414,7 @@ const TEXT := {
 	"hud.level_xp": {"zh": "经验值 %d / %d", "en": "XP %d / %d"},
 	"hud.level_max": {"zh": "满级", "en": "Max level"},
 	"hud.level_pending": {"zh": "待选 %d", "en": "%d to pick"},
-	"hud.level_tip": {"zh": "赢得战斗、初次进入更深一环、献祭或祷告都能获得经验值。升级后回到地图选一张牌。部分牌可重复选择，效果叠加。", "en": "Earn XP by winning battles, reaching a deeper ring for the first time, making offerings or praying. Pick a card on the map after leveling up. Some cards stack."},
+	"hud.level_tip": {"zh": "赢得战斗、初次进入更深一环和献祭都能获得经验值。升级后回到地图选一张牌。部分牌可重复选择，效果叠加。", "en": "Earn XP by winning battles, reaching a deeper ring for the first time, or making offerings. Pick a card on the map after leveling up. Some cards stack."},
 	"faith.pace": {"zh": "经验值节奏：", "en": "XP pace: "},
 	# ui/widgets/belt_slots.gd
 	"belt.empty_slot": {"zh": "这一格是空的", "en": "This slot is empty"},
@@ -3491,7 +3491,6 @@ const TEXT := {
 	"event.got_items": {"zh": "得到：%s（已放到地上）", "en": "Got: %s (left on the Ground)"},
 	"event.vitality_up": {"zh": "体力 +%d", "en": "Vitality +%d"},
 	"event.xp_up": {"zh": "经验值 +%d", "en": "XP +%d"},     # 372
-	"event.pray": {"zh": "祷告", "en": "Pray"},     # 372
 	"event.vitality_down": {"zh": "体力 -%d", "en": "Vitality -%d"},
 	"event.money": {"zh": "钱 %+d", "en": "Coins %+d"},
 	"event.rep": {"zh": "%s的声望 %+d", "en": "%s: Standing %+d"},     # EVENT-MORE-02
@@ -3542,7 +3541,6 @@ const TEXT := {
 	"camp.unavailable": {"zh": "用不了", "en": "Not available"},
 	"camp.fold": {"zh": "收起", "en": "Hide"},
 	"camp.unfold": {"zh": "展开", "en": "Show"},
-	"camp.pray_note": {"zh": "经验值 +%d", "en": "XP +%d"},     # 372 祷告
 	"camp.rest_note": {"zh": "体力 +%d，现在 %d / %d", "en": "Vitality +%d, now %d / %d"},
 	# ui/game/container_screen.gd
 	"loot.take_all": {"zh": "全部拾取", "en": "Take all"},
@@ -4460,7 +4458,6 @@ const TEXT := {
 	"cond.lacks_item": {"zh": "身上没有%s%s", "en": "Only if you don't have %s%s"},
 	"cond.needs_item": {"zh": "需要%s ×%d%s", "en": "Needs %s ×%d%s"},
 	"cond.node_type": {"zh": "需要这是%s点", "en": "Only at a %s spot"},     # the types are joined with " / "
-	"cond.prayers_used": {"zh": "这座神坛祷告够了", "en": "You've prayed enough at this altar"},     # 372
 	"cond.altar_used": {"zh": "这里的神坛已经用过了", "en": "This altar has already been used"},
 	"cond.rested": {"zh": "这里已经休息过了", "en": "You've already rested here"},
 	"cond.skill_not_ready": {"zh": "这个技能现在用不了", "en": "That skill can't be used right now"},

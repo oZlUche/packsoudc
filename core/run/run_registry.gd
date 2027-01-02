@@ -86,7 +86,6 @@ const EVENT_CONDITIONS := {
 	&"has_flag": "res://core/run/events/conditions/has_flag.gd",
 	&"faith_active": "res://core/run/events/conditions/faith_active.gd",
 	&"rest_part_unused": "res://core/run/events/conditions/rest_part_unused.gd",
-	&"prayers_left": "res://core/run/events/conditions/prayers_left.gd",     # 372
 	&"rescue_ready": "res://core/run/events/conditions/rescue_ready.gd",     # FACTION-01
 	&"shelf_ready": "res://core/run/events/conditions/shelf_ready.gd",     # FACTION-04
 	&"forge_unused": "res://core/run/events/conditions/forge_unused.gd",     # 194
@@ -132,7 +131,6 @@ const EVENT_OUTCOMES := {
 	&"set_flag": "res://core/run/events/outcomes/set_flag.gd",
 	&"open_altar": "res://core/run/events/outcomes/open_altar.gd",
 	&"gain_xp": "res://core/run/events/outcomes/gain_xp.gd",     # 372
-	&"altar_pray": "res://core/run/events/outcomes/altar_pray.gd",     # 372
 	&"open_forge": "res://core/run/events/outcomes/open_forge.gd",     # 194
 	&"open_hands": "res://core/run/events/outcomes/open_hands.gd",     # HANDS-01
 	&"later_promise": "res://core/run/events/outcomes/later_promise.gd",     # LATER-01

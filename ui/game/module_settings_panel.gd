@@ -13,7 +13,7 @@ const MODULES := {
 	&"growth": ["自然生长 / Item growth", "暂停按步生长和扎根。胜利加点由军功开关控制。", "Pause growth and rooting per action. Victory points use the Honors switch."],
 	&"honor": ["胜利军功 / Honors", "胜利不再加点，保留军功和阶级。", "Stop awarding points for wins. Medals keep their points and ranks."],
 	&"wear": ["耐久消耗 / Item wear", "战后供给品不再扣次，已用次数不返还。", "Stop post-battle charge loss on supplies. Spent charges stay spent."],
-	&"level": ["局内升级 / Leveling", "暂停获取经验、升级选牌和祷告，保留等级和已选牌。", "Pause XP gains, card picks and prayers. Keep levels and chosen cards."],
+	&"level": ["局内升级 / Leveling", "暂停获取经验和升级选牌，保留等级和已选牌。", "Pause XP gains and card picks. Keep levels and chosen cards."],
 	&"buff": ["地图增益 / Map buffs", "暂停地图增益及计时，不影响局外加成。", "Suspend map buffs and their timers. Base bonuses remain active."],
 	&"altar": ["神坛与赐福 / Altars", "暂停献祭、赐福和神坛信仰效果，保留所选信仰。", "Pause offerings, blessings and altar perks. Keep the selected faith."],
 	&"meal": ["食堂餐 / Canteen meal", "暂停餐食加成和饱腹消耗。局内进食单独设置。", "Freeze pre-run meal bonuses and satiety. Eating items uses a separate switch."],

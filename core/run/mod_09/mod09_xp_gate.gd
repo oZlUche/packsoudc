@@ -4,7 +4,7 @@
 ## 做法：走深的经验来自旅程 moved → [method LevelModule._on_moved]，断开这一条；战斗的经验在
 ## [method LevelModule._on_battle] 最后一步，前面还有信仰的战后结算（日神星移、自然生长、技巧一气呵成），
 ## 所以不断开它，而是把它包一层：调用前给 last_battle 打「秒杀」记号（它见到就不加经验），调用后撤掉。
-## 神坛祷告与事件直接给的经验（level_pray / level_gain）要宿主接线，候选不覆盖钩子（不许后注册顶掉别人）。
+## 事件直接给的经验（level_gain）要宿主接线，候选不覆盖钩子（不许后注册顶掉别人）。
 class_name Mod09XpGate
 extends RefCounted
 

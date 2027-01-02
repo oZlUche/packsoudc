@@ -1,7 +1,7 @@
 ## 372（作者定）：局内成长 —— 经验值、等级、每级三选一的牌。规矩与牌池在 [LevelRules]（`base_rules/level.json`）。
 ##
 ## - **经验值**只涨不花（原来的信力，作者 22:02 改名）。通用来源在这里接：打赢战斗（普通 / 精英 / 猎手 / 首领各给各的，秒杀不算打了一场）、
-##   第一次到达更深一环、神坛祷告（[method pray]）；神坛献祭由 [AltarModule] 记、各位神的事由 [FaithPower] 记，都经 [method gain]。
+##   第一次到达更深一环；神坛献祭由 [AltarModule] 记、各位神的事由 [FaithPower] 记，都经 [method gain]。
 ##   所有途径都乘难度系数（[method LevelRules.mult]）。
 ## - **等级**按累计经验值算（[method LevelRules.level_of]），封顶 30。每升一级欠一次选牌。
 ## - **质变位**（388，作者 11-24）：进入对局时先欠一次，之后 6 / 12 / 18 / 24 / 30 级各欠一次（排在这一级的普通选牌后面），所有神通用。
@@ -23,7 +23,6 @@ const ID := &"level"
 const SRC_BATTLE := &"battle"
 const SRC_DEPTH := &"depth"
 const SRC_OFFERING := &"offering"
-const SRC_PRAYER := &"prayer"
 const SRC_FAITH := &"faith"
 const SRC_EVENT := &"event"
 ## 元素回响拼出来的那份 buff 的 id（不进内容表，界面按它认）
@@ -116,8 +115,6 @@ func install(run: RunState) -> void:
 	if run == null:
 		return
 	_run = run
-	run.hooks.register(&"level_pray", pray)
-	run.hooks.register(&"level_prayers_left", prayers_left)
 	run.hooks.register(&"level_gain", _event_gain)
 	if run.events != null:
 		if not run.events.battle_finished.is_connected(_on_battle):
@@ -179,7 +176,7 @@ func mult() -> float:
 ## 加经验值：[param raw] 是没乘难度系数的数。返回实际加了多少（乘过的）
 func gain(raw: float, source: StringName, detail: String = "") -> float:
 	if paused or (_run != null and not _run.xp_allowed(source)):
-		return 0.0     # MOD-10：普通经验关 = 战斗、走深、祷告、事件不加；已有等级与欠选不动
+		return 0.0     # MOD-10：普通经验关 = 战斗、走深、事件不加；已有等级与欠选不动
 	if raw <= 0.0:
 		return 0.0
 	var got := raw * mult()
@@ -1130,26 +1127,7 @@ func echo_def() -> RunBuffDef:
 #endregion
 
 
-#region 神坛祷告
-## 这座神坛还能祷告几次
-func prayers_left(node: MapNode) -> int:
-	if paused or (_run != null and not _run.xp_allowed(SRC_PRAYER)):
-		return 0     # MOD-10：纯经验祷告不可用：选项不出、不扣时
-	if node == null or (_run != null and not _run.faith_enabled):     # 377：万神院来之前休息点没有神坛
-		return 0
-	return maxi(0, rules().prayers_per_altar - int(node.content.get("altar_prayers", 0)))
-
-
-## 祷告一次（行动点由事件的 `pass_time` 扣）：给经验值，返回加了多少（乘过的，取整）
-func pray(node: MapNode) -> int:
-	if paused:
-		return 0
-	if prayers_left(node) <= 0:
-		return 0
-	node.content["altar_prayers"] = int(node.content.get("altar_prayers", 0)) + 1
-	return roundi(gain(rules().prayer, SRC_PRAYER))
-
-
+#region 神坛献祭
 ## 神坛献祭的经验值：每座神坛最多 [member LevelRules.offering_cap] 点（没乘系数的数）。返回乘过之后加了多少
 func offer_at(node: MapNode, raw: int) -> float:
 	if paused:

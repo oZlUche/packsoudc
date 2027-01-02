@@ -11,7 +11,7 @@ display_names = {
 }
 category = &"faith"
 order = 5
-text = "赢得战斗、首次进入更深一环、在神坛献祭或祷告都能获得经验值。奉神后，做祂偏爱的事还能获得额外经验值。经验值只累积，不消耗。本局最高 {level:cap} 级，结束后清零。
+text = "赢得战斗、首次进入更深一环和在神坛献祭都能获得经验值。奉神后，做祂偏爱的事还能获得额外经验值。经验值只累积，不消耗。本局最高 {level:cap} 级，结束后清零。
 
 升级后回到地图，挑一张牌。部分牌能重复选择，效果叠加。万神院提供重选次数，科技提供禁用次数。
 
@@ -19,7 +19,7 @@ text = "赢得战斗、首次进入更深一环、在神坛献祭或祷告都能
 
 奉神后，祂的神赐与对应道具的赐福立即生效。把鼠标停在顶栏下方的经验条上，查看等级和经验来源。"
 texts = {
-"en": "Earn XP by winning battles, reaching a deeper ring for the first time, or making offerings and praying at Altars. Following a god rewards acts they favor. XP accumulates without being spent. The level cap is {level:cap}. XP resets after the run.
+"en": "Earn XP by winning battles, reaching a deeper ring for the first time, or making offerings at Altars. Following a god rewards acts they favor. XP accumulates without being spent. The level cap is {level:cap}. XP resets after the run.
 
 Choose a card when you return to the map after leveling up. Some cards stack on repeat picks. The Senatus Panthei grants rerolls. Tech grants bans.
 

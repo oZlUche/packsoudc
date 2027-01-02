@@ -174,7 +174,7 @@ static func facts(p_flow: GameFlow, detail: Dictionary) -> Array[String]:
 	if int(detail.get("spent", 0)) != 0:
 		lines.append(UiText.t("event.vitality_down") % int(detail["spent"]))
 	if int(detail.get("xp", 0)) > 0:
-		lines.append(UiText.t("event.xp_up") % int(detail["xp"]))     # 372：神坛祷告
+		lines.append(UiText.t("event.xp_up") % int(detail["xp"]))     # 372：事件给的经验值
 	if int(detail.get("money", 0)) != 0:
 		lines.append(UiText.t("event.money") % int(detail["money"]))
 	for fid in detail.get("rep", {}):     # EVENT-MORE-02

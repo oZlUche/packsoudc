@@ -123,7 +123,7 @@ static func run_accumulate(t: TestCase) -> void:
 
 
 static func run_xp(t: TestCase) -> void:
-	t.begin("MOD-10 · 普通经验关：战斗、走深、祷告、事件都不加，信仰经验照加，已有等级不丢；祷告不出")
+	t.begin("MOD-10 · 普通经验关：战斗、走深、事件都不加，信仰经验照加，已有等级不丢")
 	var c := TestSupport.load_content("free_mode")
 	var s := _run(c, {"progress.xp": false})
 	if s == null:
@@ -134,12 +134,10 @@ static func run_xp(t: TestCase) -> void:
 	if lv == null:
 		return
 	lv.xp = 40.0
-	for src in [LevelModule.SRC_BATTLE, LevelModule.SRC_DEPTH, LevelModule.SRC_PRAYER, LevelModule.SRC_EVENT]:
+	for src in [LevelModule.SRC_BATTLE, LevelModule.SRC_DEPTH, LevelModule.SRC_EVENT]:
 		t.eq(lv.gain(10.0, src), 0.0, "不加：" + String(src))
 	t.eq(lv.xp, 40.0, "已有经验不丢")
 	t.check(lv.gain(10.0, LevelModule.SRC_FAITH) > 0.0, "信仰经验照加")
-	var node := s.map.get_node(s.map.entry_ids[0])
-	t.eq(lv.prayers_left(node), 0, "祷告选项不出（不扣时）")
 	s.mod09 = Mod09Config.from({})
 	t.check(lv.gain(10.0, LevelModule.SRC_BATTLE) > 0.0, "开着：战斗照加")
 	s.dispose()
