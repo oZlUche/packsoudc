@@ -42,7 +42,7 @@ func _point(m: SpecialtySlot) -> void:
 			hint["kind"] = ALTAR
 			SpecialtyRoute.point(m, hint)
 	else:
-		m.add_hint(ahead[0])
+		m.hints.append(ahead[0])     # 只是步数变了，不算新指的
 	m.updated.emit()
 
 

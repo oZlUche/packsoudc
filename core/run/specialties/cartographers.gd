@@ -34,7 +34,7 @@ func _point(m: SpecialtySlot) -> void:
 	m.hints.clear()
 	for kind in KINDS:
 		if told.has(kind):
-			m.add_hint(told[kind])
+			m.hints.append(told[kind])     # 只是步数变了，不算新指的
 		else:
 			SpecialtyRoute.point(m, SpecialtyRoute.find(m.run(), kind))
 	m.updated.emit()
