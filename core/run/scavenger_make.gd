@@ -11,10 +11,10 @@ const CARD := "assemble"
 
 const TEXT := {
 	"title": {"zh": "拼装", "en": "Makeshift"},
-	"key_tip": {"zh": "三件材料或零件拼一件临时装备，离场时变回原件", "en": "Turn three materials or parts into temporary gear. It turns back when you leave."},
-	"x_faith": {"zh": "有信仰时不能拼装，已经做好的照用", "en": "You can't assemble while following a god. Finished pieces still work."},
-	"x_place": {"zh": "到休息点才能动手，这里先看图", "en": "You need a rest site to build. Here you can only plan."},
-	"x_left": {"zh": "这个休息点已经用完，离开过就不能再动手", "en": "This rest site is spent. You left it, so you can't build here."},
+	"key_tip": {"zh": "用 3 件材料或零件拼装 1 件临时装备，离场时还原为原材料", "en": "Turn three materials or parts into temporary gear. It turns back when you leave."},
+	"x_faith": {"zh": "有信仰时不可拼装，已拼装的装备仍可使用", "en": "You can't assemble while following a god. Finished pieces still work."},
+	"x_place": {"zh": "仅可在休息点拼装，此处可预览", "en": "You need a rest site to build. Here you can only plan."},
+	"x_left": {"zh": "离开休息点后，无法返回此处再次拼装", "en": "This rest site is spent. You left it, so you can't build here."},
 	"x_slots": {"zh": "还差 %d 件：%s", "en": "%d more needed: %s"},
 	"x_changed": {"zh": "东西变了，再选一次", "en": "Something changed. Pick again."},
 	"last_rest": {"zh": "地图上看不到后面还有休息点，要拼趁现在", "en": "No further rest site in sight. This may be your last chance to build."},

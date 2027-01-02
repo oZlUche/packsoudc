@@ -662,11 +662,11 @@ func _dress(p_look: StringName) -> void:
 	dressed.emit()
 
 
-## 牌下面还有没有东西：那排键、试用的那几块、「先试摆」
+## 牌下面还有没有东西：那排键、试用的那几块、「先试摆」。悬浮说明（[member _side]、材料窗）不占页面，不算：算进去书会跟着它变高变矮
 func has_foot() -> bool:
 	for i in range(_middle.get_index() + 1, get_child_count()):
 		var c := get_child(i) as Control
-		if c != null and c != _material_tip and c.visible:
+		if c != null and not c.top_level and c.visible:
 			return true
 	return false
 

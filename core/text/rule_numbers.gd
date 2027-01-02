@@ -88,6 +88,10 @@ static func of(key: String) -> Variant:
 			return RoadSigns.WIDTH
 		"sign_keep":
 			return RoadSigns.KEEP
+		"sign_care", "sign_onward", "sign_food", "sign_doubt", "sign_rest", "sign_me", "sign_thanks":     # 每片木片占几格
+			return RoadSigns.TILES[key.trim_prefix("sign_")]
+		"sign_vitality":
+			return RoadSigns.FOOD_VITALITY
 		"brew_cells":
 			return BrewBarrel.MIN_CELLS
 		"brew_bottles":

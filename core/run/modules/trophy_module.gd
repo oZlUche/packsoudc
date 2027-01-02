@@ -328,17 +328,17 @@ static func compile_into(input: CompileInput, run: RunState) -> void:
 #region 文案
 const TROUBLE := {
 	&"trophy_throne": {"zh": "只是重", "en": "Just heavy"},
-	PENDULUM: {"zh": "每走 4 步在背包里左右荡一次，被挡住就停在原地，那一步多花 1 点钟", "en": "Swings to the other side of your pack every 4 steps. If blocked, it stays and that step costs 1 more action."},
-	ANVIL: {"zh": "每有一件金属东西挨着它，开战时先挨 6 点雷电伤害", "en": "Take 6 Thunder damage at battle start for each metal item next to it"},
-	HEART: {"zh": "每走 3 步，背包里长一格根须", "en": "Grows one root in your pack every 3 steps"},
-	SLAB: {"zh": "每走 4 步，寒意升一级", "en": "Chill rises one level every 4 steps"},
-	RING: {"zh": "中间那格不能空着，空着走一步它就滚回上一个点", "en": "Keep something in the middle. If it's empty when you move, the ring rolls back to the last point."},
-	ANCHOR: {"zh": "摆在哪一侧，船就往哪一侧多倾一档", "en": "The ship leans one step further toward the side you carry it on"},
+	PENDULUM: {"zh": "每走 4 步，在背包内左右摆动 1 次。受阻时留在原位，该步额外消耗 1 点倒计时", "en": "Swings to the other side of your pack every 4 steps. If blocked, it stays and that step costs 1 more action."},
+	ANVIL: {"zh": "每有 1 件相邻金属道具，开战时自身受到 6 点雷电伤害", "en": "Take 6 Thunder damage at battle start for each metal item next to it"},
+	HEART: {"zh": "每走 3 步，背包内长出 1 格根须", "en": "Grows one root in your pack every 3 steps"},
+	SLAB: {"zh": "每走 4 步，寒意提升 1 级", "en": "Chill rises one level every 4 steps"},
+	RING: {"zh": "中心格为空时移动，树桩圈会滚回上一个地点", "en": "Keep something in the middle. If it's empty when you move, the ring rolls back to the last point."},
+	ANCHOR: {"zh": "船身向放置船锚的一侧额外倾斜 1 档", "en": "The ship leans one step further toward the side you carry it on"},
 }
 const SAID := {
 	"again": {"zh": "又搬起来了，走到撤离点才算带走", "en": "Hauling it again. Reach an extraction point to bring it home."},
 	"swing": {"zh": "钟摆荡到了另一边", "en": "The pendulum swung to the other side"},
-	"bump": {"zh": "钟摆撞上了东西，多花 1 点钟", "en": "The pendulum hit something. That step cost 1 more action."},
+	"bump": {"zh": "钟摆受阻，额外消耗 1 点倒计时", "en": "The pendulum hit something. That step cost 1 more action."},
 	"grow": {"zh": "根又长出一格", "en": "The root grew by one"},
 	"chill": {"zh": "冰冒着寒气，寒意升一级", "en": "Cold seeps from the ice. Chill rises one level."},
 	"roll": {"zh": "中间空着，树桩圈滚回了上一个点", "en": "The middle was empty. The ring rolled back to the last point."},

@@ -43,6 +43,26 @@ func _init(card_id: String, icon: Texture2D, icon_ink: Color, _look: StringName,
 	_icon_ink = icon_ink
 
 
+## 缩成小牌时用：原图没有多级缩略，直接缩会发花，先备一份带缩略的
+func shrink() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if _face == null:
+		return
+	if not _small_faces.has(_face):
+		var img := _face.get_image()
+		if img == null or img.is_empty():
+			return
+		if img.is_compressed():
+			img.decompress()
+		img.resize(img.get_width() >> 1, img.get_height() >> 1, Image.INTERPOLATE_LANCZOS)
+		img.generate_mipmaps()
+		_small_faces[_face] = ImageTexture.create_from_image(img)
+	_face = _small_faces[_face]
+
+
+static var _small_faces: Dictionary[Texture2D, Texture2D] = {}
+
+
 func place_in_basket() -> void:
 	_framed = false
 	size = Vector2(226, 226)
