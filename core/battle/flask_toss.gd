@@ -70,5 +70,5 @@ static func tip_line(inst: ItemInstance, board: GridInventory) -> String:
 	for uid in above(board, inst):
 		var it := board.get_item(uid)
 		if it != null and it.def != null and it.def.has_tag(&"weapon") and not it.is_benched():
-			return "[color=@grant]%s[/color]" % (UiText.t("tip.flask_with") % Names.of_item(it))
-	return "[color=@dim]%s[/color]" % UiText.t("tip.flask_idle")
+			return TipTone.state(UiText.t("tip.flask_with") % Names.of_item(it), true)
+	return TipTone.state(UiText.t("tip.flask_idle"), false)

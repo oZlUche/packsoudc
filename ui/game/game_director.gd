@@ -393,7 +393,7 @@ func _on_run_changed(state: RunState) -> void:
 	InventoryView.star_probe = Callable() if state == null else func() -> StarHint: return stars
 	ItemTooltip.star_probe = Callable() if state == null else func() -> GridInventory: return state.board if StarHint.learned(state) else null
 	ItemTooltip.star_page_probe = Callable() if state == null else _tooltip_star_page.bind(state)
-	ItemTooltip.boots_probe = Callable() if state == null else func(inst: ItemInstance) -> String: return BootsRun.tip_line(state, inst)     # GLOVE-01
+	ItemTooltip.boots_probe = Callable() if state == null else func(inst: ItemInstance) -> Dictionary: return BootsRun.left(state, inst)     # GLOVE-01
 	ItemTooltip.weight_probe = Callable() if state == null else func() -> Array: return state.buff_context().weight_pct
 	ItemTooltip.kit_probe = Callable() if state == null else func(inst: ItemInstance) -> String:
 		var kits := KitModule.of(state)

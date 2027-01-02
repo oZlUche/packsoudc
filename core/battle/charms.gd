@@ -241,19 +241,22 @@ static func tip_lines(inst: ItemInstance, board: GridInventory) -> Array[String]
 	var out: Array[String] = []
 	if inst == null or not is_charm(inst.def):
 		return out
-	out.append("[color=@grant]%s[/color]" % UiText.t("tip." + String(inst.def.id)))
+	var says := UiText.t("tip." + String(inst.def.id))
 	if board == null or not board.has_item(inst.uid):
-		out.append("[color=@dim]%s[/color]" % UiText.t("tip.charm_how"))
+		out.append(TipTone.state(says, true))
+		out.append(UiText.t("tip.charm_how"))
 		return out
 	for r in plan(board):
 		if r["uid"] == inst.uid:
 			var who := Names.of_item(board.get_item(r["target"]))
-			out.append("[color=@grant]%s[/color]" % (UiText.t("tip.charm_on") % who if int(r["from"]) == 0
-				else UiText.t("tip.charm_copy") % [Names.of_item(board.get_item(r["from"])), who]))
+			out.append(TipTone.state(says, true))
+			out.append(TipTone.state(UiText.t("tip.charm_on") % who if int(r["from"]) == 0
+				else UiText.t("tip.charm_copy") % [Names.of_item(board.get_item(r["from"])), who], true))
 			return out
 	var why := "tip.charm_empty"
 	if target_of(board, inst) != 0:
 		why = "tip.charm_no_word" if inst.def.id == BLANK and copied(charms_on(board)) == null else "tip.charm_taken"
-	out.append("[color=@dim]%s[/color]" % UiText.t(why))
+	out.append(TipTone.state(says, false))
+	out.append(TipTone.state(UiText.t(why), false))
 	return out
 #endregion

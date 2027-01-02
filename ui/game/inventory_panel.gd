@@ -675,7 +675,7 @@ func field_actions(inst: ItemInstance) -> Array:
 			(c["run"] as Callable).call()
 			board_view.queue_redraw()))
 	if out.is_empty():
-		out.append(ItemActions.disable(ItemActions.make(&"field_bag", UiText.t("field.act"), Callable()), owner_.tip_line(inst)))
+		out.append(ItemActions.disable(ItemActions.make(&"field_bag", UiText.t("field.act"), Callable()), TipTone.plain(owner_.tip_line(inst))))
 	return out
 
 
@@ -691,7 +691,7 @@ func trade_actions(inst: ItemInstance) -> Array:
 			board_view.queue_redraw())
 		out.append(ItemActions.disable(act, String(c["why"])) if String(c.get("why", "")) != "" else act)
 	if out.is_empty():
-		out.append(ItemActions.disable(ItemActions.make(&"trade", UiText.t("field.act"), Callable()), trade.tip_line(inst)))
+		out.append(ItemActions.disable(ItemActions.make(&"trade", UiText.t("field.act"), Callable()), TipTone.plain(trade.tip_line(inst))))
 	return out
 
 

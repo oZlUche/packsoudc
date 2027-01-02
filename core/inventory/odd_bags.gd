@@ -201,23 +201,28 @@ static func apply(board: GridInventory, fighters: Array[int], stats: Dictionary)
 static func tip_lines(inst: ItemInstance, g: GridInventory, laid: bool) -> Array[String]:
 	var out: Array[String] = []
 	var p := inst.def.pack
+	var inside: Array = g.contents_of(inst.uid) if laid else []
 	match kind_of(inst.def):
 		CHECKER:
 			out.append(UiText.t("tip.odd_checker") % int(p.get("cut", 0)))
 			out.append(UiText.t("tip.odd_checker_off"))
+			out = TipTone.tell_all(out, not laid or not inside.is_empty())
 		WELL:
 			var hole := hole_of(inst.def)
 			var all := int(p.get("sides", SIDES)) >= SIDES
 			out.append(UiText.t("tip.odd_well") % [hole.size.x, hole.size.y] if all else UiText.t("tip.odd_well_some") % [int(p["sides"]), hole.size.x, hole.size.y])
 			out.append(UiText.t("tip.odd_well_idle"))
+			out = TipTone.tell_all(out, not laid or holds_up(g, inst))
 			if laid and loose(g).any(func(i: ItemInstance) -> bool: return well_of(g, i) == inst):
 				out.append("[color=@hp]%s[/color]" % UiText.t("tip.odd_well_loose"))
 		TIDE:
 			out.append(UiText.t("tip.odd_tide") % [int(p.get("fast", 0)), int(p.get("save", 0))])
 			out.append(UiText.t("tip.odd_tide_line"))
+			out = TipTone.tell_all(out, not laid or inside.any(func(uid: int) -> bool: return tide_side(g, g.get_item(uid)) != 0))
 		NESTING:
-			out.append(UiText.t("tip.odd_nesting") % int(p.get("damage", 0)))
-			if laid and not g.contents_of(inst.uid).is_empty():
-				out.append("[color=@%s]%s[/color]" % (["grant", UiText.t("tip.odd_nesting_on")] if nested(g, inst) else ["dim", UiText.t("tip.odd_nesting_off")]))
+			var on := laid and nested(g, inst)
+			out.append(TipTone.tell(UiText.t("tip.odd_nesting") % int(p.get("damage", 0)), on or not laid))
+			if not inside.is_empty():
+				out.append(TipTone.state(UiText.t("tip.odd_nesting_on" if on else "tip.odd_nesting_off"), on))
 	return out
 #endregion

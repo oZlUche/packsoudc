@@ -199,7 +199,7 @@ static func run_one_shop(t: TestCase) -> void:
 	t.check(not run.items.ids().has(&"seal_scale_2"), "封蜡秤不进随机池（掉落、上架都从这里拿）")
 	t.check(run.items.ids().has(&"insulated_sleeve_2"), "餐套照常进池")
 	var scale := _put(run, &"seal_scale_3", Vector2i(0, 0))
-	t.eq(kits.tip_line(scale), UiText.t("kit.seal_one_shop"), "已带着的悬停写「本图只有一家店」")
+	t.eq(kits.tip_line(scale), TipTone.dark(UiText.t("kit.seal_one_shop")), "已带着的悬停写「本图只有一家店」")
 	var two := MapNode.new()
 	two.id = 90101
 	two.type = &"shop"

@@ -79,15 +79,8 @@ static func from_save(d: Variant) -> Dictionary:
 	return out
 
 
-## 悬浮窗：穿着的这双在这一图还剩几次；没什么可写的 = 空
-static func tip_line(run: RunState, inst: ItemInstance) -> String:
+## 悬浮窗：穿着的这双在这一图还剩几次（[method Boots.tip_lines] 写成字）；没穿着 = 空
+static func left(run: RunState, inst: ItemInstance) -> Dictionary:
 	if run == null or inst == null or not Boots.is_boots(inst.def) or Boots.worn(run.board) != inst:
-		return ""
-	match inst.def.id:
-		Boots.FELT:
-			return "[color=@dim]%s[/color]" % (UiText.t("tip.felt_left") % cuts_left(run))
-		Boots.RAIN:
-			return "[color=@dim]%s[/color]" % (UiText.t("tip.rain_left") % [cuts_left(run), rain_left(run)])
-		Boots.SOFT:
-			return "[color=@dim]%s[/color]" % UiText.t("tip.soft_spent") if run.boots.get("soft", false) else ""
-	return ""
+		return {}
+	return {"cuts": cuts_left(run), "rain": rain_left(run), "soft": bool(run.boots.get("soft", false))}

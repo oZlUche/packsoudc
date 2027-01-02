@@ -211,17 +211,20 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 	var row := row_of(inst)
 	if row.is_empty():
 		return out
-	out.append(UiText.t("change.by_" + String(row["by"])) % int(row["need"]))
 	var grid := board as GridInventory
+	var idle := ""     # 现在这样摆不算数：为什么
+	if not done(inst) and grid != null and grid.requires_bag and grid.has_item(inst.uid):
+		if row["by"] == ALONE and not alone(grid, inst):
+			idle = "change.not_alone"
+		elif row["by"] == FED and not fed(grid, inst):
+			idle = "change.not_fed"
+	out.append(TipTone.tell(UiText.t("change.by_" + String(row["by"])) % int(row["need"]), idle == ""))
 	if done(inst):
 		if String(row["to"]) != "":
-			out.append("[color=@grant]%s[/color]" % UiText.t("change.need_room"))
+			out.append(TipTone.state(UiText.t("change.need_room"), true))
 	else:
-		out.append("[color=@dim]%s[/color]" % (UiText.t("change.count") % [count(inst), int(row["need"])]))
-		if grid != null and grid.requires_bag and grid.has_item(inst.uid):
-			if row["by"] == ALONE and not alone(grid, inst):
-				out.append("[color=@dim]%s[/color]" % UiText.t("change.not_alone"))
-			elif row["by"] == FED and not fed(grid, inst):
-				out.append("[color=@dim]%s[/color]" % UiText.t("change.not_fed"))
+		out.append(TipTone.tell(UiText.t("change.count") % [count(inst), int(row["need"])], idle == ""))
+		if idle != "":
+			out.append(TipTone.state(UiText.t(idle), false))
 	return out
 #endregion

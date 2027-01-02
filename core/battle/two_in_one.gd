@@ -68,9 +68,8 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 	if inst.def.id == ANCHOR:
 		out.append(UiText.t("tip.anchor_shield") % [ANCHOR_STEP, ANCHOR_MOST])
 		if placed:
-			out.append("[color=@grant]%s[/color]" % (UiText.t("tip.anchor_now") % [Names.of_item(heaviest(grid)), anchor_block(grid)]))
+			out.append(TipTone.state(UiText.t("tip.anchor_now") % [Names.of_item(heaviest(grid)), anchor_block(grid)], anchor_block(grid) > 0))
 	elif placed:
 		var it := remedy_of(grid, inst)
-		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.breaker_now") % Names.of_item(it)) if it != null
-			else "[color=@dim]%s[/color]" % UiText.t("tip.sap_idle"))
+		out.append(TipTone.state(UiText.t("tip.breaker_now") % Names.of_item(it) if it != null else UiText.t("tip.sap_idle"), it != null))
 	return out

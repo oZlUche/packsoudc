@@ -207,7 +207,7 @@ static func lamp_line(run: RunState, inst: ItemInstance) -> String:
 		return ""
 	var line := UiText.t("night.lamp")
 	if black(run):
-		return line + "\n" + UiText.t("night.lamp_out")
+		return TipTone.tell(line + "\n" + UiText.t("night.lamp_out"), false)
 	return line + "\n" + UiText.t("night.lamp_now") % Weather.sight(run) if now(run) and run.board.has_item(inst.uid) else line
 
 

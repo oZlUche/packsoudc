@@ -264,6 +264,9 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 	var p := inst.def.pack if inst != null and inst.def != null else {}
 	var g := board as GridInventory
 	var laid := g != null and g.requires_bag and g.has_item(inst.uid)
+	var pairs: Array[Dictionary] = []     # 这只袋子现在连着的几对
+	if laid and (kind == MIRROR or kind == RIFT):
+		pairs.assign(links(g).filter(func(row: Dictionary) -> bool: return g.bag_at(row["from"]) == inst.uid or g.bag_at(row["to"]) == inst.uid))
 	match kind:
 		MIRROR:
 			var n := (p.get("pairs", []) as Array).size()
@@ -274,7 +277,7 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 			out.append(UiText.t("tip.pack_link_haste") % int(p.get("haste", 0)))
 			out.append(UiText.t("tip.pack_pair"))
 			if laid and twin_of(g, inst) == null:
-				out.append("[color=@dim]%s[/color]" % UiText.t("tip.pack_alone"))
+				out.append(UiText.t("tip.pack_alone"))
 		PATCH:
 			var steps: Array[String] = []
 			for s: Array in p.get("steps", []):
@@ -282,7 +285,9 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 			out.append(UiText.t("tip.pack_patch") % UiText.t("tip.sep").join(steps))
 			if laid:
 				var k := classes_in(g, inst.uid)
-				out.append("[color=@%s]%s[/color]" % ["grant" if patch_armor(inst.def, k) > 0 else "dim", UiText.t("tip.pack_patch_now") % [k, patch_armor(inst.def, k)]])
+				var on := patch_armor(inst.def, k) > 0
+				out = TipTone.tell_all(out, on)
+				out.append(TipTone.state(UiText.t("tip.pack_patch_now") % [k, patch_armor(inst.def, k)], on))
 		GREED:
 			out.append(UiText.t("tip.pack_greed") % [int(p.get("per", 0)), int(p.get("armor", 0)), int(p.get("cap", 0))])
 			out.append(UiText.t("tip.pack_greed_hunter"))
@@ -293,18 +298,20 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 				var pair := ShuttleCase.pairing(g, inst, ShuttleCase.self_acting)
 				var left := g.get_item(int(pair["left"]))
 				if left != null and not (pair["right"] as Array).is_empty():
-					out.append("[color=@grant]%s[/color]" % (UiText.t("tip.pack_shuttle_now") % [UiText.t("tip.sep").join((pair["right"] as Array).map(func(u: int) -> String: return Names.of_item(g.get_item(u)))), Names.of_item(left)]))
+					out.append(TipTone.state(UiText.t("tip.pack_shuttle_now") % [UiText.t("tip.sep").join((pair["right"] as Array).map(func(u: int) -> String: return Names.of_item(g.get_item(u)))), Names.of_item(left)], true))
 				else:
-					out.append("[color=@dim]%s[/color]" % UiText.t("tip.pack_shuttle_none" if left == null else "tip.pack_shuttle_idle"))
+					out.append(UiText.t("tip.pack_shuttle_none" if left == null else "tip.pack_shuttle_idle"))
+					out = TipTone.tell_all(out, false)
 		RACK:
 			out.append(UiText.t("tip.pack_rack"))
 			out.append(UiText.t("tip.pack_rack_wait"))
 			out.append(UiText.t("tip.pack_rack_follow") % RotaryRack.FOLLOW_PCT)
+			out = TipTone.tell_all(out, not laid or not RotaryRack.order_of(g, inst, RotaryRack.self_acting).is_empty())
 	if inst != null and OddBags.kind_of(inst.def) != "":
 		out.append_array(OddBags.tip_lines(inst, g, laid))
 	if laid and (kind == MIRROR or kind == RIFT):
-		for row in links(g):
-			if g.bag_at(row["from"]) == inst.uid or g.bag_at(row["to"]) == inst.uid:
-				out.append("[color=@grant]%s[/color]" % (UiText.t("tip.pack_linked") % [Names.of_item(g.get_item(int(row["a"]))), Names.of_item(g.get_item(int(row["b"])))]))
+		out = TipTone.tell_all(out, not pairs.is_empty())
+		for row in pairs:
+			out.append(TipTone.state(UiText.t("tip.pack_linked") % [Names.of_item(g.get_item(int(row["a"]))), Names.of_item(g.get_item(int(row["b"])))], true))
 	return out
 #endregion

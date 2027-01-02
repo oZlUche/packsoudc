@@ -469,8 +469,8 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 	var on := active(grid, inst.def.id) if inst.def.id != BLANK else blank(grid)
 	if on != inst:
 		if on != null:
-			out.append("[color=@dim]%s[/color]" % UiText.t("tip.breaker_spare"))
-		return out
+			out.append(UiText.t("tip.breaker_spare"))
+		return TipTone.tell_all(out, false)
 	var who: Array[int] = []
 	match inst.def.id:
 		STRING, CLASP:
@@ -485,7 +485,10 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 	for uid in who:
 		if grid.has_item(uid):
 			names.append(Names.of_item(grid.get_item(uid)))
-	if not names.is_empty():
-		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.breaker_now") % UiText.t("tip.list_sep").join(names)))
+	if names.is_empty():     # 要管着谁才算的几件，谁也没管着 = 没生效；天平、白牌不看旁边
+		if inst.def.id in [STRING, CLASP, RING, MIRROR, TWIN]:
+			out[-1] = TipTone.dark(out[-1])     # 对镜前面那条（反弹减益）不看旁边，照亮
+		return out
+	out.append(TipTone.state(UiText.t("tip.breaker_now") % UiText.t("tip.list_sep").join(names), true))
 	return out
 #endregion
