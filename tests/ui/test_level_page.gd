@@ -36,6 +36,14 @@ static func frame_bag_while_picking(t: TestCase, root: Window) -> void:
 	var panel: LevelPickPanel = map.level_pick_panel()
 	t.check(panel.journal and not panel.steps.visible, "普通升级翻开记录册，不摆等级排")
 	t.check(LevelPickPanel.CARD_W * 3.0 >= LevelPickPanel.PAGE_ROW.x * 0.8 and LevelPickPanel.CARD_H >= LevelPickPanel.PAGE_ROW.y * 0.7, "三张牌撑满页面中间")
+	var page: Vector2 = panel._cards.get_child(0).get_global_rect().position
+	var book := (map._level_pick.get_node("PickBackdrop") as PickBackdrop).frame
+	var tall := book.content.get_theme_constant("margin_bottom")
+	panel._point(panel._cards.get_child(0))
+	panel.sort_children.emit()
+	t.check(panel._side.visible and book.content.get_theme_constant("margin_bottom") == tall, "弹出悬浮说明，书页高度不变")
+	panel._point(null)
+	t.eq(panel._cards.get_child(0).get_global_rect().position, page, "牌不挪")
 	var offer := lv.offer().duplicate()
 	var bar: Control = map._hud_host.widget(&"hud_bar")
 	var knob: Vector2 = (bar.call("end_key", &"right") as Control).get_global_rect().get_center()
