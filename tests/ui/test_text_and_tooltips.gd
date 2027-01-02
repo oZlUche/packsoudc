@@ -104,7 +104,7 @@ static func run_item_tooltip(t: TestCase) -> void:
 	t.check(not gtext.contains("DPS"), "非武器不写 DPS")
 	t.check(gtext.contains("term:增益槽") or gtext.contains("term:受益槽"), "有邻接标记的写槽的句子（行首格位图标，%s）" % gtext.replace("\n", " | "))
 	var bag := ItemInstance.create(c.items.get_def(&"bag_leather"))
-	t.check(ItemTooltip.describe(bag).contains("包："), "包写包的说明")
+	t.check(ItemTooltip.describe(bag).contains("只有包内道具可参战"), "包写包的说明")
 	# 在棋盘上：按棋盘编译（有邻接加成时 DPS 会变）
 	var board := GridInventory.new(Vector2i(6, 4), 1, true)
 	board.try_add(ItemInstance.create(c.items.get_def(&"bag_leather")), true)
