@@ -53,7 +53,7 @@ static func give_now(ctx: RuleContext, who: CombatantRuntime, def: BuffDef, n: i
 			ctx.battle.emit(BattleEvent.STATUS_STACKED, who.side, refreshed)
 		return 0
 	var stacks_ := who.stacks_of(def.id)
-	var payload := {"buff": String(def.id), "delta": added, "stacks": stacks_}
+	var payload := {"buff": String(def.id), "delta": added, "stacks": stacks_, "by_side": ctx.owner.side}
 	if inst != null:
 		payload.merge(inst.timer_payload())     # 185 补充一：回放的计时
 	ctx.battle.emit(BattleEvent.STATUS_STACKED, who.side, payload)

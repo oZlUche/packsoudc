@@ -239,8 +239,38 @@ var tie_to: int = -1
 var flying_back: Array[Dictionary] = []
 
 
+## 正在放的效果，栈顶是当前这个：[[RuleContext], 效果]。战报的「恢复」「效果」两页靠它知道一口治疗、一层状态是谁给的（[SupportMeter]）
+var _doing: Array = []
+
+
+## 放一个效果，期间发出的事件认得出是它给的
+func run_effect(effect: Effect, rc: RuleContext) -> void:
+	_doing.append([rc, effect])
+	effect.apply(rc)
+	_doing.pop_back()
+
+
+## 给回血、叠状态、改轴的事件写上出处，只给统计看，规则不读：`by_side` 哪一方给的、`by_uid` 哪件道具、
+## `by` 其余出处（`reaction:<id>`，或和 [member DamagePacket.origin] 同一套写法）
+func _credit(payload: Dictionary) -> void:
+	if _doing.is_empty():
+		return
+	var rc: RuleContext = _doing.back()[0]
+	var side: int = payload.get_or_add("by_side", rc.owner.side)
+	if reacting > 0 and reaction != &"":
+		payload["by"] = "reaction:" + String(reaction)
+	elif side == rc.owner.side:
+		if rc.source_uid() != 0:
+			payload["by_uid"] = rc.source_uid()
+		elif _doing.back()[1] is CombatEffect:
+			payload["by"] = (_doing.back()[1] as CombatEffect).origin_of(rc)
+
+
 ## 广播一条事件。没人听且回放也用不上时，连对象都不构造。
 func emit(name: StringName, side: int, payload: Dictionary = {}) -> void:
+	if name == BattleEvent.STATUS_STACKED or name == BattleEvent.AXIS_SHIFTED \
+			or (name == BattleEvent.RESOURCE_CHANGED and int(payload.get("delta", 0)) > 0 and String(payload.get("key", "")) == "hp"):
+		_credit(payload)
 	var seq := event_seq
 	event_seq += 1
 	if not _cause.is_empty() and not event_meta.has(seq):
