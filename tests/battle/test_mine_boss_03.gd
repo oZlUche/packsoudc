@@ -165,7 +165,7 @@ static func run_foreman_lamp(t: TestCase) -> void:
 	t.eq((gaps.call(me, _uid(board, &"knife")) as Array).min(), (gaps.call(me, _uid(board, &"knife")) as Array).max(), "隔一格的小刀前后一样")
 	t.eq(BattleInputCodec.encode(me, [] as Array[AbilityRule], {})["items"].filter(func(x: Dictionary) -> bool: return x.has("early")).size(), 1, "战斗包只多这一件的字段")
 	var tip := AdjacencyText.grant(c.items.get_def(&"foreman_lamp").adjacency)
-	t.check(tip.contains("头 8 秒") and tip.contains("+30%"), "悬停：%s" % tip)
+	t.check(tip.contains("相邻的道具在前 8 秒内") and tip.contains("+30%"), "悬停：%s" % tip)
 
 
 static func run_in_run(t: TestCase) -> void:

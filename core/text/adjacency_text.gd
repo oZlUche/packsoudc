@@ -8,6 +8,7 @@ class_name AdjacencyText
 extends RefCounted
 
 const NEIGHBOUR := {"zh": "邻居", "en": "neighbors"}
+const ANY := {"zh": "道具", "en": "items"}     # 句子里已经写了「相邻的」
 
 
 ## 条件那一段
@@ -17,6 +18,10 @@ static func condition(any: Array, all: Array = []) -> String:
 	if a == "" and o == "":
 		return UiText.pick(NEIGHBOUR)
 	return a + o if a == "" or o == "" else a + UiText.t("tip.adj_and_sep") + o
+
+
+static func _beside(adj: AdjacencyProfile) -> String:
+	return UiText.pick(ANY) if adj.grant_filter.is_empty() and adj.grant_filter_all.is_empty() else condition(adj.grant_filter, adj.grant_filter_all)
 
 
 ## 效果那一段：修饰与规则，用「、」连（[param p_sep] 给了就用它连：供给句一条一行，不写「附加：」）
@@ -54,9 +59,9 @@ static func grant(adj: AdjacencyProfile) -> String:
 	if adj.grant_need != "":     # TRINKET-01
 		return UiText.t("tip.need_" + adj.grant_need) % effects(adj.grant_mods, adj.grant_rules)
 	if adj.grant_early > 0.0 and adj.grant_mods.is_empty() and adj.grant_rules.is_empty():     # MINE-BOSS-03
-		return UiText.t("tip.adj_early") % [condition(adj.grant_filter, adj.grant_filter_all), StatMath.to_int(AdjacencyProfile.EARLY), TextTemplate.num(adj.grant_early)]
+		return UiText.t("tip.adj_early") % [_beside(adj), StatMath.to_int(AdjacencyProfile.EARLY), TextTemplate.num(adj.grant_early)]
 	if adj.grant_push > 0.0 and adj.grant_mods.is_empty() and adj.grant_rules.is_empty():     # WEAPON-01
-		return UiText.t("tip.adj_push") % [condition(adj.grant_filter, adj.grant_filter_all), TextTemplate.num(adj.grant_push)]
+		return UiText.t("tip.adj_push") % [_beside(adj), TextTemplate.num(adj.grant_push)]
 	var line: String = UiText.t("tip.adj_grant") % [condition(adj.grant_filter, adj.grant_filter_all), effects(adj.grant_mods, adj.grant_rules)]
 	if adj.grant_limit > 0:
 		line += UiText.t("tip.adj_grant_limit") % adj.grant_limit     # HOUR-ITEM-01
