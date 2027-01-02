@@ -3600,6 +3600,7 @@ const TEXT := {
 	"chest.pry_cost": {"zh": "倒计时 −%d", "en": "Countdown −%d"},
 	"chest.scale_weight": {"zh": "重量 %d / %d", "en": "Weight %d / %d"},
 	"chest.scale_put": {"zh": "放进去", "en": "Put in"},
+	"chest.scale_short": {"zh": "还差 %d", "en": "%d more"},
 	"chest.scale_no_room": {"zh": "秤盘上摆不下", "en": "No room on the scale"},
 	"chest.x_full": {"zh": "先把包倒空", "en": "Empty the bag first"},
 	"chest.back": {"zh": "回地图", "en": "Back to map"},

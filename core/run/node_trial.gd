@@ -437,7 +437,8 @@ static func _play_chest(f: GameFlow, node: MapNode) -> Dictionary:
 		row["opened"] = f.pry_chest(node)
 	elif ChestTemper.of(node) == ChestTemper.SCALE:
 		var uids: Array[int] = []
-		var pool := f.run.board.items().filter(func(i: ItemInstance) -> bool: return i.def.weight > 0 and ChestTemper.refusal(f.run, i) == "")
+		var each := ChestTemper.weights(f.run)
+		var pool := f.run.board.items().filter(func(i: ItemInstance) -> bool: return int(each[i.uid]) > 0 and ChestTemper.refusal(f.run, i) == "")
 		pool.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return ItemValue.of(a.def) < ItemValue.of(b.def))
 		for inst: ItemInstance in pool:
 			if ChestTemper.total(f.run, uids) < ChestTemper.needs(node, f.run.events.chest_rules()):

@@ -275,7 +275,31 @@ static func run_scale_refuses(t: TestCase) -> void:
 	t.check(ChestTemper.refusal(f.run, bolt) != "", "锁住的不收")
 	if sack != null and not f.run.board.contents_of(sack.uid).is_empty():
 		t.eq(ChestTemper.refusal(f.run, sack), "x_full", "装着东西的包先倒空")
-	t.eq(ChestTemper.weight_of(bolt), 2, "一卷布重 2")
+	_done(f)
+
+
+static func run_scale_weight(t: TestCase) -> void:
+	t.begin("CHEST-01 · 秤盘上的重量就是道具说明里那个数：没写死重量的按格数和材质算，成摞的算整摞")
+	var f := _enter(t, {"temper": "scale_chest", "rarity": 1, "items": "lightning_rod,linen_bolt,earth_crystal"})
+	var board := f.run.board
+	var by := {}
+	for inst: ItemInstance in board.items():
+		by[inst.def.id] = inst
+	var rod: ItemInstance = by[&"lightning_rod"]
+	t.eq(rod.def.weight, 0, "避雷针没写死重量")
+	t.eq([ChestTemper.weights(f.run)[rod.uid], ChestTemper.weights(f.run)[by[&"linen_bolt"].uid]], [9, 2], "避雷针 9、布 2")
+	var pile: ItemInstance = by.get(&"earth_crystal")
+	if pile != null:
+		pile.state[ItemInstance.STACK_KEY] = 3
+	ItemTooltip.weight_probe = func() -> Array: return f.run.buff_context().weight_pct
+	ItemTooltip.frame_probe = f.run.haul_frame
+	for inst: ItemInstance in board.items():
+		var foot := String(ItemTooltip.describe_full(inst, board)["foot"])
+		var nums := RegEx.create_from_string("\\d+(?=\\D*$)").search(RegEx.create_from_string("\\[[^\\]]*\\]").sub(foot, "", true))
+		t.eq(int(nums.get_string()) if nums != null else -1, ChestTemper.weights(f.run)[inst.uid], "%s 和说明一致" % inst.def.id)
+	ItemTooltip.weight_probe = Callable()
+	ItemTooltip.frame_probe = Callable()
+	t.check(f.pay_scale(_node(f), [rod.uid] as Array[int]), "9 / 5，一根避雷针就够")
 	_done(f)
 
 
@@ -346,8 +370,12 @@ static func frame_screens(t: TestCase, root: Window) -> void:
 			uids.append(inst.uid)
 	var before := JSON.stringify(game.flow.run.board.to_dict())
 	t.check(s.act_key.disabled and s.put_on(uids[0]) and s.act_key.disabled, "2 / 3 还不能确认")
+	t.eq([s.act_key.text, s._pan_view.weights.values(), s._bag_view.weights[uids[0]]], ["还差 1", [2], 2], "键上写还差几，两边都标着多重")
 	t.check(s.put_on(uids[1]) and not s.act_key.disabled, "4 / 3 能了")
 	t.eq(s.pan.items().size(), 2, "秤盘上两件")
+	t.eq(s.act_key.text, "放进去", "够了")
+	var on: ItemInstance = s.pan.items()[0]
+	t.check(HoverTip._told_of(s._pan_view, on.uid, on) == game.flow.run.board.get_item(uids[0]) and HoverTip._board_of(s._pan_view) == game.flow.run.board, "秤盘上停着看，写的是背包里那一件")
 	t.check(s.put_on(uids[1]) and s.act_key.disabled and s.pan.items().size() == 1, "拿回来一件又不够了")
 	t.eq(JSON.stringify(game.flow.run.board.to_dict()), before, "背包逐件不变")
 	s.put_on(uids[1])

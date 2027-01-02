@@ -177,17 +177,17 @@ func _chests(depth: float, node: MapNode, tier: int, seed_: int) -> void:
 	span = cr.scale_items[rarity]
 	rng = _rng(seed_, "scale")
 	var got := _sum(_chest(depth, node, rng.randi_range(span.x, span.y), mini(5, low + cr.scale_floor), rng))
-	bag = bag.filter(func(d: ItemDef) -> bool: return d.weight > 0)
+	bag = bag.filter(func(d: ItemDef) -> bool: return ItemWeight.of(d) > 0)
 	for smart: bool in [false, true]:
 		if smart:
-			bag.sort_custom(func(a: ItemDef, b: ItemDef) -> bool: return float(ItemValue.of(a)) / a.weight < float(ItemValue.of(b)) / b.weight)
+			bag.sort_custom(func(a: ItemDef, b: ItemDef) -> bool: return float(ItemValue.of(a)) / ItemWeight.of(a) < float(ItemValue.of(b)) / ItemWeight.of(b))
 		var on := 0
 		var paid := 0.0
 		var count := 0
 		for d: ItemDef in bag:
 			if on >= cr.scale_weights[rarity]:
 				break
-			on += d.weight
+			on += ItemWeight.of(d)
 			paid += _worth(d.id)
 			count += 1
 		var ok := on >= cr.scale_weights[rarity]
