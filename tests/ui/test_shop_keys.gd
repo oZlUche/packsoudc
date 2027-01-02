@@ -70,7 +70,12 @@ static func frame_scroll_keys(t: TestCase, root: Window) -> void:
 	if tag != null:
 		t.eq(tag.coin, int(session.belt_offers[0]["price"]), "价签写价钱")
 		t.check(not tag.sold, "没卖：不压戳")
+	t.check(screen._clear_btn.visible and screen._clear_btn.disabled, "空台撤回键置灰")
 	t.eq(screen.toggle_belt(0), "", "点一下：上秤")
+	t.check(screen._clear_btn.visible and not screen._clear_btn.disabled, "单件随身也能撤回")
+	screen._clear_btn.pressed.emit()
+	t.check(session.table_empty() and session.my_coins == 0 and not b0.sold, "撤回随身后清空补差，商品未售")
+	t.eq(screen.toggle_belt(0), "", "撤回后还能再次上秤")
 	t.check(b0.on_table and not b0.sold, "上秤：描金")
 	t.eq(screen.scale_widget().left, int(session.belt_offers[0]["price"]), "左盘写它的价")
 	t.eq(session.my_coins, int(session.belt_offers[0]["price"]), "457：自己的钱自动补上差价")
@@ -214,7 +219,7 @@ static func frame_scale_art(t: TestCase, root: Window) -> void:
 
 
 static func frame_net_and_clear(t: TestCase, root: Window) -> void:
-	t.begin("商店 · 单买净额、多件撤回与余额")
+	t.begin("商店 · 单买净额、常驻撤回键与余额")
 	var o := _open(root, 1)
 	var screen = o["screen"]
 	var session: ShopSession = o["session"]
@@ -224,11 +229,12 @@ static func frame_net_and_clear(t: TestCase, root: Window) -> void:
 	var b: ItemInstance = stock[1]
 	t.check(screen.take(a.uid), "拿第一件")
 	t.eq(screen.scale_widget().plate, UiText.t("shop.net_pay") + CoinShort.coin(session.goods_left()), "显示应付净额")
-	t.check(not screen._clear_btn.visible, "单件隐藏全部撤回")
+	t.check(screen._clear_btn.visible and not screen._clear_btn.disabled, "单件也能全部撤回")
 	t.check(screen.take(b.uid), "拿第二件")
-	t.check(screen._clear_btn.visible, "显示全部撤回")
+	t.check(screen._clear_btn.visible and not screen._clear_btn.disabled, "多件也能全部撤回")
 	screen._clear_btn.pressed.emit()
-	t.check(session.table_empty() and session.active and not screen._clear_btn.visible, "撤回后仍在店内")
+	t.check(session.table_empty() and session.active, "撤回后仍在店内")
+	t.check(screen._clear_btn.visible and screen._clear_btn.disabled, "撤回后按键常驻置灰")
 	t.check(session.board.has_item(a.uid) and session.board.has_item(b.uid), "两件归还商店")
 	t.eq(flow_wallet(screen).balance, balance, "未扣款")
 	screen.free()

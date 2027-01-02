@@ -195,10 +195,19 @@ func open(payload: Dictionary) -> void:
 	_deal_btn = ScrollKey.make(UiText.t("shop.deal"), deal)
 	_deal_btn.name = "DealKey"
 	_scale.add_child(_deal_btn)
+	_clear_btn = ScrollKey.make(UiText.t("shop.clear_order"), clear_order)
+	_clear_btn.name = "ClearOrder"
+	_scale.add_child(_clear_btn)
+	# 两键常驻，按较宽的文字等宽排开，间隙中心对准秤柱。
 	var seat := _scale.control_rect("deal")
-	var km := _deal_btn.get_combined_minimum_size()
-	_deal_btn.size = Vector2(maxf(km.x, seat.size.x), km.y)
-	_deal_btn.position = Vector2(seat.get_center().x - _deal_btn.size.x * 0.5, seat.end.y - _deal_btn.size.y)
+	var key_size := _deal_btn.get_combined_minimum_size().max(_clear_btn.get_combined_minimum_size())
+	key_size.x = maxf(key_size.x, seat.size.x)
+	var axis := seat.get_center().x
+	var y := seat.end.y - key_size.y
+	_deal_btn.size = key_size
+	_clear_btn.size = key_size
+	_deal_btn.position = Vector2(axis - 7.0 - key_size.x, y)
+	_clear_btn.position = Vector2(axis + 7.0, y)
 	var rsec := _hbox(14)
 	rsec.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rsec.alignment = BoxContainer.ALIGNMENT_END
@@ -244,12 +253,6 @@ func open(payload: Dictionary) -> void:
 			_show_order()
 		else:
 			pcol.add_child(_refresh_btn)
-	_clear_btn = ScrollKey.make(UiText.t("shop.clear_order"), clear_order)
-	_clear_btn.name = "ClearOrder"
-	_clear_btn.visible = false
-	_scale.add_child(_clear_btn)
-	_clear_btn.size = _clear_btn.get_combined_minimum_size()
-	_clear_btn.position = Vector2(_deal_btn.position.x + _deal_btn.size.x + 12, _deal_btn.position.y)
 	_tray = ShopTray.new()
 	pivot.add_child(_tray)
 	_tray.position = Vector2(410, -20)
@@ -1333,7 +1336,7 @@ func _refresh() -> void:
 	_scale.right_coins = _session.my_coins
 	var st := _session.status()
 	_scale.plate = plate_text(st)
-	_clear_btn.visible = _session.taken.size() + _session.given.size() + _session.belt_on.size() > 1
+	_clear_btn.disabled = _session.table_empty()
 	_deal_btn.disabled = not _session.can_deal()
 	if _grab_btn != null:
 		var mod := LanternModule.of(flow.run)
