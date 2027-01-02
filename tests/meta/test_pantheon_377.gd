@@ -1,4 +1,4 @@
-## 报告 377 第一批：万神院 —— 新档教程后第 3 次成功撤离结算时来营地；没来之前这一局没有信仰（不铺神召、没有神坛祷告、
+## 报告 377 第一批：万神院 —— 新档教程后第 3 次成功撤离结算时来营地；没来之前这一局没有信仰（不铺神召、
 ## 掉落不出信物与赐福道具、随机来源锁上信物）；来了以后在万神院选神，出征时信物自动进背包、定这一局的神，局结束信物不带回仓库；
 ## 396：神殿自选解锁（0 点节点、25 / 50 / 100 / 125 / 150 委托各给一次机会），50【改信】、75 赐福、40 / 60 / 70 / 90 重选跳过；奉神出征的引导委托；老档迁移只做一次
 extends RefCounted
@@ -339,7 +339,7 @@ static func run_visit(t: TestCase) -> void:
 
 
 static func run_no_faith_run(t: TestCase) -> void:
-	t.begin("377 · 没有信仰的局：没有神坛祷告、不换赐福版、掉落里拿掉信物与赐福道具、随机来源锁上")
+	t.begin("377 · 没有信仰的局：不换赐福版、掉落里拿掉信物与赐福道具、随机来源锁上")
 	ItemInstance.reset_uid_counter()
 	var c := TestSupport.load_content("free_mode")
 	var f := _new_flow(c)
@@ -348,8 +348,6 @@ static func run_no_faith_run(t: TestCase) -> void:
 		t.check(false, "开局")
 		Support.cleanup(PREFIX)
 		return
-	var lv := LevelModule.of(s)
-	t.eq(lv.prayers_left(s.current_node() if s.current_node() != null else s.map.get_node(s.map.entry_ids[0])), 0, "休息点没有神坛可以祷告")
 	var ids: Array[StringName] = [&"knife", &"shortsword"]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7

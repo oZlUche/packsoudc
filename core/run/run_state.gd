@@ -1272,9 +1272,9 @@ func progress_on(key: StringName) -> bool:
 	return mod09.on(key)
 
 
-## MOD-10：普通经验（战斗、走深、祷告、事件）能不能加；信仰与祭品经验不归 progress.xp
+## MOD-10：普通经验（战斗、走深、事件）能不能加；信仰与祭品经验不归 progress.xp
 func xp_allowed(source: StringName) -> bool:
-	return progress_on(Mod09Keys.XP) or not [&"battle", &"depth", &"prayer", &"event"].has(source)
+	return progress_on(Mod09Keys.XP) or not [&"battle", &"depth", &"event"].has(source)
 
 
 ## 各机制用自己的有效行动点。共享时钟照走，连续存退也只扣一次暂停时长。

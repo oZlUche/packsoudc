@@ -33,7 +33,7 @@ const TERMS := {
 	"耐力": {"text": "道具出手时消耗的资源，随时间自动恢复。冷却结束时若耐力不足，道具会跳过本次出手，重新开始冷却。", "tip": false, "en": {"name": "Stamina", "text": "Items spend Stamina to activate. It recovers over time. If you lack Stamina when an item's cooldown ends, it skips that activation and starts a new cooldown."}},
 	"耐力消耗": {"text": "道具每次出手需要的耐力。", "tip": false, "en": {"name": "Stamina cost", "text": "Stamina required for each activation."}},
 	# 372：信力改名经验值（作者 2026-11-21），一局一池
-	"经验值": {"text": "赢得战斗、首次进入更深一环、献祭或祷告都能获得经验值。奉神后，做祂偏爱的事还能获得额外经验值。经验值足够时升级选牌，本局结束后清零。", "tip": false, "en": {"name": "XP", "text": "Earn XP by winning battles, reaching a deeper ring for the first time, making offerings or praying. Your god rewards favored deeds with extra XP. Earn enough to level up and pick a card. XP resets after the run."}},
+	"经验值": {"text": "赢得战斗、首次进入更深一环和献祭都能获得经验值。奉神后，做祂偏爱的事还能获得额外经验值。经验值足够时升级选牌，本局结束后清零。", "tip": false, "en": {"name": "XP", "text": "Earn XP by winning battles, reaching a deeper ring for the first time, or making offerings. Your god rewards favored deeds with extra XP. Earn enough to level up and pick a card. XP resets after the run."}},
 	# 129：负重
 	"负重": {"text": "棋盘上道具的总重量。包本身、地上、仓库里和已托付的东西不计入负重。超过负重上限的 {load:1} 倍时开始吃力。", "en": {"name": "Load", "text": "Total weight of items on your Board. Bags and items on the Ground, in the Warehouse or entrusted to others don't count. You become Burdened above {load:1} times your limit."}},
 	"吃力": {"text": "负重超过上限的 {load:1} 倍：耐力回复 −{load:regen1}%。", "en": {"name": "Burdened", "text": "Load over {load:1} times the limit: Stamina regen −{load:regen1}%."}},

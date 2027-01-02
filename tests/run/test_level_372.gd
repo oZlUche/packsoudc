@@ -1,4 +1,4 @@
-## 372 第一批：局内成长 —— 经验值（原信力）只涨不花、8 + n 的等级表、难度系数、打赢 / 更深一环 / 神坛祷告 / 献祭封顶、
+## 372 第一批：局内成长 —— 经验值（原信力）只涨不花、8 + n 的等级表、难度系数、打赢 / 更深一环 / 献祭封顶、
 ## 每级三选一（同一局同一种子抽到的一样）、重选次数来自万神院 / 禁用次数来自局外科技（434）、388 质变位（开局、6 / 12 / … 级；无信者多选一张通用牌）、存档往返、点数里的成长分。
 ## 期望从数据推：等级表、来源点数都读 `base_rules/level`
 extends RefCounted
@@ -52,7 +52,7 @@ static func run_table(t: TestCase) -> void:
 
 
 static func run_sources(t: TestCase) -> void:
-	t.begin("372 · 经验值来源：打赢按类别给、秒杀不给、神坛祷告每座三次、献祭每座封顶；越难涨得越快")
+	t.begin("372 · 经验值来源：打赢按类别给、秒杀不给、献祭每座封顶；越难涨得越快")
 	var run := _start()
 	if run == null:
 		t.check(false, "开局")
@@ -74,13 +74,6 @@ static func run_sources(t: TestCase) -> void:
 	lv._on_battle(null, null, true)
 	t.check(is_equal_approx(lv.xp, x1), "输了、秒杀都不给")
 	var node := run.current_node()
-	t.eq(lv.prayers_left(node), r.prayers_per_altar, "一座神坛能祷告几次")
-	var x2 := lv.xp
-	for _i in r.prayers_per_altar + 1:
-		lv.pray(node)
-	t.check(is_equal_approx(lv.xp - x2, r.prayer * r.prayers_per_altar * lv.mult()), "超过次数不再给")
-	t.eq(lv.prayers_left(node), 0, "用完了")
-	t.eq(run.hooks.level_prayers_left(node), 0, "钩子读得到")
 	var x3 := lv.xp
 	lv.offer_at(node, r.offering_cap - 5)
 	lv.offer_at(node, 100)
