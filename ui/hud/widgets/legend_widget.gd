@@ -1,12 +1,4 @@
-## 166（作者定）：左下角的节点图例 —— 一列「图标 + 名字」，只列**这张图上有的**节点类型（岔路口不列），顺序按 [constant MapNodeStyle.STYLES]。
-## 图标就是地图上的那一枚（155：`assets/nodes/<type>.png`，按类型色着色；缺图画圆里一个字），名字是 [constant MapNodeStyle.NAMES] 的短名。
-## 184：最上面一行「你」是玩家的小兵棋子，「出生」那一行是 182 的小旗（原色不着色）
-## 267：材料节点（矿脉 / 林地 / 遗骸 / 符文堆）各算一行（图上有才列，排在「搜索」后面）；
-## SMALL-READ-01：「产物」那一段（由外到内每种环一行，写产物表里倍率 ≥ 1.5 的标签名）收进「资源点」那一行的悬浮说明
-##
-## 作者 2026-11-21：像卷轴一样收起 —— 挂杆下第一行写「图例」，点一下整幅卷起（只剩挂杆、「图例」和旗尾），再点放下；
-## 卷起 / 放下约 0.2 秒（关了动效就直接切）。默认放下，记在设置里（[member GameSettings.legend_open]）。
-## 教程要指名字时可以 [method set_expanded] 临时放下
+## 左下双列石板图例，只列本图可见类型。悬停联动地图，点击卷收，教程可以临时展开。
 extends HudWidget
 
 const ICON := 28.0
@@ -17,10 +9,9 @@ const ICON_COLUMNS := 4
 const ROW_GAP := 4.0
 const TEXT_GAP := 8.0
 const COLUMN_GAP := 18.0
-## 232（作者 19:23 选 10）：图例的底是一面双尾旗（`hud/legend_pennant` 九宫格，钉子、绳、横杆都在图里），白字；最窄这么宽，英文长名往宽撑
-const PENNANT := "hud/legend_pennant"
-## 385：深石板底的内边距
-const SLATE_PAD := 21.0
+const MARBLE := preload("res://assets/ui/pantheon/facade_marble.png")
+const STAMP := preload("res://ui/map/atlas_stamp.gd")
+const SLATE_PAD := 14.0
 const MIN_WIDTH := 158.0
 ## 卷起 / 放下的时长
 const SCROLL_SEC := 0.2
@@ -52,6 +43,7 @@ func _init() -> void:
 	_title = Label.new()
 	_title.name = "Title"
 	_title.theme_type_variation = UiTheme.LABEL_HUD_LEGEND
+	_title.add_theme_color_override("font_color", Color("422d21"))
 	_title.text = UiText.t("hud.legend")
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -110,6 +102,9 @@ func _apply_expanded(animate: bool = false) -> void:
 	if _rows == null:
 		return
 	var open := expanded()
+	queue_redraw()
+	if not open:
+		_focus(&"")
 	var full := _rows.get_combined_minimum_size()
 	_rows.size = full
 	custom_minimum_size.x = MIN_WIDTH
@@ -145,11 +140,9 @@ func _gui_input(event: InputEvent) -> void:
 	super(event)
 
 
-## SMALL-READ-01：分列 —— 一列放得下就一列，不然两列，再不然只留图标（停上去出名字）
+## 两列放不下时只留图标
 func _lay_out() -> void:
-	var cols := 1
-	if _column_h(_list.size()) > COLUMN_H:
-		cols = 2
+	var cols := 2
 	if _column_h(ceili(_list.size() / 2.0)) > COLUMN_H:
 		cols = ICON_COLUMNS
 		for row in _list:
@@ -244,7 +237,7 @@ static func produce_names(table: Dictionary) -> Array[String]:
 func text_of() -> String:
 	var names: Array[String] = []
 	for t in types():
-		names.append(MapNodeStyle.name_of(t))
+		names.append(_short_name(t))
 	return UiText.t("hud.buff_sep").join(names)
 
 
@@ -252,6 +245,7 @@ func refresh() -> void:
 	super()
 	if _rows == null:
 		return
+	_focus(&"")
 	UiTheme.clear_children(_rows)
 	_list.clear()
 	if run == null:
@@ -262,7 +256,7 @@ func refresh() -> void:
 	var produce := produce_lines()
 	var source: StringName = &"search_resource" if kinds.has(&"search_resource") else &"search"
 	for t in kinds:
-		_add_row(t, MapNodeStyle.name_of(t), UiTheme.ART_LEGEND_FLAG if t == &"spawn" else "")
+		_add_row(t, _short_name(t), UiTheme.ART_LEGEND_FLAG if t == &"spawn" else "")
 		if t == source and not produce.is_empty():     # SMALL-READ-01：哪一环多产什么，停在这一行上看
 			_list[-1].mouse_filter = Control.MOUSE_FILTER_PASS
 			_list[-1].tooltip_text = UiText.t("hud.produce") + "\n" + "\n".join(produce)
@@ -291,7 +285,11 @@ func refresh() -> void:
 ## 267：[param with_mark] 假 = 没有图标的一行字（产物段）
 func _add_row(type: StringName, p_text: String, art_name: String, with_mark: bool = true) -> void:
 	var row := UiTheme.hbox(int(TEXT_GAP))
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	var key := &"me" if art_name == UiTheme.ART_LEGEND_PAWN else type
+	if key != &"":
+		row.mouse_entered.connect(_focus.bind(key))
+		row.mouse_exited.connect(_focus.bind(&""))
 	if with_mark:
 		var mark := _Mark.new()
 		mark.type = type
@@ -313,7 +311,7 @@ func row_names() -> Array[String]:
 	return out
 
 
-## 双尾旗底 + 白字的一份小主题（只给图例）
+## 深底亮字，只给图例
 static func _legend_theme() -> Theme:
 	if _dark_theme != null:
 		return _dark_theme
@@ -321,8 +319,8 @@ static func _legend_theme() -> Theme:
 	t.set_type_variation(UiTheme.PANEL_HUD, "PanelContainer")
 	t.set_stylebox("panel", UiTheme.PANEL_HUD, pennant_box())
 	t.set_type_variation(UiTheme.LABEL_HUD, "Label")
-	t.set_color("font_color", UiTheme.LABEL_HUD, Color.WHITE)
-	t.set_color("font_color", "Label", Color.WHITE)
+	t.set_color("font_color", UiTheme.LABEL_HUD, Color("f6e5c7"))
+	t.set_color("font_color", "Label", Color("f6e5c7"))
 	# 提示框还是浅羊皮纸底：TooltipLabel 往上找会先碰到这里的白字 Label，得单独钉回墨色（测试 v7.14：卷起悬停白字看不清）
 	t.set_type_variation("TooltipLabel", "Label")
 	t.set_color("font_color", "TooltipLabel", UiTheme.INK)
@@ -330,17 +328,46 @@ static func _legend_theme() -> Theme:
 	return t
 
 
-## 旗的九宫格（边距读 `legend_pennant.json`）。385（作者定局内石刻）：有深石板就换深石板
+func _short_name(key: StringName) -> String:
+	var label := MapNodeStyle.name_of(key)
+	return "资源" if label == "资源点" else label
+
+
+func _focus(key: StringName) -> void:
+	if is_instance_valid(screen) and screen.has_method("map_view"):
+		var view := screen.call("map_view") as MapView
+		if is_instance_valid(view):
+			view.set(&"legend_key", key)
+
+
 static func pennant_box() -> StyleBox:
-	var tex := UiTheme.art_cached("hud/topbar2/basalt")
-	var slate := UiTheme.nine_box(tex, [22, 22, 22, 22]) if tex != null else UiTheme.art_box(UiTheme.ART_STONE_SLATE)
-	if slate != null:
-		slate.set_content_margin_all(SLATE_PAD)
-		return slate
-	var meta := UiTheme.art_meta(PENNANT)
-	var tm: Array = meta.get("texture_margin", [44, 52, 44, 58])
-	var cm: Array = meta.get("content_margin", [34, 54, 34, 50])
-	return UiTheme.nine_box(UiTheme.art_cached(PENNANT), tm, cm)
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color("342923")
+	box.set_content_margin_all(SLATE_PAD)
+	box.content_margin_top = 7
+	box.shadow_size = 5
+	return box
+
+
+func _draw() -> void:
+	var ink := Color("493227")
+	var gold := Color("d7ac74")
+	var h := _title.size.y + 8.0
+	draw_texture_rect(MARBLE, Rect2(3, 3, size.x - 6, h), false, Color("f6deb9"))
+	var box := Rect2(Vector2.ZERO, size)
+	draw_rect(box, ink, false, 3)
+	draw_rect(box.grow(-3), gold, false, 2)
+	draw_rect(box.grow(-6), gold, false, 1)
+	draw_line(Vector2(6, h + 3), Vector2(size.x - 6, h + 3), gold)
+	var center := Vector2(size.x - 24, h * 0.5 + 3)
+	var dy := 4.0 if expanded() else -4.0
+	draw_polyline(PackedVector2Array([center + Vector2(-7,-dy), center + Vector2(0,dy), center + Vector2(7,-dy)]), ink, 3, true)
+	for x in [6, size.x - 6]:
+		for y in [6, size.y - 6]:
+			draw_circle(Vector2(x,y), 6, ink)
+			draw_circle(Vector2(x,y), 4, gold)
+			draw_circle(Vector2(x-1,y-1), 1.5, Color("fff3cf"))
+	super()
 
 
 ## 一枚图标：图（按类型色着色）或者圆里一个字
@@ -368,16 +395,4 @@ class _Mark:
 			if pic != null:
 				draw_texture_rect(pic, Rect2(Vector2.ZERO, size), false)
 			return
-		var style := MapNodeStyle.of(type)
-		var col: Color = style["color"]
-		var tex := MapNodeStyle.icon(type)
-		if tex != null:
-			MapNodeStyle.draw_seal(self, size * 0.5, ICON * 0.5, col, tex)
-			return
-		draw_circle(size * 0.5, ICON * 0.5, Color(col, 0.25))
-		draw_arc(size * 0.5, ICON * 0.5 - 1.0, 0.0, TAU, 24, col, 1.5)
-		var font := get_theme_default_font()
-		if font != null:
-			var g := String(style["glyph"])
-			var w := font.get_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-			draw_string(font, Vector2((size.x - w) * 0.5, size.y * 0.5 + 5.0), g, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col)
+		STAMP.draw(self, size * 0.5, type, 12.0, 0.0, false, false, false)

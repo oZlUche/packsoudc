@@ -43,6 +43,17 @@ const EDGE_W := 2.4
 ## 这一章的手绘底图（[MapSkin]；空 = 照旧石板 / 纯色底）。设了就按它的深浅换字色
 ## 布局的底纹（同心环布局的整圈辅助圆、格子布局的网格）画不画。作者 2026-10-17：局内只画路，不画不是路的圆弧；地图编辑器打开
 var show_backdrop: bool = false
+## 仅局内启用，编辑器仍用原来的尺寸与辅助线。
+var atlas := false
+var legend_key: StringName = &"":
+	set(value):
+		if value != legend_key:
+			legend_key = value
+			queue_redraw()
+
+const Stamp := preload("res://ui/map/atlas_stamp.gd")
+const Sheet := preload("res://ui/map/atlas_sheet.gd")
+
 var chapter_motes := preload("res://ui/map/chapter_motes.gd").new()
 var skin: StringName = &"":
 	set(v):
@@ -79,6 +90,8 @@ var graph: MapGraph = null:
 	set(v):
 		graph = v
 		_layout = MapLayout.for_graph(v)
+		if atlas and _layout is RingMapLayout:
+			_layout.atlas_rings = _layout.level_count(v)
 		_sync_paper()
 		fit()       # 先整张看全；要看细节滚轮放大到原比例（1 键）
 
@@ -206,6 +219,9 @@ var magus_lamp: Dictionary = {}:
 var reachable: Dictionary = {}:
 	set(v):
 		reachable = v
+		if atlas and _layout is RingMapLayout and not v.is_empty() and graph.has_node(current_id):
+			var z := zoom_min()
+			_layout.reserve_space(graph, canvas_rect(), current_id, v, z, 29.0 * _pawn_scale(z), _stamp_radius(z) + _halo(z))
 		queue_redraw()
 ## 096（作者定）：挑出生点阶段的遮罩 —— 出生点之外全图蒙灰、点不中、悬停不亮；挑完就撤
 var spawn_mask: bool = false:
@@ -377,6 +393,11 @@ func _fits() -> bool:
 func safe_rect() -> Rect2:
 	var lo := content_inset.position
 	var hi := content_inset.size
+	if atlas and _paper.has_area():
+		var scale_ := minf(size.x / 1777.0, size.y / 1000.0)
+		lo = lo.max(Vector2(300, 152) * scale_)
+		# 两侧已为图例和底角面板让位，无需再从整张图下缘扣一次。
+		hi = Vector2(maxf(hi.x, 300.0 * scale_), 30.0 * scale_)
 	var room := size - lo - hi
 	if room.x < size.x * 0.5 or room.y < size.y * 0.5:
 		return visible_rect()     # 让不出来就只让顶端栏：居中 / 夹边也不会把人塞到栏底下（游戏测试 10-22：点小棋子回来人在栏下）
@@ -512,7 +533,7 @@ func zoom_min() -> float:
 	if not _paper.has_area() or size.x <= 0.0 or size.y <= 0.0:
 		return ZOOM_MIN
 	var room := safe_rect().size
-	return clampf(minf(room.x / _paper.size.x, room.y / _paper.size.y), ZOOM_MIN, ZOOM_MAX)
+	return clampf(minf(room.x / _paper.size.x, room.y / _paper.size.y), 0.1 if atlas else ZOOM_MIN, ZOOM_MAX)
 
 
 ## 192：底图在画布里的矩形（测试读）
@@ -526,6 +547,11 @@ func paper_on_screen() -> Rect2:
 
 
 func _sync_paper() -> void:
+	if atlas and skin == MapSkin.DEFAULT and _layout is RingMapLayout:
+		var rect := canvas_rect()
+		var sheet := Vector2(1.42, 1.0) * rect.size.y * 1.135
+		_paper = Rect2(rect.get_center() - sheet / 2.0, sheet)
+		return
 	_paper = MapSkin.paper_rect(skin, canvas_rect()) if graph != null and _layout != null and _skin_tex != null else Rect2()
 
 
@@ -652,12 +678,17 @@ func free_slots() -> Array[Dictionary]:
 func node_at(p: Vector2) -> int:
 	var pos := positions()
 	var reach := (NODE_RADIUS + 2.0) / zoom
+	var hit := -1
 	for id in pos:
 		if spawn_mask and graph != null and not graph.entry_ids.has(int(id)):
 			continue     # 096：遮罩下只有出生点能点中
-		if (pos[id] as Vector2).distance_to(p) <= reach:
-			return int(id)
-	return -1
+		var distance := (pos[id] as Vector2).distance_to(p)
+		if distance <= reach:
+			if not atlas:
+				return int(id)
+			hit = int(id)
+			reach = distance
+	return hit
 
 
 func edge_at(p: Vector2) -> MapEdge:
@@ -936,7 +967,9 @@ func press(p: Vector2, button: int = MOUSE_BUTTON_LEFT, shift: bool = false) -> 
 func _draw() -> void:
 	_node_tags.clear()
 	_tag_queue.clear()
-	if _paper.has_area():     # 192：底图钉在画布上 —— 桌面（屏幕坐标）→ 纸影 → 底图 → 装饰层，后三样和路网同一个变换
+	if atlas and skin == MapSkin.DEFAULT and _paper.has_area():
+		Sheet.draw(self, size, paper_on_screen(), zoom)
+	elif _paper.has_area():     # 192：底图钉在画布上 —— 桌面（屏幕坐标）→ 纸影 → 底图 → 装饰层，后三样和路网同一个变换
 		var desk := UiTheme.art_cached(ART_DESK)
 		if desk != null:
 			var step := desk.get_size()
@@ -970,11 +1003,14 @@ func _draw() -> void:
 	var pos := _layout.positions(graph, rect)
 	var grow := _grow_map()
 
-	# 278：危险区域连成一片地画（A 红晕虚线），在路线和节点之下；按屏幕像素画
+	# 278：危险区域连成一片地画，在路线和节点之下，轮廓固定在纸上
 	draw_set_transform(Vector2.ZERO)
-	chapter_motes.draw(self)
-	for shape in _zones(pos, rect):
-		DangerZones.draw_shape(self, shape, _skin_light, _zone_fade(shape, grow))
+	if not atlas or skin != MapSkin.DEFAULT:
+		chapter_motes.draw(self)
+	var shapes := _zones(pos, rect)
+	draw_set_transform(to_screen(rect.get_center()), 0.0, Vector2.ONE * zoom / ZONE_SCALE)
+	for shape in shapes:
+		DangerZones.draw_shape(self, shape, _skin_light, _zone_fade(shape, grow), atlas)
 	draw_set_transform(pan, 0.0, Vector2(zoom, zoom))
 	# 路线经过的边：哪条边属于哪条路线
 	var route_of_edge := {}
@@ -1012,7 +1048,11 @@ func _draw() -> void:
 			MapLayout.draw_portal(self, pos[e.from_id], pos[e.to_id], width)     # 传送点（8-1）：虚线紫，哪种布局都一样
 		else:
 			# 石道两侧留深色细边。传送线、路线强调色不参与铺底。
-			if not route_of_edge.has(key):
+			if not route_of_edge.has(key) and atlas and _skin_light:
+				_layout.draw_edge(self, graph, e, pos[e.from_id], pos[e.to_id], Color("f5dfac", f), 3.9 / zoom, rect)
+				color = Color("745538", f)
+				width = 1.75 / zoom
+			elif not route_of_edge.has(key):
 				_layout.draw_edge(self, graph, e, pos[e.from_id], pos[e.to_id], Color(color, 0.82 * f), width + 1.6, rect)
 				color = Color("f5d399" if _skin_light else "967655", 0.94 * f)
 				width = 1.5
@@ -1197,15 +1237,19 @@ func level_count() -> int:
 	return _layout.layer_count(graph) if graph != null and _layout != null else 0
 
 
-## 278：高危区块（屏幕坐标），缓存键变了才重算
+## 固定参考比例、以纸面中心为原点。缩放和平移只变换绘制，避免布尔并集、
+## 圆角和剖分在相邻帧产生不同轮廓。节点位置变化也会使缓存失效。
+const ZONE_SCALE := 0.5
+
+
 func _zones(pos: Dictionary, rect: Rect2) -> Array[Dictionary]:
-	var key := [graph, graph.version, zoom, pan, rect, size]
+	var key := [graph, graph.version, rect, pos]
 	if key != _zone_key:
-		var screen := {}
+		var points := {}
 		for id in pos:
-			screen[id] = to_screen(pos[id])
-		_zone_cache = DangerZones.shapes(graph, screen, NODE_RADIUS)     # 节点按固定屏幕大小画
-		_zone_key = key
+			points[id] = (pos[id] - rect.get_center()) * ZONE_SCALE
+		_zone_cache = DangerZones.shapes(graph, points, NODE_RADIUS)
+		_zone_key = key.duplicate(true)
 	return _zone_cache
 
 
@@ -1245,10 +1289,16 @@ func _draw_junction(clique: Array, pos: Dictionary, route_of_edge: Dictionary, f
 				route = int(route_of_edge[key])
 		if route >= 0:
 			draw_line(center_, pos[int(id)], Color(MapNodeStyle.route_color(route), 0.85 * fade), EDGE_W * 2.0, true)
+		elif atlas and _skin_light:
+			draw_line(center_, pos[int(id)], Color("f5dfac", fade), 3.9 / zoom, true)
+			draw_line(center_, pos[int(id)], Color("745538", fade), 1.75 / zoom, true)
 		else:
 			var c := _ink(UiPalette.DIM).darkened(0.25)
 			draw_line(center_, pos[int(id)], Color(c, 0.82 * fade), EDGE_W + 1.6, true)
 			draw_line(center_, pos[int(id)], Color("f5d399" if _skin_light else "967655", 0.94 * fade), 1.5, true)
+	if atlas and _skin_light:
+		draw_circle(center_, 4.1 / zoom, Color("493420", fade), true, -1, true)
+		return
 	var dot := _ink(UiPalette.DIM)
 	draw_circle(center_, EDGE_W * 2.0, Color(dot, dot.a * fade))
 
@@ -1461,7 +1511,7 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 		_tag_queue.append([vent_text, p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), vent_color])
 		draw_arc(p, NODE_RADIUS + 10.0 + (0.0 if vent_used else 2.0 * sin(_pulse * 2.0)), 0.0, TAU, 48, Color(vent_color, 0.55 if vent_used else 0.9), 2.0, true)
 	var type := NodeEvents.effective_type(n) if n.content.has("recharted") else n.type     # 改过星的按改后的画
-	var key := MapNodeStyle.kind_key(n) if type == n.type else type     # 267：材料节点换图标与色
+	var key := MapNodeStyle.key_of(n) if atlas else (MapNodeStyle.kind_key(n) if type == n.type else type)     # 267：材料节点换图标与色
 	if key == &"":
 		key = n.type
 	if n.id == boss_exit:
@@ -1486,37 +1536,47 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 		var grey := color.get_luminance()
 		color = Color(grey, grey, grey).lerp(_ink(UiPalette.DIM), 0.5)
 	var tex := MapNodeStyle.icon(key)
-	MapNodeStyle.draw_seal(self, p, NODE_RADIUS, color, tex)
+	var radius := _stamp_radius(zoom, key) if atlas else NODE_RADIUS
+	if atlas:
+		var here := n.id == current_id and not spawn_mask and _hop.is_empty()
+		var near := reachable.has(n.id) and not spawn_mask and _hop.is_empty() and not (blind and night)
+		var highlight := not blind and (legend_key == key or (legend_key == &"spawn" and graph.entry_ids.has(n.id)))
+		if here:
+			Sheet.pedestal(self, p, _pawn_scale(zoom), legend_key == &"me" or highlight)
+		else:
+			Stamp.draw(self, p, key, radius, _detail(zoom), n.is_visited() and n.type != &"core", near, highlight)
+	else:
+		MapNodeStyle.draw_seal(self, p, NODE_RADIUS, color, tex)
 	if fields.has(n.id):
-		_draw_field(p + Vector2(NODE_RADIUS, -NODE_RADIUS) * 0.8, fields[n.id])
-	if graph.entry_ids.has(n.id):
-		draw_arc(p, NODE_RADIUS + 4.0, 0.0, TAU, 32, UiPalette.GOOD, 2.0, true)
+		_draw_field(p + Vector2(radius, -radius) * 0.8, fields[n.id])
+	if graph.entry_ids.has(n.id) and not (atlas and n.id == current_id):
+		draw_arc(p, radius + 4.0, 0.0, TAU, 32, UiPalette.GOOD, 2.0, true)
 	if graph.goal_ids.has(n.id):
-		draw_arc(p, NODE_RADIUS + 4.0, 0.0, TAU, 32, UiPalette.STAMINA, 2.0, true)
+		draw_arc(p, radius + 4.0, 0.0, TAU, 32, UiPalette.STAMINA, 2.0, true)
 	# 184：可走的点由墨路与墨环说明、玩家由棋子说明（原来的细环、脉动环、三角标都撤了）；选中 / 悬停环是操作反馈，留着
 	if pick_ids.has(n.id):
-		draw_arc(p, NODE_RADIUS + 9.0, 0.0, TAU, 48, UiPalette.STAMINA, 4.0, true)
+		draw_arc(p, radius + 9.0, 0.0, TAU, 48, UiPalette.STAMINA, 4.0, true)
 	if n.id == selected_id:
-		draw_arc(p, NODE_RADIUS + 7.5, 0.0, TAU, 32, _ink(UiPalette.FG), 2.0, true)
+		draw_arc(p, radius + 7.5, 0.0, TAU, 32, _ink(UiPalette.FG), 2.0, true)
 	elif n.id == _hover_id:
-		draw_arc(p, NODE_RADIUS + 7.5, 0.0, TAU, 32, Color(_ink(UiPalette.FG), 0.35), 1.0, true)
-	if tex == null:
+		draw_arc(p, radius + 7.5, 0.0, TAU, 32, Color(_ink(UiPalette.FG), 0.35), 1.0, true)
+	if tex == null and not atlas:
 		var glyph: String = style["glyph"]
 		var w := _font.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		draw_string(_font, p + Vector2(-w / 2.0, 5.5), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, color)
 	# 184：出生点在右上插一面小旗（182 的那面）
-	if graph.entry_ids.has(n.id):
+	if graph.entry_ids.has(n.id) and not (atlas and n.id == current_id):
 		var flag := UiTheme.art_cached(UiTheme.ART_LEGEND_FLAG)
 		if flag != null:
-			draw_texture_rect(flag, Rect2(p + Vector2(NODE_RADIUS * 0.35, -NODE_RADIUS * 1.75), Vector2(24.0, 24.0)), false)
+			draw_texture_rect(flag, Rect2(p + Vector2(radius * 0.35, -radius * 1.75), Vector2(24.0, 24.0)), false)
 	# 「这里有可看的内容」的标记位（5.10，内容归 M4）：random 没有 —— 那是地图上唯一看不透的点
 	if not blind and n.type != &"random" and not n.is_visited() and not MapNodeTypes.STRUCTURAL.has(n.type):
-		draw_circle(p + Vector2(-NODE_RADIUS + 3.0, -NODE_RADIUS + 3.0), 2.0, Color(_ink(UiPalette.FG), 0.6))
+		draw_circle(p + Vector2(-radius + 3.0, -radius + 3.0), 2.0, Color(_ink(UiPalette.FG), 0.6))
 	if not blind and type in [&"battle", &"elite"] and not n.is_visited():     # TERRAIN-01
-		TerrainMark.badge(self, Terrain.id_of(Terrain.of(n.content)), p + Vector2(NODE_RADIUS, NODE_RADIUS) * 0.72, NODE_RADIUS * 0.5)
+		TerrainMark.badge(self, Terrain.id_of(Terrain.of(n.content)), p + Vector2(radius, radius) * 0.72, radius * 0.5)
 	# 127：进阶搜索点 —— 左下角一个琥珀色角标
 	if not blind and type == &"search" and not n.is_visited() and SearchSession.is_advanced(n):
-		var c := p + Vector2(-NODE_RADIUS + 2.0, NODE_RADIUS - 2.0)
+		var c := p + Vector2(-radius + 2.0, radius - 2.0)
 		draw_colored_polygon(PackedVector2Array([c + Vector2(-4, 4), c + Vector2(4, 4), c + Vector2(0, -4)]), UiPalette.STAMINA)
 	# 092：倒计时过半关闭的撤离点 —— 关了画红叉 + 「已关闭」，没关写着「倒计时剩 n 时关闭」（193 补充一：n 是关闭时倒计时的读数）
 	if not closing.is_empty() and int(closing.get("id", -1)) == n.id:
@@ -1765,21 +1825,30 @@ func _draw_player_layer(pos: Dictionary, grow: Dictionary, rect: Rect2) -> void:
 				var sp := PackedVector2Array()
 				for q in pts:
 					sp.append(to_screen(q))
-				sp = _trim(sp, NODE_RADIUS + 4.0, NODE_RADIUS + 4.0)
+				if atlas:
+					var target_key := MapNodeStyle.key_of(graph.get_node(id))
+					sp = _trim(sp, 30.0 * _pawn_scale(zoom), _stamp_radius(zoom, target_key) + _halo(zoom) + 1.0)
+				else:
+					sp = _trim(sp, NODE_RADIUS + 4.0, NODE_RADIUS + 4.0)
 				if sp.size() >= 2:
-					_march_line(sp, PATH_W_HOVER if hot else PATH_W, Color(ink, 1.0 if hot else 0.85), _march)
+					if atlas:
+						draw_polyline(sp, Color("ffc456"), 8.0 if hot else 6.0, true)
+						_march_line(sp, 4.0, Color("573316"), _march)
+					else:
+						_march_line(sp, PATH_W_HOVER if hot else PATH_W, Color(ink, 1.0 if hot else 0.85), _march)
 					mid = _point_at(sp, _length(sp) * 0.5)
 				if cost > 1:
 					_draw_tag(step_tag(cost), mid, tags)
 			var r := END_RING_R + 2.0 * sin(_pulse)
-			draw_arc(to_sp, r, 0.0, TAU, 48, Color(ink, 1.0 if hot else 0.6), END_RING_W, true)
+			if not atlas or (night and fogged.has(id)):
+				draw_arc(to_sp, r, 0.0, TAU, 48, Color(ink, 1.0 if hot else 0.6), END_RING_W, true)
 	var pawn := pawn_at()
 	if not pawn.is_empty():
 		var alpha := float(pawn["alpha"]) * (float(grow.get(current_id, 1.0)) if not grow.is_empty() else 1.0)
 		var squash := 1.0
 		if _land_t >= 0.0:
 			squash = lerpf(LAND_SQUASH, 1.0, clampf(_land_t / LAND_SEC, 0.0, 1.0))
-		_draw_pawn(pawn["at"], PAWN_H, alpha, squash, UiTheme.ART_MAP_PAWN)
+		_draw_pawn(pawn["at"], PAWN_H * 1.28 * _pawn_scale(zoom) if atlas else PAWN_H, alpha, squash, UiTheme.ART_MAP_PAWN)
 	var off := _offscreen_point()
 	if off != Vector2.INF:
 		var target := to_screen(pos[current_id])
@@ -2007,3 +2076,20 @@ func _draw_guide(pos: Dictionary, rect: Rect2) -> void:
 		var pole := to_screen(pos[goal]) + Vector2(-16, -39)
 		draw_line(pole, pole + Vector2.DOWN * 21, gold, 2.5, true)
 		draw_colored_polygon(PackedVector2Array([pole, pole + Vector2(16, 5), pole + Vector2(0, 10)]), gold)
+
+
+static func _detail(z: float) -> float:
+	return smoothstep(0.26, 0.82, z)
+
+
+static func _stamp_radius(z: float, key: StringName = &"") -> float:
+	var extra := 4.25 if key == &"core" else (1.65 if key in [&"elite", &"extract"] else 0.0)
+	return lerpf(12.5, 19.0, _detail(z)) + extra
+
+
+static func _halo(z: float) -> float:
+	return lerpf(7.5, 9.0, _detail(z))
+
+
+static func _pawn_scale(z: float) -> float:
+	return lerpf(0.8, 1.0, _detail(z))

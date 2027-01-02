@@ -1,8 +1,8 @@
 ## 278（作者 2026-11-04 选 A）：节点图的高危区画成一片地 —— 红晕底 + 暗红虚线界，中危琥珀、淡一档。
 ##
-## 形状全按屏幕像素算（节点按固定屏幕大小画）：区内每点一个圆、每条边一根长条、相邻三点的 Delaunay 三角
+## 形状全按固定参考比例算：区内每点一个圆、每条边一根长条、相邻三点的 Delaunay 三角
 ## （三角里不能有区外点、最长边不超过中位数 1.9 倍），并起来后外扩 12 内收 12 磨圆，再沿法线抖 ±2.2。
-## 挨着的同级区合成一块。纯函数，[MapView] 按 graph.version / 缩放 / 平移 / 尺寸缓存结果，不在每帧合并。
+## 挨着的同级区合成一块。纯函数，[MapView] 按 graph.version / 布局位置 / 画布尺寸缓存结果，不在每帧合并。
 class_name DangerZones
 extends RefCounted
 
@@ -153,7 +153,11 @@ static func shapes(graph: MapGraph, screen: Dictionary, node_r: float) -> Array[
 	for lv in [1, 2]:
 		for shp in union(by_level[lv]):
 			n += 1
-			var poly := dedupe(wobble(smooth(shp), WOBBLE, float(n) * 1.7))
+			var rounded := smooth(shp)
+			var poly := dedupe(wobble(rounded, WOBBLE, float(n) * 1.7))
+			# 局部过窄时抖动可能造成轮廓自交，逐级退回到能填色的外缘。
+			if not fillable(poly):
+				poly = rounded if fillable(rounded) else shp
 			var inner: Array[PackedVector2Array] = []
 			for ip in Geometry2D.offset_polygon(poly, -INNER_INSET, Geometry2D.JOIN_ROUND):
 				if not Geometry2D.is_polygon_clockwise(ip):
@@ -222,7 +226,7 @@ static func dedupe(poly: PackedVector2Array, gap: float = MIN_GAP) -> PackedVect
 
 
 ## 画一块（A 红晕虚线）。[param fade] 乘到不透明度上（地图展开动画），[param light] = 浅色底图
-static func draw_shape(ci: CanvasItem, shape: Dictionary, light: bool, fade: float = 1.0) -> void:
+static func draw_shape(ci: CanvasItem, shape: Dictionary, light: bool, fade: float = 1.0, atlas := false) -> void:
 	var mid := int(shape["level"]) < 2
 	var k := (MID_FACTOR if mid else 1.0) * fade
 	var tint := TINT_MID if mid else TINT_HIGH
@@ -234,10 +238,16 @@ static func draw_shape(ci: CanvasItem, shape: Dictionary, light: bool, fade: flo
 	if poly.size() < 3 or k <= 0.0:
 		return
 	if fillable(poly):
-		ci.draw_colored_polygon(poly, Color(tint, FILL_ALPHA * k))
+		ci.draw_colored_polygon(poly, Color("992e24", 0.19 * k) if atlas and not mid else Color(tint, FILL_ALPHA * k))
 	for ip in shape["inner"]:
 		if fillable(ip):
 			ci.draw_colored_polygon(ip, Color(tint, INNER_ALPHA * k))
+	if atlas:
+		var ring := poly.duplicate()
+		ring.append(poly[0])
+		for width in [18.0, 12.0, 7.0, 4.0, 1.6]:
+			ci.draw_polyline(ring, Color(edge if mid else Color("902a24"), (0.055 if width > 2 else 0.58) * k), width, true)
+		return
 	dashed_loop(ci, poly, Color(edge, EDGE_ALPHA * k), EDGE_WIDTH, DASH, GAP)
 
 
