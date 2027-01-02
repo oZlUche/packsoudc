@@ -378,7 +378,7 @@ static func run_tips(t: TestCase) -> void:
 	var lines := RuleBreakers.tip_lines(cord, board)
 	t.check(lines.size() == 2 and lines[1].contains(Names.of_item(knife)), "写明管着匕首：%s" % str(lines))
 	var spare := _put(board, db, &"snapped_string", Vector2i(3, 0), 1)
-	t.check(spare != null and RuleBreakers.tip_lines(spare, board)[1].contains("已有一件"), "第二件写明不起作用")
+	t.check(spare != null and RuleBreakers.tip_lines(spare, board)[1].contains("已有同类"), "第二件写明不起作用")
 	var was := UiText.lang
 	for lang in ["zh", "en"]:
 		UiText.lang = lang

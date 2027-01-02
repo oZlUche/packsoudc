@@ -372,7 +372,7 @@ static func frame_panel(t: TestCase, root: Window) -> void:
 	t.check(ItemTooltip.describe(held, run.board).contains("不参战") == false, "不写不参战")
 	all.filter(func(a) -> bool: return a.id == &"unfold")[0].run.call()
 	t.check(m.parcel(bag) == null and run.board.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"flint").size() == 2, "展开")
-	t.check(ItemTooltip.describe(bag, run.board).contains("折成一格"), "说明里有规则")
+	t.check(ItemTooltip.describe(bag, run.board).contains("折叠至 1 格"), "说明里有规则")
 	panel.queue_free()
 	Support.cleanup(PREFIX + "_ui")
 
