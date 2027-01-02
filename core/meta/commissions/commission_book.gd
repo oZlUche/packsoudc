@@ -241,5 +241,7 @@ static func from_dict(d: Variant) -> CommissionBook:
 			b.gifts_drawn[String(k)] = plan
 	if src.get("perks", null) is Dictionary:
 		b.perks = MapGraph.normalize(src["perks"])
+		for key in ["joint", "imprint"]:     # FACTION-HIRE：联合服务取消了，旧档记的「沿用上次」和试样不再认
+			b.perks.erase(key)
 	Commissions.active = b
 	return b

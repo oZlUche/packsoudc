@@ -1,11 +1,12 @@
-## JOINT-03 截图：出征页第二页、神坛屏上的晶石献仪与灯下施食。
-##   xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --resolution 1600x1000 --script res://tools/joint_03_shot.gd -- <目录> zh|en setup|rite|lamp
+## JOINT-03 截图：旧存档那一趟的神坛屏上的晶石献仪与灯下施食。
+##   xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --resolution 1600x1000 --script res://tools/joint_03_shot.gd -- <目录> zh|en rite|lamp
 extends SceneTree
 
 const F := preload("res://tests/ui/test_faction_specialty.gd")
 const T := preload("res://tests/ui/test_joint_03.gd")
 const T4 := preload("res://tests/ui/test_faction_04.gd")
 const Formal := preload("res://tests/run/p04_formal.gd")
+const Old := preload("res://tests/run/joint_old.gd")
 var _dir := "/tmp"
 var _lang := "zh"
 
@@ -36,34 +37,28 @@ func _go(part: String) -> void:
 	var setup = F._setup(game)
 	Formal.open_temple(flow, &"brute")
 	Pantheon.choose(flow.meta, &"brute")
-	setup.choose_joint(JointServices.LAMP if part == "lamp" else JointServices.RITE)
-	if part == "setup":
-		setup.show_page(0)
-		setup.open_bar(setup.BAR_SPECIALTY)
-		setup.show_joint_page(true)
-		await _shot("setup")
+	var run: RunState = F._depart(t, game, setup)
+	Old.board(game, run, JointServices.LAMP if part == "lamp" else JointServices.RITE, 3)
+	T._clear(run)
+	for id: StringName in [&"flame_fang", &"fire_crystal_low", &"ice_crystal_low", &"ration", &"vegetable_soup"]:
+		T._put(run, id)
+	for id: StringName in [&"flame_bonesteel_broadsword", &"flame_composite_bow", &"frost_fang", &"storm_maul"]:
+		T._drop(run, id)
+	FoodModule.of(run).serve(run.items.get_def(&"ration"))
+	FoodModule.of(run).serve(run.items.get_def(&"vegetable_soup"))
+	T._visit(run, T4._rests(run)[0])
+	flow._flush()
+	await _shot(part + "_altar")
+	var screen = game.overlay()
+	screen.use_joint()
+	var panel: JointPanel = screen.joint_panel()
+	if part == "rite":
+		panel.pick_offering(JointAltar.crystals(run)[0].uid)
+		panel.pick_target(JointAltar.rite_options(run, JointAltar.crystals(run)[0], 3)[&"fire"][0].uid)
 	else:
-		var run: RunState = F._depart(t, game, setup)
-		T._clear(run)
-		for id: StringName in [&"flame_fang", &"fire_crystal_low", &"ice_crystal_low", &"ration", &"vegetable_soup"]:
-			T._put(run, id)
-		for id: StringName in [&"flame_bonesteel_broadsword", &"flame_composite_bow", &"frost_fang", &"storm_maul"]:
-			T._drop(run, id)
-		FoodModule.of(run).serve(run.items.get_def(&"ration"))
-		FoodModule.of(run).serve(run.items.get_def(&"vegetable_soup"))
-		T._visit(run, T4._rests(run)[0])
-		flow._flush()
-		await _shot(part + "_altar")
-		var screen = game.overlay()
-		screen.use_joint()
-		var panel: JointPanel = screen.joint_panel()
-		if part == "rite":
-			panel.pick_offering(JointAltar.crystals(run)[0].uid)
-			panel.pick_target(JointAltar.rite_options(run, JointAltar.crystals(run)[0], 3)[&"fire"][0].uid)
-		else:
-			panel.pick_offering(JointAltar.foods(run)[0].uid)
-			panel.toggle(0)
-			panel.toggle(1)
-		await _shot(part)
+		panel.pick_offering(JointAltar.foods(run)[0].uid)
+		panel.toggle(0)
+		panel.toggle(1)
+	await _shot(part)
 	F._close(game)
 	quit()

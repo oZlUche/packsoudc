@@ -3930,8 +3930,6 @@ func _long_trip(chapter: ChapterDef) -> bool:
 var hires: Array[Dictionary] = []
 ## 专精做不成、这一局没出发的原因
 var specialty_why := ""
-## JOINT-02：这一趟选的联合服务（出征页写；开局那一刻读一次就清掉）
-var joint: StringName = &""
 ## RULE-RUN-01：这一趟立的规矩（出征页写；开局那一刻读一次就清掉）
 var vow: StringName = &""
 
@@ -3954,10 +3952,6 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	hires = []
 	specialty_why = Specialties.refuse(meta.commissions, hired) if not hired.is_empty() else ""
 	var hired_ids := Specialties.ids_of(hired)
-	var joint_id := joint if joint_open(chapter) and JointServices.tier(meta.commissions, joint) > 0 else &""
-	joint = &""
-	if joint_open(chapter) and ImprintSample.used(meta) and joint_id != JointServices.IMPRINT:
-		joint_id = &""     # JOINT-05：这一趟的已经用在试阵台上了
 	var rule := vow if rule_open(chapter) and BoardVow.valid(vow) else &""
 	vow = &""
 	if BoardVow.holds(rule, BoardVow.NO_MONEY):
@@ -4062,11 +4056,6 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		inputs[ShelfModule.ID] = {"meals": HearthShelf.meals(meta).duplicate(true)}     # FACTION-04：公灶里留的饭
 	if meta != null and not meta.tech_run_modes.is_empty():
 		inputs[TechModeModule.ID] = meta.tech_run_modes.duplicate()     # TECH-TREE-02
-	if joint_id == JointServices.IMPRINT:
-		if ImprintSample.want(meta) != &"":     # 三档带了缺件清单才有局内那一半
-			inputs[JointModule.ID] = {"service": String(joint_id), "tier": ImprintSample.tier(meta), "want": String(ImprintSample.want(meta))}
-	elif joint_id != &"":
-		inputs[JointModule.ID] = {"service": String(joint_id), "tier": JointServices.tier(meta.commissions, joint_id)}     # JOINT-02
 	if rule != &"":
 		inputs[RuleRunModule.ID] = {"rule": String(rule)}     # RULE-RUN-01
 	if not hired.is_empty():
@@ -4151,9 +4140,6 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	for id in hired_ids:
 		if Specialties.status(meta.commissions, Commissions.faction(id)) == Specialties.TRIAL:
 			meta.commissions.trials[String(id)] = true
-	if joint_open(chapter):
-		meta.commissions.perks[JointServices.LAST] = String(joint_id)
-		ImprintSample.release(meta)     # JOINT-05：下一趟重新算
 	if not hired.is_empty():
 		meta.commissions.last_hires.clear()
 		for h in hired:
@@ -4301,14 +4287,9 @@ func rack_rental_open(chapter: ChapterDef) -> bool:
 	return specialty_open(chapter) and RackRental.open(meta)
 
 
-## JOINT-02：这一章能不能选联合服务
 ## RULE-RUN-01：这张图出发前能不能立规矩
 func rule_open(chapter: ChapterDef) -> bool:
 	return meta != null and (road != null or RuleRunModule.open_for(meta)) and RuleRunModule.applies(chapter) and not tutorial_chapters().has(chapter)
-
-
-func joint_open(chapter: ChapterDef) -> bool:
-	return specialty_open(chapter) and not JointServices.open(meta.commissions).is_empty()
 
 
 ## 测试报告 12-02 P1：出发成功这一刻就有可以接回的一局 —— 先写局内档，再写局外（扣款、拿走的道具、[member MetaState.departed_run]）。
@@ -4406,7 +4387,6 @@ func start_road(kind: StringName) -> bool:
 	road = RoadTrip.enter(self, plan)
 	hires = []
 	sluice = {}
-	joint = &""
 	second_map = false
 	use_rubbing = false
 	night = false

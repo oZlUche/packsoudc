@@ -1,11 +1,11 @@
-## JOINT-05（docs/plans/2026-12-15-joint-rewards.md 第一节）的规则：晶货鉴样、腺体分离、刻印试样各三档。
+## JOINT-05（docs/plans/2026-12-15-joint-rewards.md 第一节）的规则：晶货鉴样、腺体分离各三档，刻印试样只剩带着的缺件；服务已取消，守的是旧存档那一趟。
 ## 都在固定地图「两家店、两处休息点、两种野兽」上直接站到那个点，不走整局
 extends RefCounted
 
 const Support := preload("res://tests/run/flow_support.gd")
 const E1 := preload("res://tests/meta/test_envoy_01.gd")
-const Bench := preload("res://core/run/array_bench.gd")
 const J := preload("res://core/meta/joint_services.gd")
+const Old := preload("res://tests/run/joint_old.gd")
 const MAP := "two_shops_two_beasts"
 const SHOPS := [2, 3]
 const RESTS := [4, 5]
@@ -14,41 +14,16 @@ const REPS := [35, 55, 75]
 
 static func _begin(c: TestSupport.Content, rep: int, service: StringName) -> Array:
 	var f := E1._flow(c)
-	for id: StringName in J.PAIRS.get(service, []):
-		f.meta.commissions.rep[String(id)] = rep
-	f.joint = service
 	var s := f.begin(TestSupport.on_map(c.chapter, MAP), null, 7, [] as Array[int], null, [], null, &"", 0, 1)
 	if s != null:
 		s.board.requires_bag = false
 		s.wallet.earn(2000, &"test")
+		Old.ride(s, service, Old.tier_of(rep))
 	return [f, s]
 
 
 static func _again(f: GameFlow, s: RunState) -> RunState:
 	return RunSave.from_text(RunSave.to_text(s), f.items, f.enemies, f.sets)
-
-
-static func run_open(t: TestCase) -> void:
-	t.begin("JOINT-05 · 三种都看两方：猎盟或使团没登场就不出现；没有店的图不列晶货鉴样")
-	var book := CommissionBook.new()
-	for id in ["society", "envoy", "hunters", "legion", "pantheon"]:
-		book.rep[id] = 100
-	for s: StringName in [J.ASSAY, J.GLAND, J.IMPRINT]:
-		t.eq(J.tier(book, s), 3, "%s 三档" % s)
-	for row in [[&"envoy", J.ASSAY], [&"hunters", J.GLAND]]:
-		var f := Commissions.faction(row[0])
-		var was := f.listed
-		f.listed = false
-		t.eq(J.tier(book, row[1]), 0, "%s 没登场" % row[0])
-		f.listed = was
-	var g := MapGraph.new()
-	for row in [[0, &"spawn"], [1, &"rest"], [2, &"extract"]]:
-		var n := MapNode.new()
-		n.id = row[0]
-		n.type = row[1]
-		g.add_node(n)
-	t.check(J.hidden(J.ASSAY, g) and not J.hidden(J.GLAND, g) and not J.hidden(J.IMPRINT, g), "没有店：只收起晶货鉴样")
-	t.eq(J.why(J.ASSAY, g), "", "图全看得见也能选")
 
 
 static func run_assay(t: TestCase) -> void:
@@ -181,135 +156,27 @@ static func run_no_lair(t: TestCase) -> void:
 	Support.cleanup(E1.PREFIX)
 
 
-static func run_none(t: TestCase) -> void:
-	t.begin("JOINT-05 · 没选：局的存档逐字一样，没有这个模块")
-	var c := TestSupport.load_content("free_mode")
-	var texts: Array[String] = []
-	for rep: int in [0, 100]:
-		var f := E1._flow(c)
-		var s := f.begin(TestSupport.on_map(c.chapter, MAP), null, 7, [] as Array[int], null, [], null, &"", 0, 1)
-		if rep > 0:
-			f.meta.commissions.rep.merge({"society": rep, "hunters": rep}, true)
-		t.check(JointModule.of(s) == null, "没有模块")
-		var d: Dictionary = JSON.parse_string(RunSave.to_text(s))
-		texts.append(JSON.stringify(d).replace(String(d["run_id"]), "run"))     # 每局现编的编号，战后实收和大地之神那几处也记着
-		s.dispose()
-		Support.cleanup(E1.PREFIX)
-	t.eq(texts[0] == texts[1], true, "一样")
-
-
 #region 刻印试样
-static func _bench(c: TestSupport.Content, rep: int) -> Bench:
-	var f := E1._flow(c)
-	for id in ["legion", "pantheon", "society"]:
-		f.meta.commissions.rep[id] = rep
-	f.meta.commissions.arrived["pantheon"] = 1
-	f.meta.gods_worshipped.append_array([&"brute", &"sun"])
-	var b := Bench.open(f, f.character_of(&"brutus"))
-	b.foe = &"butcher"
-	return b
-
-
-## 两位见过的神都能赐福的一件
-static func _both(b: Bench) -> StringName:
-	for id in ImprintSample.pool(b.flow.meta, b.flow.items, b.flow.faith_defs):
-		if GridTidy.kind_of(b.flow.items.get_def(id)) == 0 and Blessings.faiths_with_variant(b.flow.items, id, [&"brute", &"sun"]).size() == 2:
-			return id
-	return &""
-
-
-static func _lay(b: Bench, side: int) -> bool:
-	return b.boards[side].try_add(b.stocks[side].remove(Bench.SAMPLE_UID), true)
-
-
-static func run_imprint(t: TestCase) -> void:
-	var c := TestSupport.load_content("free_mode", ["buffs", "events", "faiths", "recipes", "loadouts", "characters", "hunter_defs", "difficulties"])
-	for rep: int in REPS:
-		t.begin("JOINT-05 · 刻印试样走一趟（%d）" % rep)
-		var b := _bench(c, rep)
-		var meta := b.flow.meta
-		var id := _both(b)
-		t.check(id != &"" and b.flow.items.get_def(id).rarity == ImprintSample.RARE, "有一件两位神都能赐福的蓝装：%s" % id)
-		t.eq(ImprintSample.gods(meta, b.flow.faith_defs), [&"brute", &"sun"] as Array[StringName], "只列见过的神")
-		t.check(not b.lend(0, id, &"nature") and not b.lend(0, &"shortsword", &"brute"), "没见过的神、不在单子上的借不了")
-		var before := JSON.stringify(meta.to_dict())
-		t.check(b.lend(0, id, &"brute") and b.lend(1, id, &"sun"), "两套各带一位")
-		t.eq(b.gods, [&"", &"sun"] if rep == 35 else [&"brute", &"sun"], "一档只留一位，二档并排")
-		if rep == 35:
-			t.check(b.lend(0, id, &"sun"), "同一位两套都能带")
-		t.check(_lay(b, 0) and _lay(b, 1), "摆上")
-		t.eq(JSON.stringify(meta.to_dict()), before, "借和摆：局外存档一个字没动")
-		t.check(not b.fight(0).is_empty() and not b.fight(1).is_empty(), "打成了")
-		t.check(ImprintSample.used(meta), "这一趟用掉了")
-		var after: Dictionary = meta.to_dict()
-		(after["commissions"]["perks"] as Dictionary).erase(ImprintSample.KEY)
-		if (after["commissions"]["perks"] as Dictionary).is_empty():
-			(after["commissions"] as Dictionary).erase("perks")
-		t.eq(JSON.stringify(after), before, "别的一个字没动：不进仓库、图鉴、委托")
-		t.check(b.save_preset(0) and (meta.bench_carry["rows"] as Array).all(func(r: Dictionary) -> bool: return r["id"] != String(Blessings.variant_id(id, b.gods[0]))), "存成预设不带它")
-		t.eq(ImprintSample.set_want(meta, id), rep == 75, "三档才能记缺件")
-		b.take_back()
-		t.check(b.boards.all(func(g: GridInventory) -> bool: return not g.has_item(Bench.SAMPLE_UID)) and b.stocks.all(func(w: Warehouse) -> bool: return not w.has_item(Bench.SAMPLE_UID)), "还回去就没了")
-		b.resync()
-		t.check(not b.boards[0].has_item(Bench.SAMPLE_UID), "再翻开也没有")
-		Support.cleanup(E1.PREFIX)
-
-
-static func run_imprint_faith(t: TestCase) -> void:
-	t.begin("JOINT-05 · 刻印试样：奉着那位神打；试样没摆上就不算；照抄、换神时留在原位")
-	var c := TestSupport.load_content("free_mode", ["buffs", "events", "faiths", "recipes", "loadouts", "characters", "hunter_defs", "difficulties"])
-	var b := _bench(c, 100)
-	var id := _both(b)
-	b.lend(0, id, &"brute")
-	t.eq(b.god_of(0), &"", "还在旁边")
-	_lay(b, 0)
-	t.eq(b.god_of(0), &"brute", "摆上了")
-	var at: Vector2i = b.boards[0].get_item(Bench.SAMPLE_UID).origin
-	b.lend(0, id, &"sun")
-	t.eq([b.boards[0].get_item(Bench.SAMPLE_UID).def.id, b.boards[0].get_item(Bench.SAMPLE_UID).origin], [Blessings.variant_id(id, &"sun"), at], "换神：原位")
-	b.copy_from(0)
-	t.eq([b.gods[1], b.boards[1].get_item(Bench.SAMPLE_UID).origin], [&"sun", at], "照抄")
-	b.lend(1, id, &"brute")
-	var one := b.fight(0)
-	var two := b.fight(1)
-	t.eq([(one["player"] as CombatantSpec).faith, (two["player"] as CombatantSpec).faith], [FaithTags.tag_of(&"sun"), FaithTags.tag_of(&"brute")], "各奉各的")
-	t.check(JSON.stringify(one["result"].to_dict()) != JSON.stringify(two["result"].to_dict()), "两位神打出来不一样")
-	t.eq(Pantheon.choice(b.flow.meta), &"", "真的那份没有改信")
-	Support.cleanup(E1.PREFIX)
-
-
 static func run_want(t: TestCase) -> void:
-	t.begin("JOINT-05 · 缺件：出发时带进局、局外清掉；头一回见到提一句，以后不提；用过试样就不能再带别的联合服务")
+	t.begin("JOINT-05 · 旧存档带着的缺件：头一回见到提一句，以后不提")
 	var c := TestSupport.load_content("free_mode")
 	var id := &"flame_fang"
-	for service: StringName in [J.IMPRINT, J.ASSAY]:
-		var f := E1._flow(c)
-		for who in ["legion", "pantheon", "society", "envoy"]:
-			f.meta.commissions.rep[who] = 100
-		ImprintSample.spend(f.meta)
-		t.check(ImprintSample.set_want(f.meta, id), "记下")
-		f.joint = service
-		var s := f.begin(TestSupport.on_map(c.chapter, MAP), null, 7, [] as Array[int], null, [], null, &"", 0, 1)
-		t.check(not ImprintSample.used(f.meta), "出发就清掉")
-		var mod := JointModule.of(s)
-		if service == J.ASSAY:
-			t.check(mod == null, "带不了别的")
-			s.dispose()
-			Support.cleanup(E1.PREFIX)
-			continue
-		t.eq([mod.want, mod.rows().size(), mod.alive()], [id, 1, false], "状态里一行，地图上没有键")
-		var heard: Array[String] = []
-		var back := _again(f, s)
-		for run: RunState in [s, back]:
-			heard.clear()
-			JointModule.of(run).noticed.connect(func(x: String): heard.append(x))
-			run.storage.admit(ItemInstance.create(c.items.get_def(&"shortsword")))
-			t.eq(heard.size(), 0, "别的不提")
-			run.storage.admit(ItemInstance.create(Blessings.variant_of(c.items, id, &"brute") if run == s else c.items.get_def(id)))
-			run.storage.admit(ItemInstance.create(c.items.get_def(id)))
-			t.eq(heard.size(), 1, "只提一次，赐福过的也算")
-			t.eq(JointModule.of(run).rows().size(), 0, "那一行收起")
-		back.dispose()
-		s.dispose()
-		Support.cleanup(E1.PREFIX)
+	var f := E1._flow(c)
+	var s := f.begin(TestSupport.on_map(c.chapter, MAP), null, 7, [] as Array[int], null, [], null, &"", 0, 1)
+	var mod := Old.ride(s, J.IMPRINT, 3, id)
+	t.eq([mod.want, mod.rows().size(), mod.alive()], [id, 1, false], "状态里一行，地图上没有键")
+	var heard: Array[String] = []
+	var back := _again(f, s)
+	for run: RunState in [s, back]:
+		heard.clear()
+		JointModule.of(run).noticed.connect(func(x: String): heard.append(x))
+		run.storage.admit(ItemInstance.create(c.items.get_def(&"shortsword")))
+		t.eq(heard.size(), 0, "别的不提")
+		run.storage.admit(ItemInstance.create(Blessings.variant_of(c.items, id, &"brute") if run == s else c.items.get_def(id)))
+		run.storage.admit(ItemInstance.create(c.items.get_def(id)))
+		t.eq(heard.size(), 1, "只提一次，赐福过的也算")
+		t.eq(JointModule.of(run).rows().size(), 0, "那一行收起")
+	back.dispose()
+	s.dispose()
+	Support.cleanup(E1.PREFIX)
 #endregion

@@ -7,7 +7,7 @@ const F := preload("res://tests/ui/test_faction_specialty.gd")
 const J2 := preload("res://tests/ui/test_joint_02.gd")
 const E := preload("res://tests/meta/test_envoy_01.gd")
 const J := preload("res://core/meta/joint_services.gd")
-const FOUR: Array[StringName] = [J.ECOLOGY, J.TRAIL, J.SEEDS, J.ORDER]
+const Old := preload("res://tests/run/joint_old.gd")
 
 
 static func _reps(n: int) -> Dictionary:
@@ -28,10 +28,10 @@ static func _go(t: TestCase, root: Window, rep: int, service: StringName) -> Arr
 	var game = _game(root, rep)
 	t.check(game.flow.meta.canteen_open(), "食堂开着")
 	var setup = F._setup(game)
-	t.check(setup.choose_joint(service), "选上 %s：%s" % [service, setup.joint_why(service)])
 	var run: RunState = F._depart(t, game, setup)
 	if run.travel.current_id < 0:
 		run.pick_spawn(1)
+	Old.board(game, run, service, Old.tier_of(rep))
 	return [game, run, JointModule.of(run)]
 
 
@@ -53,36 +53,6 @@ static func _press(panel: Node, id: String) -> bool:
 		return false
 	b.pressed.emit()
 	return true
-
-
-static func frame_listed(t: TestCase, root: Window) -> void:
-	t.begin("JOINT-04 · 出征页：没登场不列；双方到 35 才列；图上没有野兽、没有两家店时不列")
-	var game = F._game(root, {"legion": 100, "cartographers": 100, "growers": 100})
-	var setup = F._setup(game)
-	for s in FOUR:
-		t.eq(J.tier(game.flow.meta.commissions, s), 0, "猎盟、使团没来：没有 %s" % s)
-		t.check(not setup.choose_joint(s), "也选不上")
-	F._close(game)
-	game = _game(root, 35)
-	setup = F._setup(game)
-	setup.open_bar(setup.BAR_SPECIALTY)
-	setup.show_joint_page(true)
-	for s in FOUR:
-		t.check(setup._joint_picker.find_child("Joint_%s" % s, true, false) != null, "列着 %s" % s)
-	var scroll: ScrollContainer = setup._joint_picker.find_child("JointScroll", true, false)
-	t.check(scroll.custom_minimum_size.y > 0.0 and scroll.custom_minimum_size.y <= JointPicker.MAX_H, "再多也不顶出屏")
-	var g: MapGraph = setup.preview_graph(setup.chapter(), setup.scale_id)
-	var ctx: Dictionary = setup._spec_ctx(setup.chapter()).duplicate()
-	var bare := MapGraph.from_dict(g.to_dict())
-	ctx["graph"] = bare
-	for id in bare.node_ids():
-		if bare.get_node(id).type in [&"battle", &"shop"]:
-			bare.get_node(id).type = &"search"
-	for s in FOUR:
-		t.check(J.hidden(s, bare, ctx), "没有野兽、没有店：不列 %s" % s)
-	bare.get_node(2).type = &"shop"
-	t.check(J.hidden(J.ORDER, bare, ctx) and not J.hidden(J.SEEDS, bare, ctx), "只有一家店：能换种苗，不能配货")
-	F._close(game)
 
 
 static func frame_ecology(t: TestCase, root: Window) -> void:
@@ -301,17 +271,3 @@ static func frame_order_lost(t: TestCase, root: Window) -> void:
 	run.travel.current_id = 3
 	t.eq(JointMarket.order_why(run), UiText.t("joint.at_shop"), "只在店里用")
 	_done(game)
-
-
-static func frame_same_seed(t: TestCase, root: Window) -> void:
-	t.begin("JOINT-04 · 选了四种里的哪一种，同一个种子的地图都一样；没选没有模块")
-	var texts: Array[String] = []
-	for s: StringName in [&"", J.ECOLOGY, J.TRAIL, J.SEEDS, J.ORDER]:
-		var game = _game(root, 100)
-		var setup = F._setup(game)
-		setup.choose_joint(s)
-		var run: RunState = F._depart(t, game, setup)
-		t.eq(JointModule.of(run) != null, s != &"", "模块在不在")
-		texts.append(JSON.stringify(run.map.to_dict()) + str(ItemInstance.create(run.items.get_def(&"turnip")).def.id))
-		F._close(game)
-	t.check(texts.all(func(x: String) -> bool: return x == texts[0]), "逐点一样")

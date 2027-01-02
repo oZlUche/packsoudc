@@ -338,7 +338,6 @@ func open(_payload: Dictionary) -> void:
 	_restore_extras()
 	_restore_last()
 	_pick_wanted()
-	joint_service = JointServices.IMPRINT if ImprintSample.used(flow.meta) else JointServices.last(flow.meta.commissions)     # JOINT-02
 	_sync_bars()
 	_refresh()
 	bar(BAR_CHARACTER).set_open(true)
@@ -415,14 +414,7 @@ func _build_character_page() -> Control:
 	_spec_picker.custom_minimum_size.x = SPEC_W
 	_spec_picker.picked.connect(_on_hire_picked)
 	_spec_picker.again.connect(hire_again)
-	_joint_picker = JointPicker.new()     # JOINT-02：同一张的第二页
-	_joint_picker.custom_minimum_size.x = SPEC_W
-	_joint_picker.picked.connect(choose_joint)
-	_joint_tabs = _hbox(8)
-	var spec_box := _vbox(14)
-	for c: Control in [_joint_tabs, _spec_picker, _joint_picker]:
-		spec_box.add_child(c)
-	_add_bar(BAR_SPECIALTY, UiText.t("spec.title"), spec_box)
+	_add_bar(BAR_SPECIALTY, UiText.t("spec.title"), _spec_picker)
 	return _bar_col
 
 
@@ -1731,18 +1723,14 @@ func _fill_specialty() -> void:
 		var name_ := Specialties.name_of(Commissions.faction(h["faction"]))
 		parts.append(name_ if h["pick"] == &"" else "%s（%s）" % [name_, Specialties.effect_of(h["faction"]).pick_label(h["pick"])])
 	var text := " · ".join(parts) if not parts.is_empty() else UiText.t("spec.none")
-	var joints := flow.joint_open(chapter())     # JOINT-02
 	s.add_child(_head_line(text, 20, UiTheme.INK, "HeadText"))
 	if hire_fee() > 0:
 		var fee := CoinLabel.make(hire_fee(), 16, UiTheme.INK)
 		fee.name = "HireFee"
 		fee.centered = true
 		s.add_child(fee)
-	if joints:
-		s.add_child(_head_line("%s%s%s" % [UiText.t("joint.title"), UiText.t("tip.colon"), JointServices.name_of(joint_now()) if joint_now() != &"" else UiText.t("joint.none")], 15, MEAL_SUB_INK, "JointText"))
 	if bar(BAR_SPECIALTY).open:
 		_spec_picker.show_choice(flow.meta.commissions, now, hire_why, specialty_hidden, specialty_picks)
-		_fill_joint(joints)
 #endregion
 
 
@@ -1772,63 +1760,6 @@ func _rule_row() -> Dictionary:
 		choices.append({"id": "Rule_none" if r == &"" else String(r), "text": UiText.t("rule.none") if r == &"" else BoardVow.name_of(r), "on": r == rule_pick,
 			"tip": tip, "pick": choose_rule.bind(r)})
 	return {"id": &"rule", "title": UiText.t("rule.title"), "price": 0, "lit": rule_now() != &"", "choices": choices}
-#endregion
-
-
-#region JOINT-02 联合服务
-var _joint_picker: JointPicker = null
-var _joint_tabs: HBoxContainer = null
-## 现在翻在第二页（联合服务）
-var joint_page := false
-var joint_service: StringName = &""
-
-
-## 真正会带的那一种：选过、这一章能选、图上用得着
-func joint_now() -> StringName:
-	return joint_service if joint_service != &"" and joint_why(joint_service) == "" else &""
-
-
-func joint_why(service: StringName) -> String:
-	var c := chapter()
-	if c == null or not flow.joint_open(c) or JointServices.tier(flow.meta.commissions, service) == 0:
-		return UiText.t("joint.no_use")
-	if service == JointServices.IMPRINT:     # JOINT-05：在试阵台上打过一场才算选了它
-		return "" if ImprintSample.used(flow.meta) else UiText.t("joint.in_bench" if flow.bench_listed() else "joint.need_bench")
-	if ImprintSample.used(flow.meta):
-		return UiText.t("joint.spent_bench")
-	var g := preview_graph(c, scale_id)
-	return UiText.t("joint.no_use") if JointServices.hidden(service, g, _spec_ctx(c)) else JointServices.why(service, g, flow.faith_defs.get(Pantheon.choice(flow.meta)), bool(Pantheon.access(flow.meta)["bless"]))
-
-
-func choose_joint(service: StringName) -> bool:
-	if service != &"" and joint_why(service) != "":
-		return false
-	joint_service = service
-	_refresh()
-	_sync_bar_heads()
-	return true
-
-
-func show_joint_page(on: bool) -> void:
-	joint_page = on
-	_fill_specialty()
-	if on:
-		FirstWindow.offer(self, flow, &"joint_services")
-
-
-func _fill_joint(joints: bool) -> void:
-	UiTheme.clear_children(_joint_tabs)
-	_joint_tabs.visible = joints
-	_joint_picker.visible = joints and joint_page
-	_spec_picker.visible = not _joint_picker.visible
-	if not joints:
-		return
-	for second: bool in [false, true]:
-		var tab := StoneChip.make(UiText.t("joint.title" if second else "spec.title"), func(): show_joint_page(second))
-		tab.name = "Tab_joint" if second else "Tab_spec"
-		tab.set_pressed_no_signal(second == joint_page)
-		_joint_tabs.add_child(tab)
-	_joint_picker.show_choice(flow.meta.commissions, joint_now(), preview_graph(chapter(), scale_id), joint_why, _spec_ctx(chapter()))
 #endregion
 
 
@@ -3952,7 +3883,6 @@ func _go_now() -> bool:
 		else:
 			sources[item.uid] = "warehouse" if MetaState.keeps(item.def) else "character"
 	var layout := RunState.layout_of(board, _supply_uids, sources)
-	flow.joint = joint_now()     # JOINT-02
 	flow.vow = rule_now()     # RULE-RUN-01
 	flow.hires = hired().duplicate(true)
 	var run := flow.begin(c, null, run_seed, [] as Array[int], ch, layout, difficulty(), scale_id, carry_value(), spawn_id, carry_funds,
