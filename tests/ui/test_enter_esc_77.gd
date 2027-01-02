@@ -40,7 +40,7 @@ static func frame_setup(t: TestCase, root: Window) -> void:
 	stop.release_focus()
 	game.flow.meta.coach_seen.clear()
 	FirstWindow.shut()
-	s.show_joint_page(true)
+	FirstWindow.offer(s, game.flow, &"layout_book")
 	t.check(FirstWindow.showing(), "说明窗弹着")
 	s._unhandled_key_input(_key(KEY_ENTER))
 	t.eq(s._page, 0, "底下不翻页")

@@ -1,11 +1,11 @@
-## JOINT-02：这一局带的联合服务（[JointServices]）。没选就没有这个模块，地图、休息点和随机都不变。一局用一次，进度跟存档走（`modules.joint`）。
+## JOINT-02：旧存档里这一局带的联合服务（[JointServices]，已取消，新的一局不再有）。没带就没有这个模块，地图、休息点和随机都不变。一局用一次，进度跟存档走（`modules.joint`）。
 ##
 ## - 行路图：挑材料点，标出从那儿到最近能用的撤离点几步；二档挑两个，三档再写按现在的负重多花多少倒计时。
 ## - 避难小径：挑休息点，标出离脚下几步；二档挑两个并写各自到撤离点几步；三档走到其中一处时揭开回程上一个未知点。
 ## - 晶石献仪、灯下施食：在神坛上用，规则在 [JointAltar]。
 ## - 生态分布图、兽径护田：规则在 [JointTrail]；种苗集市、回程配货：在店里用，规则在 [JointMarket]（JOINT-04）。
 ## - 晶货鉴样、腺体分离：拿一件换一件，规则在 [JointTrade]。
-## - 刻印试样：在试阵台里用（[ImprintSample]），局内只记着三档带来的缺件，见到时提一句。
+## - 刻印试样：从前在试阵台里用，局内只记着三档带来的缺件，见到时提一句。
 ## - 一锅两吃：站在休息点交两种普通食材，换一份现成的吃掉；二档多一样可选；三档可以留到下一处休息点吃。
 class_name JointModule
 extends RunModule
@@ -112,7 +112,7 @@ func _look_in(where_: ItemContainer) -> void:
 	if paused or used or want == &"" or where_ == null:
 		return
 	for inst: ItemInstance in where_.items():
-		if ImprintSample.is_it(inst.def, want):
+		if inst.def.id == want or inst.def.blessed_of == want:
 			used = true
 			updated.emit()
 			noticed.emit(UiText.t("joint.found") % Names.of(inst.def))

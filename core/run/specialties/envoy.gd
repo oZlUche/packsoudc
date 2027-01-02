@@ -40,7 +40,7 @@ func rows(m: SpecialtySlot) -> Array[Dictionary]:
 	return [{"name": Specialties.name_of(Commissions.faction(&"envoy")), "side": UiText.t("spec.sell_more") % pct_of(m), "def": UiText.t("spec.sell_tip")}]
 
 
-## 从 [param from] 走得到一家店，再从那家走得到另一家（单向图上岔开的两家不算）。联合服务也问它
+## 从 [param from] 走得到一家店，再从那家走得到另一家（单向图上岔开的两家不算）
 static func two_shops(graph: MapGraph, from: int) -> bool:
 	for a in _shops(graph, from):
 		if _shops(graph, a).any(func(b: int) -> bool: return b != a):

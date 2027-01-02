@@ -33,9 +33,6 @@ var _stock_box: VBoxContainer
 var _syncing := false
 var _undo_btn: Button = null
 var hands: BoardHands = null
-## JOINT-05 刻印试样那一行（没开 = 空着）；翻到这一页时这一趟已经用过了没有
-var _lend: HFlowContainer
-var _was_used := false
 
 
 func setup(p_flow: GameFlow, p_font: Font) -> void:
@@ -50,10 +47,6 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	_head = UiTheme.hbox(10)
 	_head.name = "Head"
 	left.add_child(_head)
-	_lend = UiTheme.hflow(10)     # 英文写不下就换行，不把右边的仓库顶出去
-	_lend.name = "Lend"
-	left.add_child(_lend)
-	visibility_changed.connect(_on_shown)
 	var pair := UiTheme.hbox(16)
 	left.add_child(pair)
 	for i in Bench.SIDES:
@@ -127,7 +120,6 @@ func resync() -> void:
 		bench.resync()
 	if not _foes.any(func(e: EnemyDef) -> bool: return e.id == bench.foe):
 		bench.foe = _foes[-1].id if not _foes.is_empty() else &""
-	_was_used = ImprintSample.used(flow.meta)
 	_fill_head()
 	_rebuild()
 
@@ -230,7 +222,6 @@ func _rebuild() -> void:
 	else:
 		hands.rewire(_hand_views())
 	choose_side(side)
-	_fill_lend()
 	_sync()
 
 
@@ -289,90 +280,6 @@ func save_side(i: int) -> void:
 #endregion
 
 
-#region JOINT-05 刻印试样
-## 离开这一页，借来的就收回
-func _on_shown() -> void:
-	if bench != null and not is_visible_in_tree() and bench.sample != &"":
-		bench.take_back()
-		_rebuild()
-
-
-## 借哪一件，A、B 各带哪位神的赐福，退掉；三档多一颗带缺件清单
-func _fill_lend() -> void:
-	UiTheme.clear_children(_lend)
-	var tier := ImprintSample.tier(flow.meta)
-	_lend.visible = tier > 0
-	if tier == 0:
-		return
-	var tag := StoneKit.tag(UiText.t("joint.imprint"))
-	tag.tooltip_text = UiText.t("joint.imprint_text_%d" % tier) + ("\n" + UiText.t("joint.spent_bench") if ImprintSample.used(flow.meta) else "")
-	tag.mouse_filter = Control.MOUSE_FILTER_STOP
-	tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_lend.add_child(tag)
-	var pool := ImprintSample.pool(flow.meta, flow.items, flow.faith_defs)
-	if pool.is_empty():
-		var none := StoneKit.tag(UiText.t("joint.no_seen"))
-		none.name = "NoSeen"
-		_lend.add_child(none)
-		return
-	var names := [UiText.t("joint.no_lend")] + pool.map(func(id: StringName) -> String: return Names.of(flow.items.get_def(id)))
-	_lend.add_child(_drop("Sample", names, pool.find(bench.sample) + 1, func(i: int): choose_sample(pool[i - 1] if i > 0 else &"")))
-	if bench.sample == &"":
-		return
-	var seen := Blessings.faiths_with_variant(flow.items, bench.sample, ImprintSample.gods(flow.meta, flow.faith_defs))
-	for i in Bench.SIDES:
-		var rows := [UiText.t("joint.side_none") % SIDE_NAMES[i]] + seen.map(func(g: StringName) -> String: return "%s · %s" % [SIDE_NAMES[i], Names.of(flow.faith_defs[g])])
-		_lend.add_child(_drop("God" + SIDE_NAMES[i], rows, seen.find(bench.gods[i]) + 1, func(k: int): choose_god(i, seen[k - 1] if k > 0 else &"")))
-	var back := UiTheme.make_stone_button(UiText.t("joint.return"), return_sample, false, KEY, 16)
-	back.name = "Return"
-	_lend.add_child(back)
-	if tier >= 3:
-		var on := ImprintSample.want(flow.meta) == bench.sample
-		var list := StoneChip.make(UiText.t("joint.take_list"), take_list)
-		list.name = "TakeList"
-		list.toggle_mode = true
-		list.set_pressed_no_signal(on)
-		var why := UiText.t("joint.owned") if ImprintSample.owned(flow.meta, bench.sample) else "" if ImprintSample.used(flow.meta) else UiText.t("joint.fight_first")
-		list.disabled = why != ""
-		list.tooltip_text = why if why != "" else UiText.t("joint.list_tip") % Names.of(flow.items.get_def(bench.sample))
-		_lend.add_child(list)
-
-
-## 换一件借（空 = 不借）：先给正在摆的那一套带上头一位见过的神
-func choose_sample(id: StringName) -> void:
-	if id == &"":
-		bench.take_back()
-	else:
-		var god := bench.gods[side]
-		var seen := Blessings.faiths_with_variant(flow.items, id, ImprintSample.gods(flow.meta, flow.faith_defs))
-		bench.lend(side, id, god if seen.has(god) else seen[0])
-	_rebuild()
-
-
-func choose_god(i: int, god: StringName) -> void:
-	bench.lend(i, bench.sample, god)
-	side = i
-	_rebuild()
-
-
-## 退掉：这一趟的次数是这回翻开以后才用的，就还给你（缺件清单一起清掉）
-func return_sample() -> void:
-	bench.take_back()
-	if not _was_used and ImprintSample.used(flow.meta):
-		ImprintSample.release(flow.meta)
-		flow.save_meta()
-	_rebuild()
-
-
-## 把缺的这一件记进下一局（再点拿掉）
-func take_list() -> void:
-	if not ImprintSample.set_want(flow.meta, &"" if ImprintSample.want(flow.meta) == bench.sample else bench.sample):
-		return
-	flow.save_meta()
-	_fill_lend()
-#endregion
-
-
 #region 打
 func go() -> void:
 	for i in Bench.SIDES:
@@ -385,7 +292,6 @@ func go() -> void:
 			said.emit(UiText.t("bench.no_fight"), true)
 		if flow.bench_dir(i) != "":
 			bench.write_replay(i, flow.bench_dir(i))
-	_fill_lend()     # 打过才能带清单
 	_sync()
 
 

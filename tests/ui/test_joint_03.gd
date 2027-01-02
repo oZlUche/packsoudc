@@ -5,6 +5,7 @@ extends RefCounted
 const F := preload("res://tests/ui/test_faction_specialty.gd")
 const T4 := preload("res://tests/ui/test_faction_04.gd")
 const J := preload("res://core/meta/joint_services.gd")
+const Old := preload("res://tests/run/joint_old.gd")
 const Formal := preload("res://tests/run/p04_formal.gd")
 
 
@@ -20,8 +21,8 @@ static func _go(t: TestCase, root: Window, rep: int, service: StringName) -> Arr
 	var setup = F._setup(game)
 	Formal.open_temple(setup.flow, &"brute")
 	Pantheon.choose(setup.flow.meta, &"brute")
-	t.check(setup.choose_joint(service), "选上 %s" % service)
 	var run: RunState = F._depart(t, game, setup)
+	Old.board(game, run, service, Old.tier_of(rep))
 	return [game, run]
 
 
@@ -52,22 +53,6 @@ static func _clear(run: RunState) -> void:
 
 static func _again(flow: GameFlow, run: RunState) -> RunState:
 	return RunSave.from_text(RunSave.to_text(run), flow.items, flow.enemies, flow.sets)
-
-
-static func frame_setup(t: TestCase, root: Window) -> void:
-	t.begin("JOINT-03 · 出征页：无信者选不了；赐福没开选不了晶石献仪；不赐福的神也选不了")
-	var game = F._game(root, _reps(35))
-	var setup = F._setup(game)
-	t.eq(setup.joint_why(J.LAMP), UiText.t("spec.no_faith"), "没奉神")
-	Formal.open_temple(setup.flow, &"brute")
-	Pantheon.choose(setup.flow.meta, &"brute")
-	t.eq(setup.joint_why(J.RITE), UiText.t("field.prayer_locked"), "万神院 35：神坛还不能赐福")
-	t.check(not setup.choose_joint(J.RITE) and setup.choose_joint(J.LAMP), "灯下施食照样能选")
-	setup.flow.meta.commissions.rep["pantheon"] = 75
-	t.check(setup.choose_joint(J.RITE), "75：能选")
-	var skill: FaithDef = setup.flow.faith_defs[&"skill"]
-	t.check(skill.blessings.is_empty() and J.why(J.RITE, null, skill, true) == UiText.t("joint.god_no_bless"), "技巧之神不赐福")
-	F._close(game)
 
 
 static func frame_rite(t: TestCase, root: Window) -> void:
