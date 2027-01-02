@@ -1,7 +1,8 @@
 ## 主菜单（M6）：继续（有存档才显示）、读取存档（有任何一位有存档才显示）、新的游戏（= 开一份新存档）、仓库、开发工具、退出（089 作者定的顺序）。
 ## 085：多了一个「语言」按钮 —— 切 [GameSettings.language] 并存盘，[UiText.lang] 跟着改，菜单原地重建。
 ## 197（作者定稿）：不再是屏心一块石板 —— 整屏三张画轮换带慢镜头（[MenuBackdrop]）；补充三 §14（作者草图）：游戏名居中在上方天空，
-## 菜单是左下角几行描边字，从底往上堆：主档（继续 / 新的游戏）、次档（读取存档 / 仓库与战绩 / 百科 / 设置）、最底下一行小字（语言 / 开发工具 / 退出）。
+## 菜单是左下角几行描边字，从底往上堆：主档（继续 / 新的游戏）、次档（读取存档 / 百科 / 设置 / 退出）、最底下一行小字（语言 / 开发工具）。
+## 作者 2027-01-02：「退出」也是主要按键，排在这一列的最后，不再放在小字里。
 ## 不用木牌、不加暗纱（左下角的安静由画自己负责）；战绩行拿掉（在仓库与战绩页），备份 / 对账提示是右下角小字。
 ## 补充二 §12：游戏名做成字标图（`menu/title`）。
 ## 尺寸都按 1080 高写，随屏高等比缩放（游戏名照比例，菜单最小缩到 [constant MIN_SCALE]）
@@ -90,6 +91,7 @@ func open(_payload: Dictionary) -> void:
 		_line(_secondary, UiText.t("menu.load"), flow.show_slots)
 	_line(_secondary, UiText.t("menu.encyclopedia"), func(): flow.show_encyclopedia())     # 114
 	_line(_secondary, UiText.t("menu.settings"), flow.show_settings)
+	_line(_secondary, UiText.t("menu.quit"), func(): get_tree().quit())
 	_column.add_child(_spacer(SECONDARY_TO_FOOT))
 
 	_foot = _hbox(28)     # 226 批二：链接之间的「·」删了，改成间距
@@ -101,7 +103,6 @@ func open(_payload: Dictionary) -> void:
 	var links: Array[Button] = [UiTheme.make_menu_link(UiText.t("menu.lang_short"), toggle_language)]
 	if GameSettings.dev_build():     # 作者 2026-10-17：开发工具只在开发环境
 		links.append(UiTheme.make_menu_link(UiText.t("menu.dev_tools"), func(): dev_tools_requested.emit()))
-	links.append(UiTheme.make_menu_link(UiText.t("menu.quit"), func(): get_tree().quit()))
 	for link in links:
 		_foot.add_child(link)
 
