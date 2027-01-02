@@ -62,7 +62,7 @@ func has_content() -> bool:
 
 
 func text_of() -> String:
-	return UiText.t("hud.belt") if slots != null and not screen.has_method("_refresh_role_actions") else ""
+	return UiText.t("hud.belt") if slots != null and not (screen != null and screen.has_method("_refresh_role_actions")) else ""
 
 
 ## 用一个随身技能。返回用不了的原因（空串 = 用了）

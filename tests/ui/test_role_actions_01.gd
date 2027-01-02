@@ -150,7 +150,34 @@ static func _press(box: Node, prefix: String) -> Button:
 	return null
 
 
+## 占星师的改星在右下角那排图标里（#3899），字写在悬浮窗里
+static func _check_restar(t: TestCase, game: Variant) -> void:
+	var m: Variant = game.base()
+	m.hud().arrange()
+	var found: Callable = func() -> Button: return m._dock.skills.get_child(m._dock.skills.get_child_count() - 1) if m._dock.skills.get_child_count() > 0 else null
+	t.check(not m.hud().widget(&"role_actions").visible, "没别的按钮，顶栏这格不占位置")
+	var b: Button = found.call()
+	t.check(b != null and b.is_visible_in_tree() and b.tooltip_text.begins_with(String(WANT[&"astrologer"][0])), "右下角有改星")
+	if b == null:
+		return
+	m.toggle_bag()
+	b.pressed.emit()
+	t.check(not m.confirm_open(), "背包开着时不弹菜单")
+	m.toggle_bag()
+	b = found.call()
+	b.pressed.emit()
+	t.check(m.confirm_open(), "点开了改星")
+	_execute(t, game, &"astrologer")
+	m.cancel_extract()
+	UiText.lang = "en"
+	m.refresh()
+	t.check((found.call() as Button).tooltip_text.begins_with(String(WANT_EN[&"astrologer"])), "英文提示")
+
+
 static func _check(t: TestCase, game: Variant, id: StringName) -> void:
+	if id == &"astrologer":
+		_check_restar(t, game)
+		return
 	var m: Variant = game.base()
 	var host: HudHost = m.hud()
 	host.arrange()
