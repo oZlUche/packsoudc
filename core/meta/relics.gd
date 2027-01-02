@@ -39,7 +39,7 @@ const ROWS := {
 		"tiles": ["AAAA", "CBBD", "CBBD", "CCDD"],
 		"lines": ["00 10 20 30 31 32 33 23 13 03 02 01", "11 21 22 12"],
 		"names": {"zh": "宴会上的大盘", "en": "The Banquet Platter"},
-		"boon": {"zh": "每趟出发前吃的那顿饭，饱腹多 3 步", "en": "The meal you eat before each run lasts 3 more steps"},
+		"boon": {"zh": "出征前用餐的饱腹效果延长 3 步", "en": "The meal you eat before each run lasts 3 more steps"},
 		"words": {"zh": "盘底写着一排名字，最后一个被刮掉了。", "en": "A row of names is written underneath. The last one has been scraped off."},
 	},
 	MAP: {
@@ -47,7 +47,7 @@ const ROWS := {
 		"tiles": ["AAAA", "BCCC", "BDDC", "BBDD"],
 		"lines": ["00 10 11 21 20 30 31 32 22 23 13 12 02 01"],
 		"names": {"zh": "画错的地图", "en": "The Map Drawn Wrong"},
-		"boon": {"zh": "每次出征，出发页多看见目标图上一个点的类型，由你选", "en": "Before each run, choose one place on the map you're heading for and see what kind it is"},
+		"boon": {"zh": "每次出征前，可在目标地图上额外选择 1 个地点查看类型", "en": "Before each run, choose one place on the map you're heading for and see what kind it is"},
 		"words": {"zh": "画图的人把自己家画在了正中间。", "en": "Whoever drew it put their own house right in the middle."},
 	},
 	CLOCK: {
@@ -55,7 +55,7 @@ const ROWS := {
 		"tiles": ["AAAA", "BBBC", "BDDC", "DDCC"],
 		"lines": ["10 20 21 31 32 22 23 13 12 02 01 11"],
 		"names": {"zh": "没有针的钟", "en": "The Clock Without Hands"},
-		"boon": {"zh": "行动钟走完以后，还能再走 1 步", "en": "When the Countdown runs out, you can still take 1 more step"},
+		"boon": {"zh": "倒计时归零后仍可移动 1 步", "en": "When the Countdown runs out, you can still take 1 more step"},
 		"words": {"zh": "你把它挂起来。没有声音，但屋里的人都抬了一下头。", "en": "You hang it up. It makes no sound, but everyone in the room looks up."},
 	},
 	MIRROR: {
@@ -63,7 +63,7 @@ const ROWS := {
 		"tiles": ["AAAA", "CBBD", "CBBD", "CCDD"],
 		"lines": ["00 10 11 12 13 03 02 01", "20 30 31 32 33 23 22 21"],
 		"names": {"zh": "照不见人的镜子", "en": "The Mirror That Shows No One"},
-		"boon": {"zh": "每趟一次，把背包里一件东西左右翻过来", "en": "Once per run, flip one item in your pack left to right"},
+		"boon": {"zh": "可水平翻转背包内 1 件道具。每次出征限 1 次", "en": "Once per run, flip one item in your pack left to right"},
 		"words": {"zh": "镜子里是这间屋子，没有你。桌上多一杯水。", "en": "The mirror shows this room without you in it. There is one more glass of water on the table."},
 	},
 }
