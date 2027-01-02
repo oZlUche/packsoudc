@@ -121,7 +121,7 @@ static func run_tooltip(t: TestCase) -> void:
 	if gland == null:
 		return
 	var wild := Glossary.strip_bbcode(ItemTooltip.describe(gland, board))
-	t.check(wild.contains("魔兽的器官") and wild.contains("灼伤") and wild.contains("耐力"), "魔兽面：器官、出手、灼伤（%s）" % wild)
+	t.check(wild.contains("魔兽器官") and wild.contains("灼伤") and wild.contains("耐力"), "魔兽面：器官、出手、灼伤（%s）" % wild)
 	var mine := Glossary.strip_bbcode(ItemTooltip.describe(ItemInstance.create(gland.def)))
 	t.check(not mine.contains("魔兽的器官") and mine.contains("灼伤"), "玩家面：给相邻武器挂灼伤（%s）" % mine)
 

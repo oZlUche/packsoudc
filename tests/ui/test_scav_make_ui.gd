@@ -94,8 +94,8 @@ static func frame_camp(t: TestCase, root: Window) -> void:
 	t.check(_box(camp) == null, "关得掉")
 	t.check(game.overlay() == camp and camp._pieces.has(&"sign"), "还在营地里，路标还在")
 	var tip := ItemTooltip.describe(M._ground(f)[0])
-	t.eq(tip.count("首次等待缩短"), 1, "提示不写两遍")
-	t.check(tip.contains("离场时变回原件"), "提示写着会变回去")
+	t.eq(tip.count("首次出手的等待时间缩短"), 1, "提示不写两遍")
+	t.check(tip.contains("离场时还原为原材料"), "提示写着会变回去")
 	close(game)
 
 

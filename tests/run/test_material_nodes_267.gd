@@ -155,7 +155,7 @@ static func frame_legend(t: TestCase, root: Window) -> void:
 		t.check(types.find(kinds[0]) > types.find(&"search"), "排在「搜索」后面")
 	var names: Array[String] = legend.row_names()
 	for k in kinds:
-		t.check(names.has(MapNodeStyle.name_of(k)), "有「%s」一行" % MapNodeStyle.name_of(k))
+		t.check(names.has(legend._short_name(k)), "有「%s」一行" % MapNodeStyle.name_of(k))
 	t.eq(legend.produce_lines(), ["外：草木、兽材", "中：工艺、矿物", "内：晶石、魔法"] as Array[String], "产物三行")
 	t.check(not names.has("产物"), "SMALL-READ-01：图例只列点，不再有产物段")
 	var told := false

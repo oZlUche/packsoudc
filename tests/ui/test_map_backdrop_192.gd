@@ -164,6 +164,7 @@ static func frame_preview_matches_reveal(t: TestCase, root: Window) -> void:
 	var view: MapView = map._view
 	t.check(map.revealing(), "在转场")
 	var to: Rect2 = view.get_global_transform() * view.paper_on_screen()
-	t.check(_near(from, to), "第一帧的纸和预览上的纸重合（%s / %s）" % [from, to])
+	# #3889：局内换成摊在桌上的折页图，纸比预览那张小一圈；圆心和缩放对得上，路网就不跳
+	t.check(from.get_center().distance_to(to.get_center()) < 0.5 and absf(view.zoom - zoom_p * pv.view_zoom) < 0.001, "第一帧的图和预览上的对得上（%s / %s，缩放 %s / %s）" % [from, to, zoom_p * pv.view_zoom, view.zoom])
 	GameDirector.fades_allowed = was
 	game.queue_free()
