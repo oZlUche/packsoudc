@@ -1,4 +1,5 @@
 ## 战后战报（作者 2026-12-25）：打完了，两边的明细从中间一栏背后拉开，盖住各自的棋盘；中间的伤害统计让位给一句评价，战记照旧。
+## 明细分三页（作者 2027-01-02）：伤害、恢复、效果，选项卡切，两边一起换；曲线三页都在。
 ## 名牌一直露着。时间轴一往回走就收起来，露出棋盘。数从 [FightRecap] 来，和伤害统计、「看看这一场」同一本账
 class_name DuelReport
 extends Control
@@ -13,10 +14,13 @@ const SAY_SIZE := 18
 const ROW_SIZE := 16
 const SMALL_SIZE := 14
 const ICON := 30.0
+const SMALL_ICON := 20.0
 const BAD := Color("ff8f7a")
 ## 数字列的宽：伤害、占比、出手、等耐力
 const COLS: Array[float] = [56.0, 66.0, 48.0, 92.0]
 const CURVE_H := 84.0
+const TABS: Array[String] = ["report.damage", "report.heals", "report.gifts"]
+const TAB_SIZE := Vector2(92, 34)
 
 var view: BattleView = null
 var recap: FightRecap = null
@@ -28,6 +32,10 @@ var _verdict: PanelContainer = null
 var _clips: Array[Control] = []
 var _details: Array[Control] = []
 var _tween: Tween = null
+## 现在看第几页（[constant TABS]）；每边的三颗键和三页
+var tab := 0
+var _keys: Array[Array] = [[], []]
+var _pages: Array[Array] = [[], []]
 
 
 ## [param names] = 两边的道具 uid → 名字；[param say] 摆不摆那句评价
@@ -51,6 +59,7 @@ static func make(p_view: BattleView, result: BattleResult, names: Array, meter: 
 		var page := r._detail(side, names[side])
 		clip.add_child(page)
 		r._details.append(page)
+	r.show_tab(0)
 	var text := FightVerdict.of(r.recap, names[0]) if say else ""
 	if text != "":
 		r._verdict = _panel()
@@ -84,6 +93,15 @@ func verdict_text() -> String:
 ## [param side] 那一边的明细（测试看）
 func detail(side: int) -> Control:
 	return _details[side]
+
+
+## 翻到第 [param to] 页，两边一起
+func show_tab(to: int) -> void:
+	tab = to
+	for side in 2:
+		for i in TABS.size():
+			(_pages[side][i] as Control).visible = i == to
+			(_keys[side][i] as Button).theme_type_variation = UiTheme.BUTTON_STONE_PRIMARY if i == to else UiTheme.BUTTON_STONE
 
 
 func open(animate: bool = true) -> void:
@@ -166,33 +184,17 @@ func _detail(side: int, names: Dictionary) -> PanelContainer:
 	page.name = "Detail%d" % side
 	var col := UiTheme.vbox(8)
 	page.add_child(col)
-	var dealt := recap.meter(side, recap.duration)
-	var top := recap.heaviest(recap.duration, side)
-	var sums := UiTheme.hbox(8)
-	col.add_child(sums)
-	for sum: Array in [["report.dealt", _num(dealt.total)], ["report.dps", "%.1f" % dealt.dps()], ["report.heaviest", _num(int(top[2])) if not top.is_empty() else "0"],
-			["report.left", str(maxi(0, roundi(recap.pool_at(side, BattleStats.RES_HP, recap.duration).x)))]]:
-		var box := UiTheme.vbox(0)
-		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		box.add_child(_label(UiText.t(sum[0]), SMALL_SIZE, DamageMeterWindow.INK_DIM))
-		box.add_child(_label(sum[1], NUM_SIZE, DamageMeterWindow.GOLD))
-		sums.add_child(box)
-	var head := UiTheme.hbox(8)
-	head.add_child(_name_cell(""))
-	for i in COLS.size():
-		head.add_child(_label(UiText.t(["report.damage", "report.share", "report.shots", "report.wait"][i]), SMALL_SIZE, DamageMeterWindow.INK_DIM, COLS[i]))
-	col.add_child(head)
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(scroll)
-	var list := UiTheme.vbox(6)
-	list.name = "Rows"
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(list)
-	var rows := recap.rows(side, names)
-	for row in rows:
-		list.add_child(_row(side, row, float(rows[0]["amount"])))
+	var keys := UiTheme.hbox(6)
+	col.add_child(keys)
+	for i in TABS.size():
+		var key := UiTheme.make_stone_button(UiText.t(TABS[i]), show_tab.bind(i), false, TAB_SIZE, ROW_SIZE)
+		keys.add_child(key)
+		_keys[side].append(key)
+	var given := SupportMeter.of(recap.result, side, names)
+	for body: VBoxContainer in [_damage_page(side, names), _heal_page(side, given), _gift_page(side, given)]:
+		body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		col.add_child(body)
+		_pages[side].append(body)
 	if recap.has_pool(BattleStats.RES_HP):
 		var curve := PoolCurve.new()
 		curve.recap = recap
@@ -202,12 +204,132 @@ func _detail(side: int, names: Dictionary) -> PanelContainer:
 	return page
 
 
+func _damage_page(side: int, names: Dictionary) -> VBoxContainer:
+	var page := UiTheme.vbox(8)
+	var dealt := recap.meter(side, recap.duration)
+	var top := recap.heaviest(recap.duration, side)
+	page.add_child(_sums([["report.dealt", _num(dealt.total)], ["report.dps", "%.1f" % dealt.dps()],
+		["report.heaviest", _num(int(top[2])) if not top.is_empty() else "0"], _left(side)]))
+	page.add_child(_head("", ["report.damage", "report.share", "report.shots", "report.wait"]))
+	var list := _list(page, "Rows")
+	var rows := recap.rows(side, names)
+	for row in rows:
+		list.add_child(_row(side, row, float(rows[0]["amount"])))
+	return page
+
+
+func _heal_page(side: int, given: SupportMeter) -> VBoxContainer:
+	var page := UiTheme.vbox(8)
+	page.add_child(_sums([["report.healed", _num(given.healed)], ["report.dps", "%.1f" % (StatMath.to_float(given.healed) / maxf(1.0, StatMath.to_float(recap.duration)))],
+		["report.best_heal", _num(given.best)], _left(side)]))
+	page.add_child(_head("", ["report.heals", "report.share", "report.times"]))
+	var list := _list(page, "HealRows")
+	var rows := given.heal_rows()
+	for row in rows:
+		list.add_child(_bar_row(_face(side, int(row["uid"])), row["name"], [_num(row["amount"]), "%.1f%%" % row["percent"], _times(row)],
+			float(row["amount"]) / maxf(1.0, rows[0]["amount"]), UiPalette.HEAL))
+	return page
+
+
+## 给对手、给自己各一段；一种效果一行，底下小字是谁给了几层
+func _gift_page(side: int, given: SupportMeter) -> VBoxContainer:
+	var page := UiTheme.vbox(8)
+	var list := _list(page, "GiftRows")
+	for foe: bool in [true, false]:
+		var rows := given.gift_rows(foe)
+		if rows.is_empty():
+			continue
+		list.add_child(_head(UiText.t("report.to_foe" if foe else "report.to_self"), ["report.stacks", "report.times"]))
+		for row in rows:
+			var def: BuffDef = recap.result.buffs.get(StringName(row["id"]), null)
+			var ink := UiPalette.damage_color(def.element) if def != null and def.element != &"" else DamageMeterWindow.BRASS
+			var cell := _bar_row(EffectIcons.of(row["id"], row["stacks"]), row["name"], [str(absi(row["stacks"])), _times(row)],
+				absf(row["stacks"]) / absf(rows[0]["stacks"]), ink)
+			list.add_child(cell)
+			for from: Dictionary in row["from"]:
+				var line := _line(_face(side, int(from["uid"])), from["name"], [str(absi(from["stacks"])), _times(from)], SMALL_SIZE, DamageMeterWindow.INK_DIM)
+				var inset := MarginContainer.new()
+				inset.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				inset.add_theme_constant_override("margin_left", int(ICON))
+				inset.add_child(line)
+				cell.add_child(inset)
+	return page
+
+
+func _left(side: int) -> Array:
+	return ["report.left", str(maxi(0, roundi(recap.pool_at(side, BattleStats.RES_HP, recap.duration).x)))]
+
+
+static func _times(row: Dictionary) -> String:
+	return str(row["times"]) if int(row["times"]) > 0 else "—"
+
+
+## 顶上一排大数：[[标题键, 数]…]
+func _sums(sums: Array) -> HBoxContainer:
+	var line := UiTheme.hbox(8)
+	for sum: Array in sums:
+		var box := UiTheme.vbox(0)
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		box.add_child(_label(UiText.t(sum[0]), SMALL_SIZE, DamageMeterWindow.INK_DIM))
+		box.add_child(_label(sum[1], NUM_SIZE, DamageMeterWindow.GOLD))
+		line.add_child(box)
+	return line
+
+
+func _head(title: String, cols: Array) -> HBoxContainer:
+	var head := UiTheme.hbox(8)
+	head.add_child(_name_cell(title))
+	for i in cols.size():
+		head.add_child(_label(UiText.t(cols[i]), SMALL_SIZE, DamageMeterWindow.INK_DIM, COLS[i]))
+	return head
+
+
+func _list(page: VBoxContainer, title: String) -> VBoxContainer:
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(scroll)
+	var list := UiTheme.vbox(6)
+	list.name = title
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	return list
+
+
+## 图、名字、几列数
+func _line(tex: Texture2D, title: String, nums: Array, font_size: int, ink: Color) -> HBoxContainer:
+	var line := UiTheme.hbox(8)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pic := TextureRect.new()
+	pic.custom_minimum_size = Vector2.ONE * (ICON if font_size == ROW_SIZE else SMALL_ICON)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.texture = tex
+	line.add_child(pic)
+	line.add_child(_name_cell(title, font_size, ink))
+	for i in nums.size():
+		line.add_child(_label(nums[i], font_size, ink if i == 0 else DamageMeterWindow.INK_DIM, COLS[i]))
+	return line
+
+
+func _bar_row(tex: Texture2D, title: String, nums: Array, ratio: float, ink: Color) -> VBoxContainer:
+	var cell := UiTheme.vbox(2)
+	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cell.add_child(_line(tex, title, nums, ROW_SIZE, DamageMeterWindow.INK_LIGHT))
+	var bar := DamageMeterWindow.Bar.new()
+	bar.ratio = ratio
+	bar.segments = [[1.0, ink]]
+	cell.add_child(bar)
+	return cell
+
+
 static func _num(fixed: int) -> String:
 	return str(roundi(StatMath.to_float(fixed)))
 
 
-func _name_cell(text: String) -> Label:
-	var l := _label(text, ROW_SIZE, DamageMeterWindow.INK_LIGHT)
+func _name_cell(text: String, font_size: int = ROW_SIZE, ink: Color = DamageMeterWindow.INK_LIGHT) -> Label:
+	var l := _label(text, font_size, ink)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.clip_text = true
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -217,22 +339,11 @@ func _name_cell(text: String) -> Label:
 func _row(side: int, row: Dictionary, most: float) -> Control:
 	var cell := UiTheme.vbox(2)
 	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var line := UiTheme.hbox(8)
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cell.add_child(line)
-	var pic := TextureRect.new()
-	pic.custom_minimum_size = Vector2.ONE * ICON
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pic.texture = _face(side, int(row["uid"]))
-	line.add_child(pic)
-	line.add_child(_name_cell(row["name"]))
 	var item := int(row["uid"]) != 0
 	var wait := float(row["wait"])
 	var known := recap.has(FightRecap.WAIT)
-	line.add_child(_label(_num(row["amount"]), ROW_SIZE, DamageMeterWindow.INK_LIGHT, COLS[0]))
-	line.add_child(_label("%.1f%%" % row["percent"], ROW_SIZE, DamageMeterWindow.INK_DIM, COLS[1]))
+	var line := _line(_face(side, int(row["uid"])), row["name"], [_num(row["amount"]), "%.1f%%" % row["percent"]], ROW_SIZE, DamageMeterWindow.INK_LIGHT)
+	cell.add_child(line)
 	line.add_child(_label(str(row["shots"]) if item else "—", ROW_SIZE, DamageMeterWindow.INK_LIGHT, COLS[2]))
 	line.add_child(_label("%.1f" % wait if item and known and wait >= 0.05 else "—", ROW_SIZE, BAD if wait >= FightVerdict.WAITED else DamageMeterWindow.INK_DIM, COLS[3]))
 	var bar := DamageMeterWindow.Bar.new()

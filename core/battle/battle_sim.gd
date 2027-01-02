@@ -174,7 +174,7 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 				"reason": "expired",
 			})
 			for e in buff.def.on_expire:
-				(e as Effect).apply(RuleContext.create(
+				ctx.run_effect(e as Effect, RuleContext.create(
 					ctx, owner, RuleRuntime.create(null, 0, buff, owner.side)
 				))
 	ctx.drain()

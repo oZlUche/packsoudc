@@ -1,6 +1,8 @@
 ## 战后战报（作者 2026-12-25）：打完两边展开盖住棋盘，往回拖就收起；放大和评价各有开关；明细的数和伤害统计同一本账；评价只照这一场的数说
 extends RefCounted
 
+const H := preload("res://tests/battle/test_effect_system.gd")
+const Pipe := preload("res://tests/battle/test_damage_pipeline.gd")
 const Loss := preload("res://tests/ui/test_loss_01.gd")
 
 
@@ -26,6 +28,12 @@ static func frame_report(t: TestCase, root: Window) -> void:
 		t.eq(sum, report.recap.meter(side, report.recap.duration).total, "各行加起来 = 合计")
 		t.eq(page.find_child("Rows", true, false).get_child_count(), rows.size(), "一样东西一行")
 	t.eq(report.recap.meter(0, report.recap.duration).total, view.meter.total, "和伤害统计同一本账")
+	for to in DuelReport.TABS.size():     # 2027-01-02：伤害、恢复、效果三页，两边一起翻
+		report.show_tab(to)
+		for side in 2:
+			for i in DuelReport.TABS.size():
+				t.eq((report._pages[side][i] as Control).is_visible_in_tree(), i == to, "翻到第 %d 页" % to)
+	report.show_tab(0)
 	t.check(report.verdict_text() != "", "有一句评价：%s" % report.verdict_text())
 	view.seek(1.0)
 	report._process(0.0)
@@ -35,6 +43,33 @@ static func frame_report(t: TestCase, root: Window) -> void:
 	screen.toggle_report()
 	t.check(not report.is_open, "再按：看棋盘")
 	Loss.done(game)
+
+
+static func run_support(t: TestCase) -> void:
+	t.begin("战报 · 恢复和效果：认得出是哪件道具给的，数和日志逐条加起来一样，满血溢出不算")
+	var heal := ChangeResource.new()
+	heal.amount = 20.0
+	var give := ApplyStatus.new()
+	give.buff = ContentLibrary.buffs()[&"bleed"]
+	give.stacks = 2
+	var slow := ShiftAxis.new()
+	slow.target = CombatEffect.Target.OPPONENT
+	slow.axis = StatAxes.ATTACK_SPEED
+	slow.delta = -3
+	var ctx := H._battle(H._spec(100.0, [H._compiled(7, "salve", {}, [Pipe._opener([heal, give, slow])])]), Pipe._defender())
+	ctx.sides[0].resources.change(BattleStats.RES_HP, -StatMath.from_float(15.0), BattleEvent.REASON_COST)
+	Pipe._run(ctx)
+	var r := BattleResult.new()
+	r.log = ctx.log
+	r.buffs = ctx.seen_buffs
+	var mine := SupportMeter.of(r, 0, {7: "药膏"})
+	t.eq([StatMath.to_int(mine.healed), StatMath.to_int(mine.best)], [15, 15], "给 20、只缺 15：记 15")
+	t.eq(mine.heal_rows().map(func(row: Dictionary) -> Array: return [row["name"], row["uid"], row["times"]]), [["药膏", 7, 1]], "是药膏回的")
+	var gifts := mine.gift_rows(true)
+	t.eq(gifts.map(func(row: Dictionary) -> Array: return [row["id"], row["stacks"], row["from"][0]["uid"]]), [["axis:attack_speed", -3, 7], ["bleed", 2, 7]], "减速 3 层、流血 2 层，都是药膏给的")
+	t.eq(mine.gift_rows(false).size(), 0, "没给自己什么")
+	var foe := SupportMeter.of(r, 1, {})
+	t.eq([foe.healed, foe.gift_rows(true).size(), foe.gift_rows(false).size()], [0, 0, 0], "对手没回血、也没给效果")
 
 
 static func frame_switches(t: TestCase, root: Window) -> void:

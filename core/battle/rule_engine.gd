@@ -243,7 +243,7 @@ static func _apply_effects(ctx: BattleContext, rc: RuleContext, effects: Array) 
 	if at >= 0:
 		ctx.push_cause(at, rc.root if rc.root >= 0 else at)
 	for effect in effects:
-		(effect as Effect).apply(rc)
+		ctx.run_effect(effect as Effect, rc)
 	if rc.paid_positive and rc.opponent() != null and rc.opponent().mirror != null:
 		rc.opponent().mirror.paid.erase(rc.fire_seq)
 	if at >= 0:
