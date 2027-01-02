@@ -50,6 +50,7 @@ var _replays_btn: IconButton
 var _skills_box: HBoxContainer
 ## ROLE-ACTIONS-01：顶栏「角色操作」一格（改星、换命、星路、传动、拆分、取货），默认显示；没按钮的角色这格不占位置
 var _role_box: HBoxContainer
+var _dock = preload("res://ui/game/map_action_dock.gd").new()
 ## 星路菜单里的几行：[文字, 回调]；整句的进度写在 [member _guide_tip]（星路键的悬浮窗）
 var _guide_rows: Array = []
 var _guide_tip: String = ""
@@ -1123,7 +1124,7 @@ func first_things() -> Array:
 	if Night.dark(_run):
 		out.append([CodexMet.NIGHT, _hud_host.rect_of.bind(&"bag_end")])
 	if _run.weather != &"":
-		out.append([CodexMet.WEATHER, _hud_host.rect_of.bind(&"legend")])
+		out.append([CodexMet.WEATHER, _hud_host.rect_of.bind(&"role_actions")])
 	if _sign_key != null and _sign_key.visible and RoadSigns.why_put(_run) == "":
 		out.append([CodexMet.SIGN, FirstMetNote.rect_of.bind(_sign_key)])
 	return out
@@ -1754,24 +1755,18 @@ func _sync_sign() -> void:
 	var can := RoadSigns.why_put(_run) == ""
 	var gather := RoadSigns.can_gather(_run)
 	if _sign_key == null and (can or gather):
-		_sign_key = ScrollKey.make("", func(): _sign_act())
+		_sign_key = _dock.action("sign", UiText.t("sign.key_tip"), _sign_act)
 		_sign_key.name = "RoadSign"
 		_sign_key.hide()
-		add_child(_sign_key)
-		_sign_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)     # 随身格和那一排角色、委托的键上面
-		_sign_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		_sign_key.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_sign_key.offset_right = -12
-		_sign_key.offset_bottom = -192
+		_dock.add_child(_sign_key)
+		_dock.move_child(_sign_key, _dock.pouch.get_index())
 	if _sign_key != null:
 		if can and not _sign_key.visible:
 			_maybe_hint.call_deferred()     # HINT-01：键亮出来才指得着
 		_sign_key.visible = can or gather
 		if _sign_key.visible:
 			var text := RoadSignBox.gather_text(_run) if gather else UiText.t("sign.key")
-			if _sign_key.text != text:
-				_sign_key.text = text
-				_sign_key.tooltip_text = RoadSignText.use(RoadSigns.REST) if gather else UiText.t("sign.key_tip")
+			_sign_key.tooltip_text = text + "\n" + (RoadSignText.use(RoadSigns.REST) if gather else UiText.t("sign.key_tip"))
 	var row := RoadSigns.take_say(_run)
 	if not row.is_empty():
 		_sign_window(UiText.t("sign.title")).read(_run, row)
@@ -3651,6 +3646,22 @@ func _refresh_role_actions() -> void:
 	if _role_box == null or _run == null:
 		return
 	UiTheme.clear_children(_role_box)
+	UiTheme.clear_children(_dock.skills)
+	_dock.bind_belt(BeltModule.of(_run))
+	if _run.weather != &"":
+		var weather := Control.new()
+		weather.name = "MapWeather"
+		var kind = _run.weather
+		var title = Weather.title(kind)
+		var face = preload("res://assets/fonts/serif_bold.otf")
+		var w = face.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,25).x
+		weather.custom_minimum_size = Vector2(w+65,52)
+		weather.tooltip_text = Weather.tip(kind)
+		weather.draw.connect(func():
+			var y = weather.size.y*0.5
+			WeatherMark.draw_kind(weather,kind,Rect2(0,y-23,46,46),Color("46596a"))
+			weather.draw_string(face,Vector2(50,y+9),title,HORIZONTAL_ALIGNMENT_LEFT,-1,25,Color("503420")))
+		_role_box.add_child(weather)
 	if _run.map == null:
 		return
 	if _run.character_id == &"brutus":
@@ -3665,7 +3676,9 @@ func _refresh_role_actions() -> void:
 	elif _run.character_id == &"astrologer":
 		_guide_controls()
 		var star := UiText.t("role.star_free") if AstrologerChart.route_free(_run) else UiText.t("role.star") % AstrologerChart.stars(_run)
-		_role_button(star, _role_menu, AstrologerChart.sequence_hint(_run))
+		var key = _dock.action("restar", (star + "\n" + AstrologerChart.sequence_hint(_run)).strip_edges(), _role_menu, "" if AstrologerChart.route_free(_run) else str(AstrologerChart.stars(_run)))
+		key.name = "Restar"
+		_dock.skills.add_child(key)
 		if RoleRules.rank(_run, "swap") > 0:
 			_role_button(UiText.t("role.swap"), _swap_menu, "")
 		if _has_guide() and not _run.travel.is_holding():
@@ -3922,7 +3935,9 @@ func _build() -> void:
 			_drawer.dock(_hud_host.bar_height() + 8.0, DRAWER_MARGIN)
 		_place_merchant())
 	area.add_child(_hud_host)
-	_floating = [_hud_host]
+	area.add_child(_dock)
+	_dock.setup(self)
+	_floating = [_hud_host, _dock]
 	_view.node_pressed.connect(_on_node_pressed)
 	_view.settled.connect(func(): _maybe_level_pick.call_deferred())     # 作者 11-30：在地图上升了级，棋子站定了再弹选牌
 	_view.settled.connect(func(): _maybe_bet.call_deferred())
