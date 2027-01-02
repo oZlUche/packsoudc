@@ -42,7 +42,7 @@ func _init() -> void:
 	add_child(body)
 	_title = Label.new()
 	_title.name = "Title"
-	_title.theme_type_variation = UiTheme.LABEL_HUD_LEGEND
+	_title.theme_type_variation = UiTheme.LABEL_HUD_LEGEND_TITLE
 	_title.text = UiText.t("hud.legend")
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
