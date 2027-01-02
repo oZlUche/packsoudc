@@ -140,6 +140,33 @@ func _picks() -> void:
 		map._drop_level_pick()
 
 
+## 背包窗右边的神恩栏：牌少、牌多、翻到底停在最后一张上，各一张
+func _favor() -> void:
+	await _enter({"kind": "search", "faith": "sun"})
+	flow.choose_event(1)
+	await _wait(10)
+	var lv := LevelModule.of(flow.run)
+	lv.taken.clear()
+	for row: Array in [["few", {"god_sun_sunbath": 1, "god_sun_eclipse": 1, "god_sun_eclipse_up": 1, "god_sun_longday": 2, "god_sun_noon": 1, "god_sun_stars": 1}],
+			["many", {"god_sun_rise": 1, "god_sun_shift": 1, "god_sun_blaze": 1, "god_sun_contrast": 1, "god_sun_dawnlight": 3, "god_sun_faster": 1, "god_sun_veil": 2, "god_sun_humble": 1, "god_sun_miracle": 1, "god_sun_fullmoon": 1}]]:
+		lv.taken.merge(row[1])
+		game.base().toggle_bag()
+		await _shot("favor_" + String(row[0]), 30)
+		if row[0] == "many":
+			var favor: FavorPanel = root.find_children("Favor", "FavorPanel", true, false)[0]
+			for i in 12:
+				var wheel := InputEventMouseButton.new()
+				wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+				wheel.pressed = true
+				favor._gui_input(wheel)
+			var over := InputEventMouseMotion.new()
+			over.position = favor.slot_rect(favor.slot_ids().size() - 1).get_center()
+			favor._gui_input(over)
+			await _shot("favor_end", 10)
+		game.base().toggle_bag()
+		await _wait(20)
+
+
 ## 节点事件：祭坛、投币人偶、两种长字的、撤离点、一页结果
 func _event() -> void:
 	for id: String in ["event_altar", "event_clock_vendor", "event_wood_ring", "event_letter_home", ""]:

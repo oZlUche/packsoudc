@@ -181,7 +181,7 @@ static func frame_favor(t: TestCase, root: Window) -> void:
 	t.eq(win.favor.slot_ids(), [&"t_q_a_up", &"t_q_b", &"t_b_1"] as Array[StringName], "质变两张（升级的显示升级版）+ 神的牌一张")
 	t.check(win.favor.tip_text(2).contains("×3"), "神的牌悬浮窗写层数：%s" % win.favor.tip_text(2))
 	var wide := win.window_size().x
-	t.check(win.favor.position.x > win.card.position.x + win.card.size.x and win.favor.position.x + FavorPanel.W <= wide, "神恩栏在角色卡右边、在窗里")
+	t.check(win.favor.position.x > win.card.position.x + win.card.size.x * win.card.scale.x and win.favor.position.x + FavorPanel.W <= wide, "神恩栏在角色卡右边、在窗里")
 	t.check(win.close_button.position.x + win.close_button.size.x <= wide, "收起键跟着挪到加宽后的右上")
 	host.queue_free()
 	run.dispose()
