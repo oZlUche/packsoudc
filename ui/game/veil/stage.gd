@@ -98,7 +98,6 @@ func play() -> void:
 	blocker.name = "SkipVeil"
 	get_parent().get_parent().add_child(blocker)
 	blocker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	blocker.gui_input.connect(_skip)
 	set_process_input(true)
 	set_process(true)
 
@@ -111,22 +110,20 @@ func _process(delta: float) -> void:
 	_sample(elapsed)
 	if elapsed >= 1.96 and blocker != null:
 		_release()
-	if elapsed >= SETTLED:
+	if elapsed >= SETTLED:     # 声音让它自己放完
 		set_process(false)
+		set_process_input(false)
 
 
-func _skip(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		blocker.accept_event()
-		finish()
-
-
+## 点哪里都直接到最后的样子。布还盖着牌时这一下只用来跳过；已经让出牌、只剩布在晃时，点牌照样选中
 func _input(event: InputEvent) -> void:
-	if not event.is_action_pressed("ui_accept") or not is_visible_in_tree():
+	if not PickBackdrop.skips(event) or not is_visible_in_tree() or _covered():
 		return
-	if not _covered():
+	if blocker != null:
 		get_viewport().set_input_as_handled()
-		finish()
+	elif not event is InputEventMouseButton:
+		return
+	finish()
 
 
 func _covered() -> bool:
@@ -137,7 +134,6 @@ func _covered() -> bool:
 func _release() -> void:
 	# 收束后帷幕退到卡牌之后，给多排选牌和悬浮说明让位。
 	z_index = 0
-	set_process_input(false)
 	if is_instance_valid(blocker):
 		blocker.hide()
 		blocker.queue_free()
@@ -148,6 +144,7 @@ func finish() -> void:
 	_release()
 	audio.stop()
 	set_process(false)
+	set_process_input(false)
 	_sample(SETTLED)
 
 

@@ -211,8 +211,8 @@ static func run_enemy_holds(t: TestCase) -> void:
 static func run_words(t: TestCase) -> void:
 	t.begin("WEAPON-01 · 提示写清习惯，战报点得出是哪一把")
 	var db := U1._db()
-	var want := {&"drover_whip": "挨着的武器下一次出手提前0.5秒", &"casting_net": "对手最快就绪的武器推迟0.8秒", &"stone_flail": "伤害依次161656",
-		&"glazed_knife": "最低6", &"return_dart": "0.8秒后飞回来", &"toll_pike": "这次冷却缩短0.4秒"}
+	var want := {&"drover_whip": "相邻的武器下次出手提前0.5秒", &"casting_net": "对手最先就绪的武器推迟0.8秒", &"stone_flail": "3击为一轮伤害依次为161656",
+		&"glazed_knife": "最低为6", &"return_dart": "0.8秒后返回", &"toll_pike": "本武器剩余冷却缩短0.4秒"}
 	for id: StringName in want:
 		var tip: String = ItemTooltip.describe_full(ItemInstance.create(db.get_def(id)))["text"]
 		var plain := RegEx.create_from_string("\\[[^\\]]*\\]").sub(tip, "", true)

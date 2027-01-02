@@ -86,6 +86,44 @@ static func frame_pawn_and_paths(t: TestCase, root: Window) -> void:
 	Support.cleanup("pawn184a")
 
 
+static func frame_cost_follows_load(t: TestCase, root: Window) -> void:
+	t.begin("背包太重时丢东西：人没动，「计二步」、悬停预览、画的路当场变回一步，走出去也只扣一点；捡重了也当场变成两步")
+	var game = _map(root, "pawn184load")
+	var run: RunState = game.flow.run
+	var map = game.base()
+	var view: MapView = map._view
+	var target: int = run.travel.available_moves()[0]
+	var ch := run.character.duplicate() as CharacterDef
+	ch.weight_capacity = 10
+	run.set_character(ch)
+	for it: ItemInstance in run.board.items():
+		if ItemWeight.of_in(it, run.board) > 0:
+			run.board.remove(it.uid)
+	var base := int(view.reach_cost[target])
+	run.pen.start(run.travel.current_id)
+	run.pen.add(run.map, target)
+	var heavy := ItemInstance.create(game.flow.items.get_def(&"longsword"))     # 重 12
+	heavy.state[ItemInstance.WEIGHT_ADD_KEY] = 30
+	t.check(run.board.try_add(heavy), "重东西放进背包")
+	t.eq(run.travel.action_cost_mult, 2, "寸步难行")
+	t.eq(int(view.reach_cost[target]), base * 2, "捡重了：标的花费当场翻倍")
+	t.eq(int(view.pen_bill["clock"][-1]), base * 2, "画的路跟着翻倍")
+	map._after_move()     # 超重着走到这里：签是走完那一刻写的
+	map.toggle_bag()
+	run.board.remove(heavy.uid)
+	run.storage.insert(heavy)
+	map.toggle_bag()
+	t.eq(int(view.reach_cost[target]), base, "丢轻了：标的花费当场变回来")
+	t.eq(int(view.pen_bill["clock"][-1]), base, "画的路跟着变回来")
+	t.check(not map.node_tip_text(target).contains(UiText.t("preview.load") % 2), "悬停预览不再说翻倍")
+	var cd := CountdownModule.of(run)
+	var left := cd.left()
+	t.check(run.travel.step_to(target), "走出去")
+	t.eq(left - cd.left(), base, "倒计时真扣的和标的一样")
+	game.queue_free()
+	Support.cleanup("pawn184load")
+
+
 static func frame_follow_and_offscreen(t: TestCase, root: Window) -> void:
 	t.begin("184 · 跟镜头：人在中央三分之一里不动，出去了平移回来、缩放不动；拖出屏外屏边出现小棋子，点它回到自己；换屏淡入关着一步到位")
 	var game = _map(root, "pawn184b")

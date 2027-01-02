@@ -256,5 +256,5 @@ static func run_steps(t: TestCase) -> void:
 			run.travel.wait(1)
 			t.eq(field.eroded_bands, 0, "再一步才来")
 	var tip := B.tip_lines(ItemInstance.create(f.items.get_def(B.LENT_UMBRELLA)))
-	t.eq(tip, ["带着时，侵蚀和雷云少算 1 步"] as Array[String], "悬浮窗写着")
+	t.eq(tip, ["携带期间，侵蚀和雷云进度少计 1 步"] as Array[String], "悬浮窗写着")
 	_done(f)

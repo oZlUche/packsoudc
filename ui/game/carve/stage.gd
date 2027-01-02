@@ -76,13 +76,6 @@ func play() -> void:
 	blocker.name = "SkipCarving"
 	get_parent().get_parent().add_child(blocker)
 	blocker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	blocker.gui_input.connect(_skip)
-
-
-func _skip(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		blocker.accept_event()
-		_stop()
 
 
 func _show_cards() -> void:
@@ -101,10 +94,15 @@ func _stop() -> void:
 	slab.position = Vector2(799.5, 504.35)
 
 
+## 点哪里都直接到最后的样子。牌还没露出来时这一下只用来跳过；牌已经露出、只剩石屑在落时，点牌照样选中
 func _input(event: InputEvent) -> void:
-	if blocker == null or not event.is_action_pressed("ui_accept"):
+	if not is_instance_valid(intro) or not PickBackdrop.skips(event):
 		return
 	var top := ModalFocus.top_in(get_viewport())     # 上面盖着背包：回车归背包（CHK-1225-96）
-	if top == null or top.is_ancestor_of(self):
+	if top != null and not top.is_ancestor_of(self):
+		return
+	if blocker != null:
 		get_viewport().set_input_as_handled()
-		_stop()
+	elif not event is InputEventMouseButton:
+		return
+	_stop()
