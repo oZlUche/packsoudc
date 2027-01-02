@@ -13,9 +13,9 @@ extends RefCounted
 ## 稀有度的名字，下标即稀有度；颜色见 [ItemPainter.RARITY_COLORS]（白 / 绿 / 蓝 / 紫 / 金 / 红）
 const RARITY_NAMES := ["普通", "优良", "稀有", "史诗", "传说", "神话"]
 ## 物品提示的基础字号：标题、分类、背景说明、效果与辅助读数。
-const NAME_SIZE := 24
+const NAME_SIZE := 26
 const SUB_SIZE := 18
-const DESC_SIZE := 16
+const DESC_SIZE := 17
 const BODY_SIZE := 20
 const FOOT_SIZE := 18
 ## 170：行首图标里还没有图的那一种写的字（221 F1：[UiText] 键，按当前语言取）；图标本身链到格位的词条，钉住后停上去能看解释
@@ -767,7 +767,7 @@ static func _body_text(lines: Array[String], desc: String, found: Array) -> Stri
 	if not lines.is_empty():
 		parts.append("[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, Glossary.mark_rich(EffectRows.layout(lines), found)])
 	if desc != "":
-		parts.append("[font_size=%d][i][color=@tip_desc]%s[/color][/i][/font_size]" % [DESC_SIZE, Glossary.mark_rich(desc, found)])
+		parts.append("[font_size=%d][color=@tip_desc]%s[/color][/font_size]" % [DESC_SIZE, Glossary.mark_rich(desc, found)])
 	return "\n".join(parts)
 
 

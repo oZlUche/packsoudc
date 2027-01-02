@@ -8,7 +8,7 @@ const HEIGHT := 28.0
 const FULL := 360.0
 const GAP := 6.0
 const HALF := (FULL - GAP) / 2.0
-const FONT_SIZE := 14
+const FONT_SIZE := 15
 ## 字宽 + 这么多超过半宽就拆行（§2.6）
 const LABEL_PAD := 16.0
 const CONFIRM_SEC := 2.0
@@ -37,7 +37,7 @@ static func make(a: ItemActions.Action, width: float) -> TipButton:
 		b.tooltip_text = preload("res://ui/widgets/sale_hint.gd").describe(a.sale_rates, UiText.lang == "en")
 	b.custom_minimum_size = Vector2(width, HEIGHT)
 	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_override("font", UiPalette.cjk_font_bold())
+	b.add_theme_font_override("font", UiPalette.reading_font(true))
 	b.add_theme_font_size_override("font_size", UiTheme.sz(FONT_SIZE))
 	b._style(false)
 	if a.coin >= 0 or short:     # 251 补充一：价钱 = 金币 + 数字，靠右摆在签上
@@ -63,7 +63,7 @@ static func make(a: ItemActions.Action, width: float) -> TipButton:
 
 ## 这段字放不放得下半宽
 static func fits_half(label: String) -> bool:
-	return UiPalette.cjk_font_bold().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.sz(FONT_SIZE)).x + LABEL_PAD <= HALF
+	return UiPalette.reading_font(true).get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.sz(FONT_SIZE)).x + LABEL_PAD <= HALF
 
 
 func _box(state: String) -> StyleBox:

@@ -200,6 +200,7 @@ class TipWindow extends PanelContainer:
 		title_inset.custom_minimum_size.y = frame.MIN_HEADER_HEIGHT
 		col.add_child(title_inset)
 		nameplate = _rich(0)
+		nameplate.add_theme_font_override("bold_font", UiPalette.cjk_font_bold())
 		title_inset.add_child(nameplate)
 		title_inset.hide()
 		nameplate.resized.connect(queue_redraw)
@@ -402,6 +403,8 @@ class TipWindow extends PanelContainer:
 
 	func _rich(width: float) -> RichTextLabel:
 		var r := UiTheme.rich_block(width, UiTheme.RICH_SMALL_SIZE + 1)     # 悬浮窗整体比小字大一号（作者 10-21）
+		r.add_theme_font_override("normal_font", UiPalette.reading_font())
+		r.add_theme_font_override("bold_font", UiPalette.reading_font(true))
 		r.mouse_filter = Control.MOUSE_FILTER_PASS     # 关键词要收得到鼠标（meta 悬停），点击照样往上传给窗
 		r.meta_underlined = false     # 下划线由 BBCode 自己写（[u]），url 不再额外画
 		r.meta_hover_started.connect(func(meta):

@@ -24,7 +24,8 @@ const GROUP_H := 30.0
 const ROW_H := 25.0
 const LABEL_X := 16.0
 const VALUE_RIGHT := 256.0
-const FONT_PX := 16
+const FONT_PX := 17
+const HEADING_PX := 19
 const GROUP_PX := 15
 ## 卡底的被动小签
 const CHIP_H := 22.0
@@ -71,7 +72,7 @@ func refresh(run: RunState) -> void:
 				_rows.append(r)
 				y += ROW_H
 		if run.character != null:
-			var f := UiPalette.cjk_font_bold()
+			var f := UiPalette.reading_font(true)
 			var x := LABEL_X
 			y += CHIP_TOP_GAP
 			for e in run.character.skill_entries():
@@ -258,15 +259,16 @@ func passive_rect(i: int) -> Rect2:
 
 
 func _draw() -> void:
-	var regular := UiPalette.cjk_font()
-	var bold := UiPalette.cjk_font_bold()
+	var regular := UiPalette.reading_font()
+	var heading := UiPalette.cjk_font_bold()
+	var bold := UiPalette.reading_font(true)
 	var ink := Color("fff4dc")
 	var accent := Color("edbf79")
 	for group in _groups:
 		var y := float(group["top"]) + 22
 		var title := String(group["label"])
-		draw_string(bold, Vector2(LABEL_X, y), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, accent)
-		var start := LABEL_X + bold.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 12
+		draw_string(heading, Vector2(LABEL_X, y), title, HORIZONTAL_ALIGNMENT_LEFT, -1, HEADING_PX, accent)
+		var start := LABEL_X + heading.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, HEADING_PX).x + 12
 		draw_line(Vector2(start, y - 6), Vector2(VALUE_RIGHT, y - 6), Color("deb27166"))
 	for i in _rows.size():
 		var r := _rows[i]

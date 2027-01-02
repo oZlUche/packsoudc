@@ -331,6 +331,8 @@ static func for_tone(c: Color, tone: StringName) -> Color:
 ## 文件不在（裁错、夹具）就退回系统字体，不崩
 const FONT_DIR := "res://assets/fonts/"
 ## 170 §5：正文 / 粗体按用途叫（原 FONT_REGULAR / FONT_MEDIUM）—— 换字体只换这两个文件名，调用点不动
+const FONT_READ := "sans_medium.otf"
+const FONT_READ_BOLD := "sans_bold.otf"
 const FONT_BODY := "serif_regular.otf"
 const FONT_BOLD := "serif_bold.otf"
 const FONT_TITLE := "zhuque_fangsong.ttf"
@@ -385,6 +387,13 @@ static func _font_for(key: String, make: Callable) -> Font:
 	if not _fonts.has(key):
 		_fonts[key] = make.call()
 	return _fonts[key]
+
+
+## 图例、人物卡与悬浮窗共用，缺字沿用原来的宋体和系统后备。
+static func reading_font(bold: bool = false) -> Font:
+	if bold:
+		return _font_for("read_bold", func() -> Font: return _wrap(FONT_READ_BOLD, cjk_font_bold()))
+	return _font_for("read", func() -> Font: return _wrap(FONT_READ, cjk_font()))
 
 
 ## 正文、读数、按钮：思源宋体 Medium（文件 serif_regular）

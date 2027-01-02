@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 168：按 assets/fonts/charset.txt 把四个原始字体裁成子集，写进 assets/fonts/。
+# 168：按 assets/fonts/charset.txt 把六个原始字体裁成子集，写进 assets/fonts/。
 # 2026-10-27 作者定稿：正文思源宋体 Medium / Black（方案 B2，之前是 Regular / Bold），大标题寒蝉锦书宋 Heavy（方案 A，替换马善政）。
 # 用法：tools/subset_fonts.sh [原始字体目录]（默认 /mnt/project-files/art/fonts/chosen）
 # 要 fonttools：python3 -m pip install fonttools（一次）。先跑 python3 tools/font_charset.py 更新字集。
@@ -9,6 +9,8 @@ SRC="${1:-/mnt/project-files/art/fonts/chosen}"
 OUT=assets/fonts
 CHARSET="$OUT/charset.txt"
 for pair in \
+	"NotoSansCJKsc-Medium.otf:sans_medium.otf" \
+	"NotoSansCJKsc-Bold.otf:sans_bold.otf" \
 	"NotoSerifCJKsc-Medium.otf:serif_regular.otf" \
 	"NotoSerifCJKsc-Black.otf:serif_bold.otf" \
 	"ZhuqueFangsong-Regular.ttf:zhuque_fangsong.ttf" \

@@ -52,6 +52,8 @@ func _init() -> void:
 	_title = Label.new()
 	_title.name = "Title"
 	_title.theme_type_variation = UiTheme.LABEL_HUD_LEGEND
+	_title.add_theme_font_override("font", UiPalette.cjk_font_bold())
+	_title.add_theme_color_override("font_color", Color("f4cf90"))
 	_title.text = UiText.t("hud.legend")
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -169,7 +171,7 @@ func _lay_out() -> void:
 
 ## 这么多行叠起来多高
 func _column_h(count: int) -> float:
-	var line := maxf(ICON, get_theme_default_font().get_height(UiTheme.sz(FONT_SIZE)))
+	var line := maxf(ICON, UiPalette.reading_font().get_height(UiTheme.sz(FONT_SIZE)))
 	return count * (line + ROW_GAP)
 
 
@@ -299,6 +301,8 @@ func _add_row(type: StringName, p_text: String, art_name: String, with_mark: boo
 		row.add_child(mark)
 	var name_ := Label.new()
 	name_.theme_type_variation = UiTheme.LABEL_HUD_LEGEND
+	name_.add_theme_font_override("font", UiPalette.reading_font())
+	name_.add_theme_color_override("font_color", Color("fff4dc"))
 	name_.text = p_text
 	name_.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(name_)
