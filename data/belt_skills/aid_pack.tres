@@ -14,7 +14,7 @@ display_name = "急救包"
 display_names = {
 "en": "Aid Pack"
 }
-description = "在地图上包扎伤口，恢复体力。体力已满时不能使用。"
+description = "在地图上使用，恢复体力。体力已满时不可用。"
 descriptions = {
 "en": "Patch yourself up on the map to restore Vitality. Can't be used at full Vitality."
 }

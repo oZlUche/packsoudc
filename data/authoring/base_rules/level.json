@@ -20,9 +20,9 @@
       "character": "astrologer",
       "qual": false,
       "max": 2,
-      "role_text": "三解给出候选后，可以换掉其中一个，每层 1 次。",
+      "role_text": "【三解】给出候选后，可替换其中 1 项，每层 1 次。",
       "role_text_en": "After Three Fates offers its picks, swap one of them out, once per stack.",
-      "role_note": "只换成这一轮没见过的类型；没有别的类型时不能换。",
+      "role_note": "仅可换成本轮未出现的类型。没有其他类型时无法替换。",
       "role_note_en": "Only for a type not yet seen this round; with none left, it can't be used.",
       "after": "card_astrologer_triad"
     },
@@ -31,9 +31,9 @@
       "character": "astrologer",
       "qual": true,
       "max": 0,
-      "role_text": "每张图选一条星路，最多计 6 步。\n归航：每步使开战时多获得生命上限 3% 的护甲；第 3、6 步可能得材料；终点取回一件沿路遗物。\n征途：每步直接伤害 +5%，出手更快；对首领开战时多出手一次。",
+      "role_text": "每张地图可选一条星路，最多计 6 步。\n归航：每步使开战护甲增加生命上限的 3%。第 3、6 步有机会获得材料，抵达终点可取回 1 件沿途遗物。\n征途：每步使直接伤害 +5%，出手加快。首领战开战时额外出手 1 次。",
       "role_text_en": "Each map, choose a star road; up to 6 steps count.\nHomeward: each step adds armor worth 3% of max health at battle start; steps 3 and 6 may give materials; the end returns one relic left on the way.\nConquest: each step gives +5% direct damage and faster first strikes; one extra opening strike at the boss.",
-      "role_note": "离开星路时加成暂停，回到断开的那一步可以接着走。",
+      "role_note": "离开星路后加成暂停。返回中断处可继续前进。",
       "role_note_en": "Off the road the bonus pauses; return to where you left it to carry on."
     },
     "card_brutus_roads": {
@@ -41,9 +41,9 @@
       "character": "brutus",
       "qual": true,
       "max": 0,
-      "role_text": "顺手牵回的升级：可以取回本图所有去过的地点的地面物品，不限件数。",
+      "role_text": "升级【顺手牵回】，可取回本图所有已到访地点的地面物品，不限件数。",
       "role_text_en": "Upgrades Reach Back: take ground items from any place you've visited on this map, with no limit.",
-      "role_note": "仍要装进包才能带走。",
+      "role_note": "撤离前仍需将物品装入背包。",
       "role_note_en": "They still have to fit in your bags.",
       "after": "card_brutus_haul"
     },
@@ -52,9 +52,9 @@
       "character": "brutus",
       "qual": true,
       "max": 0,
-      "role_text": "每走到一个地点后，可以从相邻的、去过的地点取回最多 3 件地面物品。",
+      "role_text": "每次到达地点后，可从相邻的已到访地点取回最多 3 件地面物品。",
       "role_text_en": "After walking to a place, take up to 3 ground items from neighboring places you've visited.",
-      "role_note": "升级成旧路识物后，不限距离和件数。",
+      "role_note": "升级为【旧路识物】后，不限距离和件数。",
       "role_note_en": "Its upgrade, Familiar Roads, lifts both limits."
     },
     "card_brutus_home": {
@@ -62,9 +62,9 @@
       "character": "brutus",
       "qual": true,
       "max": 0,
-      "role_text": "每走回 2 次去过的地点，返还 1 点倒计时。",
+      "role_text": "每返回已到访地点 2 次，返还 1 点倒计时。",
       "role_text_en": "Every 2 walks back to visited places refund 1 countdown.",
-      "role_note": "这一步本来就免费时先攒着，下次走要消耗倒计时的回头路再返还。",
+      "role_note": "若该步免费，留到下次折返消耗倒计时时返还。",
       "role_note_en": "If that step was already free, the refund waits for your next paid step back."
     },
     "card_brutus_light": {
@@ -72,9 +72,9 @@
       "character": "brutus",
       "qual": true,
       "max": 0,
-      "role_text": "出发时负重低于一半：每走到 3 个没去过的地点，返还 1 点倒计时。",
+      "role_text": "出发时负重低于上限的 50% 时，每到访 3 个新地点返还 1 点倒计时。",
       "role_text_en": "Setting out below half Load: every 3 new places you walk to refund 1 countdown.",
-      "role_note": "这一步本来就免费时先攒着，下次去新地点要消耗倒计时的时候再返还。",
+      "role_note": "若该步免费，留到下次前往新地点并消耗倒计时时返还。",
       "role_note_en": "If that step was already free, the refund waits for your next paid step to a new place."
     },
     "card_scavenger_assemble": {
@@ -82,9 +82,9 @@
       "character": "scavenger",
       "qual": true,
       "max": 0,
-      "role_text": "在休息点，用 3 件材料或零件拼出一件临时装备。立即学会 3 张蓝图：单手武器、小盾牌、配件。",
+      "role_text": "可在休息点用 3 件材料或零件拼装 1 件临时装备。\n立即学会单手武器、小盾牌和配件的蓝图。",
       "role_text_en": "At a rest point, build a makeshift item from 3 materials or parts. Learn 3 blueprints now: one-handed weapon, small shield, trinket.",
-      "role_note": "本局结束时，临时装备变回原件。",
+      "role_note": "本局结束时，临时装备还原为原材料。",
       "role_note_en": "It turns back into them when the run ends."
     },
     "card_scavenger_book": {
@@ -92,7 +92,7 @@
       "character": "scavenger",
       "qual": false,
       "max": 2,
-      "role_text": "随机学会 2 张没学过的蓝图：双手武器、远程武器、护甲、特殊装备。",
+      "role_text": "从双手武器、远程武器、护甲和特殊装备中随机学会 2 张未掌握的蓝图。",
       "role_text_en": "Learn 2 random blueprints you don't have: two-handed weapon, ranged weapon, armor, special gear.",
       "after": "card_scavenger_assemble",
       "weight": 0.8,
@@ -103,9 +103,9 @@
       "character": "scavenger",
       "qual": false,
       "max": 2,
-      "role_text": "拼装时，品质最低的一件算高 1 / 2 档，最高算红色。",
+      "role_text": "拼装时，品质最低的材料按高 1 / 2 档计算，最高为红色。",
       "role_text_en": "When building, the lowest-rarity piece counts 1 / 2 tiers higher, up to red.",
-      "role_note": "道具本身不变。",
+      "role_note": "不改变原件品质。",
       "role_note_en": "The piece itself doesn't change.",
       "after": "card_scavenger_assemble",
       "weight": 0.75
@@ -115,9 +115,9 @@
       "character": "scavenger",
       "qual": false,
       "max": 3,
-      "role_text": "能叠放的道具压着补丁格时，上限 +1 / 2 / 3 件。",
+      "role_text": "可叠放道具占用补丁格时，叠放上限 +1 / 2 / 3 件。",
       "role_text_en": "Stacks covering a patch cell hold 1 / 2 / 3 more.",
-      "role_note": "移开后，多出来的掉在地上。",
+      "role_note": "移出补丁格后，超出上限的道具掉落在地。",
       "role_note_en": "Move them off and the extra drops to the ground.",
       "after": "card_scavenger_patch"
     },
@@ -126,7 +126,7 @@
       "character": "scavenger",
       "qual": true,
       "max": 0,
-      "role_text": "整理时消耗亚麻布卷、羊毛呢或熟皮革，在包边多缝一格，本局有效。",
+      "role_text": "整理背包时，可消耗亚麻布卷、羊毛呢或熟皮革，在包边增添 1 格，本局有效。",
       "role_text_en": "While packing, spend linen, wool or cured leather to sew one more cell onto a bag's edge. This run only."
     },
     "card_astrologer_echo": {
@@ -134,9 +134,9 @@
       "character": "astrologer",
       "qual": false,
       "max": 3,
-      "role_text": "每张图前 1 / 2 / 3 次能加强的连星奖励，可以分两次用。",
+      "role_text": "每张地图前 1 / 2 / 3 次可加强的连星奖励可分两次使用。",
       "role_text_en": "On each map, the first 1 / 2 / 3 star sequence rewards that can be boosted may be split over two uses.",
-      "role_note": "同一种最多留两次。",
+      "role_note": "同类奖励最多保留 2 次。",
       "role_note_en": "Keep at most two of one kind.",
       "after": "card_astrologer_sequence"
     },
@@ -145,9 +145,9 @@
       "character": "brutus",
       "qual": false,
       "max": 5,
-      "role_text": "投掷时，每层有 20% 的概率多投出下一件货物。",
+      "role_text": "投掷时，每层有 20% 概率额外投出下一件货物。",
       "role_text_en": "Each toss has a 20% chance per stack to also throw the next cargo.",
-      "role_note": "多投的那一次不会再触发连抛。",
+      "role_note": "额外投掷不触发【连抛】。",
       "role_note_en": "The extra throw can't trigger this again.",
       "after": "card_brutus_toss"
     },
@@ -156,7 +156,7 @@
       "character": "brutus",
       "qual": true,
       "max": 0,
-      "role_text": "每 4 秒从重到轻投出一件货物，造成单件重量 200% 的物理伤害。每件每场一次，不消耗货物和耐力。",
+      "role_text": "每 4 秒按重量从高到低投出 1 件货物，造成相当于该件重量 200% 的物理伤害。\n每件货物每场限投 1 次，不消耗货物或耐力。",
       "role_text_en": "Every 4s, throw one cargo, heaviest first, for 200% of one piece's weight as Physical damage. Once per item each battle. Uses up no cargo and no stamina."
     },
     "card_mechanist_expand_driven": {
@@ -164,7 +164,7 @@
       "character": "mechanist",
       "qual": false,
       "max": 0,
-      "role_text": "机关匣左边的从动区加宽一列，或加高一行。",
+      "role_text": "机关匣左侧从动区增加 1 列或 1 行。",
       "role_text_en": "Widen the left, driven side of the Gear Case by one column, or lengthen it by one row."
     },
     "card_mechanist_expand_active": {
@@ -172,9 +172,9 @@
       "character": "mechanist",
       "qual": false,
       "max": 0,
-      "role_text": "机关匣右边的主动区加宽一列，或加高一行。",
+      "role_text": "机关匣右侧主动区增加 1 列或 1 行。",
       "role_text_en": "Widen the right, driving side of the Gear Case by one column, or lengthen it by one row.",
-      "role_note": "填满的比例立即重新算。",
+      "role_note": "立即重新计算填充比例。",
       "role_note_en": "How full it is gets recounted at once."
     },
     "card_astrologer_swap": {
@@ -182,9 +182,9 @@
       "character": "astrologer",
       "qual": true,
       "max": 0,
-      "role_text": "把附近一个地点和本图另一个地点的内容对换，消耗 1 次改星。",
+      "role_text": "消耗 1 次改星，将附近 1 个地点与本图另一地点的内容互换。",
       "role_text_en": "Swap the contents of a nearby place with another on this map. Uses one restar.",
-      "role_note": "两处都要没去过、是普通地点、种类不同，危险和奖励同一档。换完两处都锁定。",
+      "role_note": "两处均须为未到访的普通地点，类型不同，危险和奖励同档。互换后两处均锁定。",
       "role_note_en": "Both must be unvisited, ordinary, of different types, and equal in danger and reward. Both are locked afterward."
     },
     "card_brutus_grit": {
@@ -192,9 +192,9 @@
       "character": "brutus",
       "qual": false,
       "max": 3,
-      "role_text": "每失去 1 点体力，生命上限和耐力回复 +4% / 8% / 12%。",
+      "role_text": "每失去 1 点体力，生命上限和耐力回复各 +4% / 8% / 12%。",
       "role_text_en": "Each Vitality point lost gives +4% / 8% / 12% max health and stamina regen.",
-      "role_note": "战斗中失去的立即生效，战斗外失去的留到下一场。",
+      "role_note": "战斗中失去体力立即生效，战斗外失去体力则在下场战斗生效。",
       "role_note_en": "Lost in battle, it applies at once; lost outside, it waits for the next battle."
     },
     "card_mechanist_retrofit": {
@@ -202,7 +202,7 @@
       "character": "mechanist",
       "qual": true,
       "max": 0,
-      "role_text": "从动区的材料被带动时生效，不消耗：\n黄铜齿轮：急速\n金属：伤害\n毒料：中毒\n火料：灼伤\n草药：恢复生命\n传动也能带动匣外的材料。",
+      "role_text": "从动区内的材料被带动时触发对应效果，不消耗材料。\n黄铜齿轮：急速\n金属：伤害\n毒料：中毒\n火料：灼伤\n草药：恢复生命\n【传动】也可带动匣外材料。",
       "role_text_en": "Materials on the driven side work when driven and aren't used up:\nBrass gears: haste\nMetals: damage\nPoisons: Poison\nFire goods: Burn\nHerbs: restore health\nTransmission reaches materials outside the case."
     },
     "card_brutus_ember": {
@@ -210,7 +210,7 @@
       "character": "brutus",
       "qual": false,
       "max": 5,
-      "role_text": "燃命触发后，立即获得临时护甲，每层为生命上限的 5%。",
+      "role_text": "【燃命】触发后，立即获得临时护甲，每层为生命上限的 5%。",
       "role_text_en": "When Burn for Life triggers, gain temporary armor at once, worth 5% of max health per stack.",
       "after": "card_brutus_burn"
     },
@@ -219,9 +219,9 @@
       "character": "brutus",
       "qual": true,
       "max": 0,
-      "role_text": "每场首次受到致命伤害时，若体力不少于 2 点：失去 1 点体力，生命变为 32%。",
+      "role_text": "每场首次受到致命伤害时，若体力至少为 2 点，则失去 1 点体力，生命变为上限的 32%。",
       "role_text_en": "The first lethal hit each battle, with at least 2 Vitality left: lose 1 Vitality and health is set to 32%.",
-      "role_note": "打输不失去体力的战斗里不触发。",
+      "role_note": "战败不损失体力的战斗中无法触发。",
       "role_note_en": "Doesn't trigger in battles where losing costs no Vitality."
     },
     "card_brutus_harden": {
@@ -229,7 +229,7 @@
       "kind": "explore",
       "max": 0,
       "qual": true,
-      "role_text": "每场首次生命被打到低于 40% 且没有倒下时，恢复已失去生命的 25%。",
+      "role_text": "每场首次因受击使生命降至上限的 40% 以下且未倒下时，恢复已损生命的 25%。",
       "role_text_en": "The first time each battle you're hit below 40% health and survive, restore 25% of the health you've lost."
     },
     "card_brutus_recover": {
@@ -237,7 +237,7 @@
       "character": "brutus",
       "qual": true,
       "max": 0,
-      "role_text": "每场首次护甲被打空且没有倒下时，恢复生命，数量等于这一击打掉的护甲。",
+      "role_text": "每场首次被击破全部护甲且未倒下时，恢复等同于本次护甲损失的生命。",
       "role_text_en": "The first time each battle your armor is broken and you survive, restore health equal to the armor that hit removed."
     },
     "card_scavenger_guard": {
@@ -245,7 +245,7 @@
       "character": "scavenger",
       "qual": true,
       "max": 0,
-      "role_text": "废料投射不再定时发射。受到直接攻击时消耗一件材料，最多挡下一发的伤害，挡下多少就反击多少。",
+      "role_text": "【废料投射】不再定时发射。受到直接攻击时，消耗 1 件材料抵挡伤害，最多抵挡单发伤害量。\n反击造成等同于抵挡量的伤害。",
       "role_text_en": "Scrap Launcher no longer fires on a timer. When hit directly, it spends one material to stop up to one shot's worth of damage and strikes back for what it stopped.",
       "after": "card_scavenger_launcher",
       "excludes": [
@@ -257,9 +257,9 @@
       "character": "scavenger",
       "qual": true,
       "max": 0,
-      "role_text": "每 3 秒从每一摞各取一件依次打出，每件造成单发伤害的 90%。",
+      "role_text": "每 3 秒从每摞材料中各取 1 件依次投出，每件造成单发伤害的 90%。",
       "role_text_en": "Every 3s, take one from each stack and fire them in turn at 90% of a single shot's damage.",
-      "role_note": "对手倒下就停。",
+      "role_note": "对手倒下后停止投射。",
       "role_note_en": "Stops when the foe falls.",
       "after": "card_scavenger_launcher",
       "excludes": [
@@ -271,7 +271,7 @@
       "character": "scavenger",
       "qual": false,
       "max": 3,
-      "role_text": "单发伤害（或护身弹能挡下的伤害）+15% / 30% / 45%。",
+      "role_text": "单发伤害或【护身弹】的抵挡上限 +15% / 30% / 45%。",
       "role_text_en": "Single-shot damage (or the most Reactive Shell can stop) +15% / 30% / 45%.",
       "after": "card_scavenger_launcher"
     },
@@ -280,9 +280,9 @@
       "character": "scavenger",
       "qual": true,
       "max": 0,
-      "role_text": "获得一只本局使用的投射背包，放在脚下。装上后，每 3 秒自动消耗包里一件材料攻击。",
+      "role_text": "在脚下获得 1 只本局可用的投射背包。装上后，每 3 秒自动消耗包内 1 件材料发动攻击。",
       "role_text_en": "A launcher pack for this run drops at your feet. Once equipped, it spends one material from inside every 3s to attack.",
-      "role_note": "从上到下、从左到右取用。",
+      "role_note": "按从上到下、从左到右的顺序取用。",
       "role_note_en": "Materials are taken top to bottom, left to right."
     },
     "card_brutus_last": {
@@ -290,9 +290,9 @@
       "character": "brutus",
       "qual": true,
       "max": 0,
-      "role_text": "每场首次生命降到一半或以下时，直接伤害提高，幅度为当时已失去生命比例的 40%。",
+      "role_text": "每场首次生命降至上限的 50% 或以下时，直接伤害提高，增幅为当时已损生命比例的 40%。",
       "role_text_en": "The first time each battle you fall to half health or below, direct damage rises by 40% of the share of health you've lost.",
-      "role_note": "之后恢复了生命也保留。",
+      "role_note": "之后恢复生命不影响该加成。",
       "role_note_en": "It stays even if you heal."
     },
     "card_brutus_breath": {
@@ -300,7 +300,7 @@
       "character": "brutus",
       "qual": true,
       "max": 0,
-      "role_text": "休息或扎营每恢复 1 点体力，下一场开战时获得生命上限 10% 的护甲，可以累计。",
+      "role_text": "休息或扎营每恢复 1 点体力，下场开战时获得生命上限 10% 的护甲，可叠加。",
       "role_text_en": "Each Vitality point restored by resting or camping gives armor worth 10% of max health at the start of the next battle. Adds up."
     },
     "card_brutus_weight": {
@@ -308,7 +308,7 @@
       "character": "brutus",
       "qual": true,
       "max": 0,
-      "role_text": "至少占 4 格的武器，自身每 1 点重量，直接伤害 +1.6%。",
+      "role_text": "占格数至少为 4 的武器，自身每有 1 点重量，直接伤害 +1.6%。",
       "role_text_en": "Weapons covering 4 cells or more deal +1.6% direct damage per point of their own weight.",
       "role_note": "开战时计算。",
       "role_note_en": "Counted at battle start."
@@ -318,9 +318,9 @@
       "character": "mechanist",
       "qual": true,
       "max": 0,
-      "role_text": "传动最强的一路上，每经过一件齿轮，末尾那件的主属性再 +50%。",
+      "role_text": "最强的传动路径每经过 1 件齿轮，末端道具的主属性额外 +50%。",
       "role_text_en": "Along the strongest drive route, each gear passed gives the last item +50% main stat.",
-      "role_note": "别的道具不算，每传一次照样减弱。",
+      "role_note": "其他道具不计入。每次传动仍会衰减。",
       "role_note_en": "Other items don't count, and power still fades with each pass.",
       "after": "card_mechanist_train",
       "excludes": [
@@ -332,9 +332,9 @@
       "character": "mechanist",
       "qual": true,
       "max": 0,
-      "role_text": "几件不同的道具同时带动一件时，最强的一路算全部，其余各算 60%。",
+      "role_text": "多件道具同时带动同一目标时，最强的一路传动保留全部效果，其余各保留 60%。",
       "role_text_en": "When several items drive the same one, the strongest counts in full and the others at 60%.",
-      "role_note": "这件只出手一次，多出来的加成不再往后传。",
+      "role_note": "目标仅出手 1 次，额外加成不参与后续传动。",
       "role_note_en": "It still acts once, and the extra isn't passed on.",
       "after": "card_mechanist_train",
       "excludes": [
@@ -346,7 +346,7 @@
       "character": "mechanist",
       "qual": false,
       "max": 4,
-      "role_text": "传动能带上换挡和蓄力额外倍率的 25% / 50% / 75% / 100%。",
+      "role_text": "传动可保留【换挡】和【蓄力】额外倍率的 25% / 50% / 75% / 100%。",
       "role_text_en": "Transmission carries 25% / 50% / 75% / 100% of the extra power from Shift and Wind Up.",
       "after": "card_mechanist_train"
     },
@@ -355,7 +355,7 @@
       "character": "mechanist",
       "qual": false,
       "max": 3,
-      "role_text": "传动每层可以多经过一件成功出手的普通道具，经过后保留 80%。",
+      "role_text": "每层允许传动额外经过 1 件成功出手的普通道具，经过后保留 80% 效果。",
       "role_text_en": "Each stack lets Transmission pass through one more ordinary item that acted, keeping 80% of its power.",
       "after": "card_mechanist_train"
     },
@@ -364,9 +364,9 @@
       "character": "mechanist",
       "qual": true,
       "max": 0,
-      "role_text": "从动件成功出手后，带动匣外相邻的道具。黄铜齿轮可以接着往后传。",
+      "role_text": "从动件成功出手后，带动与其相邻的匣外道具。黄铜齿轮可继续传动。",
       "role_text_en": "After a driven item acts, it drives adjacent items outside the case. Brass gears pass it on.",
-      "role_note": "同一轮每件只出手一次。",
+      "role_note": "每轮每件道具仅出手 1 次。",
       "role_note_en": "Each item acts only once per round."
     },
     "card_astrologer_sequence": {
@@ -374,7 +374,7 @@
       "character": "astrologer",
       "qual": true,
       "max": 0,
-      "role_text": "每走到 3 个没去过的普通地点，得一次连星奖励。\n三个同类：下一场武器更强\n两个同类：护甲和恢复\n各不相同：下次搜索二选一",
+      "role_text": "每到访 3 个新的普通地点，获得 1 次连星奖励。\n三处同类：下场战斗强化武器\n两处同类：护甲和恢复\n各不相同：下次搜索可二选一",
       "role_text_en": "Every 3 new ordinary places you walk to give a star sequence reward.\nAll alike: stronger weapons next battle\nTwo alike: armor and healing\nAll different: choose one of two at your next search"
     },
     "card_scavenger_transfer": {
@@ -382,9 +382,9 @@
       "character": "scavenger",
       "qual": true,
       "max": 0,
-      "role_text": "拆装备时可以不要零件，改为把它的一条普通词条临时移给另一件同类装备，占空位或盖住一条。",
+      "role_text": "拆分装备时，可放弃零件，将 1 条普通词条临时转移至同类装备，填入空位或覆盖已有词条。",
       "role_text_en": "When salvaging, you may give up all the parts and instead move one ordinary affix to another item of the same kind, into an empty slot or over an existing one.",
-      "role_note": "每件只留一条，本局结束时复原。",
+      "role_note": "每件装备仅保留 1 条转移词条，本局结束时复原。",
       "role_note_en": "One per item, undone when the run ends."
     },
     "card_scavenger_retain": {
@@ -393,7 +393,7 @@
       "qual": false,
       "max": 3,
       "after": "card_scavenger_transfer",
-      "role_text": "取词条时，有 25% / 50% / 75% 的概率留下一件零件。",
+      "role_text": "提取词条时，有 25% / 50% / 75% 概率保留 1 件零件。",
       "role_text_en": "When taking an affix, a 25% / 50% / 75% chance to keep one part."
     },
     "card_scavenger_stall": {
@@ -401,7 +401,7 @@
       "character": "scavenger",
       "qual": true,
       "max": 0,
-      "role_text": "商人多卖 2 件能拆的便宜旧装备，还有当地的零件。",
+      "role_text": "商人额外出售 2 件可拆分的低价旧装备和当地零件。",
       "role_text_en": "Merchants also sell 2 cheap old items you can salvage, and local parts."
     },
     "card_astrologer_route": {
@@ -409,9 +409,9 @@
       "character": "astrologer",
       "qual": true,
       "max": 0,
-      "role_text": "每章一次：连续走到 2 个同类的、没去过的普通地点后，下次改星免费。",
+      "role_text": "连续到访 2 个同类的普通新地点后，下次改星免费。每章限 1 次。",
       "role_text_en": "Once per chapter: after walking to 2 new ordinary places of the same type in a row, your next restar is free.",
-      "role_note": "免费的那次不计入守成。",
+      "role_note": "免费改星不计入【守成】。",
       "role_note_en": "A free one doesn't count toward Safekeeping."
     },
     "card_mechanist_escape": {
@@ -419,9 +419,9 @@
       "character": "mechanist",
       "qual": false,
       "max": 3,
-      "role_text": "每件定时出手的主动件，换挡空过的前 1 / 2 / 3 拍之后，下次等待缩短 30%。",
+      "role_text": "对每件定时出手的主动件，【换挡】前 1 / 2 / 3 次跳过带动后，下次出手的等待时间缩短 30%。",
       "role_text_en": "For each timed driving item, after each of its first 1 / 2 / 3 beats skipped by Shift, the next wait is 30% shorter.",
-      "role_note": "蓄力仍按原来的间隔算。",
+      "role_note": "【蓄力】仍按原间隔计算。",
       "role_note_en": "Wind Up still uses the original interval.",
       "after": "card_mechanist_shift"
     },
@@ -438,9 +438,9 @@
       "character": "brutus",
       "qual": false,
       "max": 5,
-      "role_text": "负重前行把负重换成护甲的比例，每层 +10 个百分点。",
+      "role_text": "【负重前行】的负重转护甲比例每层 +10 个百分点。",
       "role_text_en": "The share of Load that Laden March turns into armor rises by 10 points per stack.",
-      "role_note": "负重最多按额定负重算。",
+      "role_note": "计入的负重不超过额定负重。",
       "role_note_en": "Load counts only up to your rated limit."
     },
     "card_marcus_opening": {
@@ -448,9 +448,9 @@
       "kind": "explore",
       "max": 0,
       "qual": true,
-      "role_text": "挨着军功牌的武器，首次出手都按其中最快的那件算。",
+      "role_text": "与军功牌相邻的武器，首次出手时间统一为其中最早的出手时间。",
       "role_text_en": "Weapons adjacent to the Phalera all make their first strike at the fastest one's time.",
-      "role_note": "同时出手时按上、右、下、左的顺序。之后的冷却照旧。",
+      "role_note": "同时出手时按上、右、下、左依次结算。后续冷却不变。",
       "role_note_en": "Ties go up, right, down, left. Later cooldowns are unchanged."
     },
     "card_marcus_steady": {
@@ -458,7 +458,7 @@
       "character": "marcus",
       "qual": false,
       "max": 0,
-      "role_text": "挨着军功牌的每件武器，本场首次直接攻击伤害每层 +12%。",
+      "role_text": "与军功牌相邻的武器，每场首次直接攻击伤害每层 +12%。",
       "role_text_en": "Each weapon adjacent to the Phalera deals +12% damage per stack with its first direct attack each battle."
     },
     "card_marcus_hold": {
@@ -466,9 +466,9 @@
       "character": "marcus",
       "qual": false,
       "max": 0,
-      "role_text": "每次格挡后，每层恢复格挡量 10% 的耐力。",
+      "role_text": "每次格挡后，每层恢复相当于格挡量 10% 的耐力。",
       "role_text_en": "After each block, restore stamina worth 10% of the amount blocked per stack.",
-      "role_note": "庇护不算。",
+      "role_note": "庇护不触发。",
       "role_note_en": "Aegis doesn't count."
     },
     "card_astrologer_appointment": {
@@ -476,9 +476,9 @@
       "character": "astrologer",
       "qual": false,
       "max": 3,
-      "role_text": "首次走到自己改过星的地点时，返还这一步的倒计时。每张图每层 1 次。",
+      "role_text": "首次到访自己改过星的地点时，返还该步消耗的倒计时。每张地图每层限 1 次。",
       "role_text_en": "Your first walk to a place you restarred refunds that step's countdown. Once per stack on each map.",
-      "role_note": "本来就免费的一步不占次数。",
+      "role_note": "免费移动不消耗次数。",
       "role_note_en": "Steps that were already free don't use it up."
     },
     "card_mechanist_charge": {
@@ -486,9 +486,9 @@
       "character": "mechanist",
       "qual": true,
       "max": 0,
-      "role_text": "主动件的间隔超过 0.6 秒后，每多 1.5 秒，带动的从动件主属性翻倍。",
+      "role_text": "主动件的出手间隔超过 0.6 秒后，每多 1.5 秒，被带动的从动件主属性翻倍。",
       "role_text_en": "Past 0.6s, every 1.5s more in a driving item's interval doubles the main stat of what it drives.",
-      "role_note": "有换挡时按两拍合起来算。因耐力不足多等的时间不算。",
+      "role_note": "有【换挡】时合计两拍。耐力不足导致的额外等待不计入。",
       "role_note_en": "With Shift, both beats count together. Time spent waiting for stamina doesn't."
     },
     "card_mechanist_relay": {
@@ -496,7 +496,7 @@
       "character": "mechanist",
       "qual": true,
       "max": 0,
-      "role_text": "一轮里从动件全部出手成功时，带动它们的主动件下一次间隔缩短 10%，不累计。",
+      "role_text": "若本轮所有从动件均成功出手，带动它们的主动件下次出手间隔缩短 10%，不叠加。",
       "role_text_en": "When every driven item acts in a round, the item that drove them waits 10% less next time. Doesn't add up."
     },
     "card_brutus_unload": {
@@ -504,9 +504,9 @@
       "character": "brutus",
       "qual": false,
       "max": 5,
-      "role_text": "每场首次武器出手消耗耐力后，恢复耐力，每层为开战时负重的 24%。",
+      "role_text": "每场首次有武器消耗耐力出手后，每层恢复相当于开战负重 24% 的耐力。",
       "role_text_en": "After your first weapon strike each battle that costs stamina, restore stamina worth 24% of your opening Load per stack.",
-      "role_note": "负重最多按额定负重算。",
+      "role_note": "计入的负重不超过额定负重。",
       "role_note_en": "Load counts only up to your rated limit."
     },
     "card_brutus_reserve": {
@@ -523,7 +523,7 @@
       "qual": false,
       "max": 3,
       "after": "card_scavenger_return",
-      "role_text": "回头捡成功时，有 25% / 50% / 75% 的概率再捡一件同类的材料或零件。",
+      "role_text": "【回头捡】成功时，有 25% / 50% / 75% 概率额外获得 1 件同类材料或零件。",
       "role_text_en": "Each successful Scour Again has a 25% / 50% / 75% chance to find one more material or part from the same pool."
     },
     "card_astrologer_glimmer": {
@@ -531,7 +531,7 @@
       "character": "astrologer",
       "qual": false,
       "max": 3,
-      "role_text": "每张图里，每走到一种没见过的普通地点，下一场首件出手的武器，首次等待缩短 4.8% / 7.2% / 9.6%。",
+      "role_text": "每张地图首次到访一种普通地点后，下场战斗中最先出手的武器首次等待时间缩短 4.8% / 7.2% / 9.6%。",
       "role_text_en": "On each map, every new type of ordinary place you walk to shortens the first wait of the first weapon to act next battle by 4.8% / 7.2% / 9.6%."
     },
     "card_astrologer_constellation": {
@@ -539,7 +539,7 @@
       "character": "astrologer",
       "qual": false,
       "max": 3,
-      "role_text": "每张图一次：走到 3 种不同的普通地点后，下一个随机掉落的搜索点每层多掉 1 件。",
+      "role_text": "到访 3 种不同的普通地点后，下一个随机掉落的搜索点每层额外掉落 1 件物品。每张地图限 1 次。",
       "role_text_en": "Once per map: after walking to 3 different types of ordinary places, the next search spot with random loot drops 1 more item per stack."
     },
     "card_marcus_rotation": {
@@ -547,7 +547,7 @@
       "character": "marcus",
       "qual": false,
       "max": 3,
-      "role_text": "每件武器本场首次出手后，耐力回复每层 +3%。最多计 3 件。",
+      "role_text": "每件武器在本场首次出手后，耐力回复每层 +3%。最多计入 3 件武器。",
       "role_text_en": "After each weapon's first strike in a battle, stamina regen +3% per stack. Counts up to 3 weapons."
     },
     "card_marcus_combined": {
@@ -555,9 +555,9 @@
       "character": "marcus",
       "qual": false,
       "max": 0,
-      "role_text": "近战和远程武器轮流出手时，后一件的直接伤害每层 +10%。",
+      "role_text": "近战与远程武器交替出手时，后一件武器的直接伤害每层 +10%。",
       "role_text_en": "When melee and ranged weapons take turns, the later one deals +10% direct damage per stack.",
-      "role_note": "既算近战又算远程的，或两样都不算的武器会打断。",
+      "role_note": "兼属两类或不属于任一类的武器会打断交替。",
       "role_note_en": "A weapon that is both or neither breaks the chain."
     },
     "card_marcus_formation": {
@@ -565,7 +565,7 @@
       "kind": "explore",
       "max": 0,
       "qual": true,
-      "role_text": "不同的武器接连出手时，返还后一件所消耗耐力的 25%，和磨合相加。",
+      "role_text": "不同武器连续出手时，返还后一件武器耐力消耗的 25%，与【磨合】相加。",
       "role_text_en": "When different weapons strike in a row, refund 25% of the stamina the later one spent. Adds to Teamwork."
     },
     "card_marcus_relay": {
@@ -575,7 +575,7 @@
       "qual": true,
       "role_text": "3 件不同的武器接连出手后，第一件额外攻击一次。",
       "role_text_en": "After 3 different weapons strike in a row, the first makes an extra attack.",
-      "role_note": "之后的普通升级里会出现轮番上阵。",
+      "role_note": "此后普通升级时可选到【轮番上阵】。",
       "role_note_en": "Relay Rotation can then appear in normal level-ups."
     },
     "card_marcus_relay_rotation": {
@@ -584,7 +584,7 @@
       "kind": "explore",
       "max": 5,
       "qual": false,
-      "role_text": "每次完成接力，第二、第三件武器的冷却每层各推进 18%。",
+      "role_text": "每次完成【接力】，第 2、3 件武器的冷却每层各推进 18%。",
       "role_text_en": "Each time Relay completes, the second and third weapons' cooldowns advance by 18% per stack."
     },
     "card_marcus_veteran": {
@@ -592,9 +592,9 @@
       "kind": "explore",
       "max": 0,
       "qual": true,
-      "role_text": "本局每首次击败一种敌人，生命上限 +2%（精英 +3%，首领 +5%）。",
+      "role_text": "本局首次击败每种敌人时，生命上限 +2%（精英 +3%，首领 +5%）。",
       "role_text_en": "The first time you beat each kind of enemy this run: +2% max health (elites +3%, bosses +5%).",
-      "role_note": "拿牌之前击败的也算，同一种只算一次。",
+      "role_note": "获得此牌前的击败记录也计入，每种敌人仅计 1 次。",
       "role_note_en": "Kinds beaten before you took this count too, once each."
     },
     "card_marcus_fit": {
@@ -602,7 +602,7 @@
       "character": "marcus",
       "qual": false,
       "max": 5,
-      "role_text": "不同的武器接连出手时，每层返还后一件所消耗耐力的 5%。",
+      "role_text": "不同武器连续出手时，每层返还后一件武器耐力消耗的 5%。",
       "role_text_en": "When different weapons strike in a row, refund 5% of the stamina the later one spent per stack."
     },
     "card_brutus_return_guard": {
@@ -610,9 +610,9 @@
       "character": "brutus",
       "qual": false,
       "max": 0,
-      "role_text": "走回去过的地点后，下一场获得临时护甲，每层为生命上限的 3.6%。",
+      "role_text": "返回已到访地点后，下场战斗获得临时护甲，每层为生命上限的 3.6%。",
       "role_text_en": "After walking back to a visited place, the next battle gives temporary armor worth 3.6% of max health per stack.",
-      "role_note": "再走一步就重新算。",
+      "role_note": "每次移动后重新判断。",
       "role_note_en": "Your next move resets it."
     },
     "card_brutus_ration": {
@@ -620,9 +620,9 @@
       "character": "brutus",
       "qual": false,
       "max": 5,
-      "role_text": "每张图每探查 4 个新地点，下一场武器首次消耗耐力后，每层恢复耐力上限的 6%。",
+      "role_text": "每张地图每探查 4 个新地点，下场战斗中武器首次消耗耐力后，每层恢复耐力上限的 6%。",
       "role_text_en": "On each map, every 4 new places explored let your first stamina-spending strike next battle restore 6% of max stamina per stack.",
-      "role_note": "多次达成不累加。",
+      "role_note": "多次达成不叠加。",
       "role_note_en": "Doesn't add up if earned more than once."
     },
     "card_scavenger_bundle": {
@@ -630,7 +630,7 @@
       "character": "scavenger",
       "qual": false,
       "max": 3,
-      "role_text": "在本局的商店里，同一摞一次卖出 2 件以上时，这一摞每层多卖 10%。",
+      "role_text": "在局内商店一次出售同一摞中的至少 2 件道具时，该摞售价每层 +10%。",
       "role_text_en": "In shops during a run, selling 2 or more from one stack at once raises that stack's price by 10% per stack of this card."
     },
     "card_mechanist_recycle": {
@@ -638,7 +638,7 @@
       "character": "mechanist",
       "qual": false,
       "max": 3,
-      "role_text": "一轮里有从动件因耐力不足没出手时，轮末每层返还主动件所消耗耐力的 25%。每轮一次。",
+      "role_text": "若本轮有从动件因耐力不足未能出手，轮末每层返还主动件耐力消耗的 25%。每轮限 1 次。",
       "role_text_en": "If a driven item misses its turn for lack of stamina, refund 25% of what the driving item spent per stack when the round ends. Once per round."
     },
     "card_mechanist_clutch": {
@@ -646,9 +646,9 @@
       "character": "mechanist",
       "qual": true,
       "max": 0,
-      "role_text": "从动件因耐力不足没出手时先记下，耐力够了再消耗耐力补上。",
+      "role_text": "从动件因耐力不足未能出手时，暂存本次出手机会。耐力充足后自动消耗耐力补发。",
       "role_text_en": "A driven item that misses its turn for lack of stamina is held, then acts and pays once there is enough.",
-      "role_note": "每件一次最多记一回，补完可以再记。",
+      "role_note": "每件从动件最多暂存 1 次，补发后可再次暂存。",
       "role_note_en": "One held turn per item at a time."
     },
     "card_stamina_flat": {
@@ -1733,7 +1733,7 @@
       "character": "astrologer",
       "qual": false,
       "max": 3,
-      "role_text": "改星的上限和剩余次数各 +1。",
+      "role_text": "改星次数上限和剩余次数各 +1。",
       "role_text_en": "Restar limit and remaining uses +1 each."
     },
     "card_astrologer_reach": {
@@ -1741,7 +1741,7 @@
       "character": "astrologer",
       "qual": false,
       "max": 2,
-      "role_text": "改星能选的范围远 1 步。",
+      "role_text": "改星范围扩大 1 步。",
       "role_text_en": "Restars reach 1 step farther."
     },
     "card_astrologer_oracle": {
@@ -1749,7 +1749,7 @@
       "character": "astrologer",
       "qual": true,
       "max": 0,
-      "role_text": "改星之前，先看到会变成哪一种。",
+      "role_text": "改星前可预览目标地点将变成的类型。",
       "role_text_en": "See what a place will become before you restar it."
     },
     "card_astrologer_triad": {
@@ -1757,7 +1757,7 @@
       "character": "astrologer",
       "qual": true,
       "max": 0,
-      "role_text": "改星时，从最多 3 种不同的结果里选一种。",
+      "role_text": "改星时，可从最多 3 种不同的结果中选择 1 种。",
       "role_text_en": "When you restar, choose from up to 3 different results."
     },
     "card_astrologer_ward": {
@@ -1765,7 +1765,7 @@
       "character": "astrologer",
       "qual": true,
       "max": 0,
-      "role_text": "开战时，每剩 1 次改星，获得生命上限 5% 的护甲。走到改过星的地点后，下一场再 +15%。",
+      "role_text": "开战时，每剩余 1 次改星，获得生命上限 5% 的护甲。到访改过星的地点后，下场战斗再 +15%。",
       "role_text_en": "At battle start, each unused restar gives armor worth 5% of max health. After reaching a place you restarred, the next battle gives 15% more."
     },
     "card_mechanist_tune": {
@@ -1781,7 +1781,7 @@
       "character": "mechanist",
       "qual": false,
       "max": 3,
-      "role_text": "占格最多的那件从动武器，被带动时伤害每层 +12%。",
+      "role_text": "占格数最多的从动武器被带动时，伤害每层 +12%。",
       "role_text_en": "The largest driven weapon deals +12% damage per stack when driven."
     },
     "card_mechanist_bidirectional": {
@@ -1789,7 +1789,7 @@
       "character": "mechanist",
       "qual": true,
       "max": 0,
-      "role_text": "从动件除了被带动，也会按自己的节奏出手，此时耐力消耗 −70%。",
+      "role_text": "从动件也可主动出手，主动出手时耐力消耗 −70%。",
       "role_text_en": "Driven items also act at their own pace, besides being driven. Acting on their own costs 70% less stamina."
     },
     "card_mechanist_preload": {
@@ -1797,7 +1797,7 @@
       "character": "mechanist",
       "qual": true,
       "max": 0,
-      "role_text": "主动区里定时出手的道具，首次等待减半。",
+      "role_text": "主动区内定时出手的道具，首次出手的等待时间减半。",
       "role_text_en": "Timed items on the driving side wait half as long before their first action."
     },
     "card_scavenger_sample": {
@@ -1805,7 +1805,7 @@
       "character": "scavenger",
       "qual": false,
       "max": 3,
-      "role_text": "破袋里的样品吸引同种材料的倍率，每层 +0.5 倍。",
+      "role_text": "破袋内样品吸引同种材料的倍率每层 +0.5。",
       "role_text_en": "Samples in the rag bag attract matching materials by an extra half times per stack."
     },
     "card_scavenger_eye": {
@@ -1813,7 +1813,7 @@
       "character": "scavenger",
       "qual": false,
       "max": 3,
-      "role_text": "搜索时，同一档里能拆出零件的旧货，出现概率每层 +25%。",
+      "role_text": "搜索时，同档物品中可拆出零件的旧货出现概率每层 +25%。",
       "role_text_en": "When searching, old goods that can be salvaged for parts are 25% more likely within their tier, per stack."
     },
     "card_scavenger_return": {
@@ -1821,7 +1821,7 @@
       "character": "scavenger",
       "qual": true,
       "max": 0,
-      "role_text": "走回搜过的搜索点时，再捡到一件那里的材料，放在地上。",
+      "role_text": "返回已搜索过的搜索点时，额外获得当地材料 1 件，放在地上。",
       "role_text_en": "Walking back to a search spot you've searched turns up one more of its materials, left on the ground."
     },
     "card_scavenger_bind": {
@@ -1829,7 +1829,7 @@
       "character": "scavenger",
       "qual": false,
       "max": 3,
-      "role_text": "每摞上限每层：白色材料 +2 件，绿色材料 +1 件。",
+      "role_text": "每层提高每摞材料的数量上限：白色 +2 件，绿色 +1 件。",
       "role_text_en": "Stack limit per stack of this card: white materials +2, green materials +1."
     },
     "card_mechanist_timing": {
@@ -1837,7 +1837,7 @@
       "character": "mechanist",
       "qual": true,
       "max": 0,
-      "role_text": "同一件主动件连续 3 轮全部带动成功时，返还这几轮从动件所消耗耐力的 25%。",
+      "role_text": "同一主动件连续 3 轮成功带动所有从动件时，返还这 3 轮从动件耐力消耗的 25%。",
       "role_text_en": "When one driving item succeeds with every driven item 3 rounds in a row, refund 25% of the stamina they spent in those rounds."
     },
     "card_mechanist_shift": {
@@ -1845,7 +1845,7 @@
       "character": "mechanist",
       "qual": true,
       "max": 0,
-      "role_text": "从动武器被带动时伤害 +60%，但主动件每出手 2 次才带动一次。",
+      "role_text": "从动武器被带动时伤害 +60%，但主动件每出手 2 次才带动 1 次。",
       "role_text_en": "Driven weapons deal +60% damage, but driving items drive only on every second action."
     },
     "card_mechanist_repeat": {
@@ -1853,7 +1853,7 @@
       "character": "mechanist",
       "qual": false,
       "max": 3,
-      "role_text": "每层有 10% 的概率，让出手成功的从动件按原顺序再消耗耐力出手一次。",
+      "role_text": "每层有 10% 概率使本轮成功出手的从动件按原顺序再次出手，正常消耗耐力。",
       "role_text_en": "A 10% chance per stack for driven items that acted to act again in the same order, paying stamina again."
     },
     "card_mechanist_pawl": {
@@ -1861,7 +1861,7 @@
       "character": "mechanist",
       "qual": false,
       "max": 3,
-      "role_text": "每到第 3 轮，首件出手成功的从动武器伤害每层 +20%。",
+      "role_text": "每第 3 轮，首件成功出手的从动武器伤害每层 +20%。",
       "role_text_en": "Every third round, the first driven weapon to act deals +20% damage per stack."
     },
     "card_mechanist_pressure": {
@@ -1877,7 +1877,7 @@
       "character": "mechanist",
       "qual": false,
       "max": 3,
-      "role_text": "同一轮里从第 2 件起，从动武器伤害每层 +8%。",
+      "role_text": "同一轮内，从第 2 件成功出手的从动武器起，伤害每层 +8%。",
       "role_text_en": "From the second one in a round, driven weapons deal +8% damage per stack."
     },
     "card_scavenger_clean": {
@@ -1885,7 +1885,7 @@
       "character": "scavenger",
       "qual": false,
       "max": 3,
-      "role_text": "拆分时，有 20% / 35% / 50% 的概率多得一件零件。",
+      "role_text": "拆分时，有 20% / 35% / 50% 概率额外获得 1 件零件。",
       "role_text_en": "Salvaging has a 20% / 35% / 50% chance to give one more part."
     },
     "card_scavenger_ballast": {
@@ -1893,7 +1893,7 @@
       "character": "scavenger",
       "qual": true,
       "max": 0,
-      "role_text": "白色、绿色零件每摞的基本上限翻倍。开战时，按零件重量占负重上限的比例获得护甲，最多为生命的一半。",
+      "role_text": "白色和绿色零件每摞的基础上限翻倍。\n开战时，按零件重量占负重上限的比例获得护甲，最多为生命的一半。",
       "role_text_en": "White and green parts stack twice as high. At battle start, gain armor up to half your health, by the share of your Load limit those parts weigh."
     },
     "card_scavenger_sort": {
@@ -1901,7 +1901,7 @@
       "character": "scavenger",
       "qual": false,
       "max": 3,
-      "role_text": "每摞上限每层：白色零件 +10 件，绿色零件 +5 件，其他品质略增。",
+      "role_text": "每层提高每摞零件的数量上限：白色 +10 件，绿色 +5 件，其他品质略有提高。",
       "role_text_en": "Stack limit per stack of this card: white parts +10, green parts +5, a little more for other rarities.",
       "after": "card_scavenger_ballast"
     },
@@ -1910,7 +1910,7 @@
       "character": "scavenger",
       "qual": false,
       "max": 3,
-      "role_text": "能打捆的道具，总重每层 −10%。",
+      "role_text": "可打捆道具的总重量每层 −10%。",
       "role_text_en": "Items that can be bundled weigh 10% less in total per stack."
     },
     "card_astrologer_fulfill": {
@@ -1918,9 +1918,9 @@
       "character": "astrologer",
       "qual": false,
       "max": 3,
-      "role_text": "每走到 8 / 7 / 6 个没去过的普通地点，恢复 1 次改星。",
+      "role_text": "每到访 8 / 7 / 6 个新的普通地点，恢复 1 次改星。",
       "role_text_en": "Every 8 / 7 / 6 new ordinary places you walk to restore one restar.",
-      "role_note": "次数已满时，先留住一次。",
+      "role_note": "次数已满时可暂存 1 次。",
       "role_note_en": "If you're full, one is kept waiting."
     },
     "card_astrologer_glow": {
@@ -1944,7 +1944,7 @@
       "character": "astrologer",
       "qual": true,
       "max": 0,
-      "role_text": "星轨末尾多接上盘外紧挨着的一件。开战时按它的元素获得加成：\n地：护甲\n水：首次恢复更多\n火：首次命中更强\n风：首次出手更快",
+      "role_text": "星轨末端可额外连接 1 件相邻的盘外道具。开战时按其元素获得加成。\n地：获得护甲\n水：提高首次恢复量\n火：提高首次命中伤害\n风：首次出手提前",
       "role_text_en": "A star line also reads the item just past its end, off the chart. At battle start its element gives a bonus:\nEarth: armor\nWater: a stronger first heal\nFire: a stronger first hit\nWind: a faster first strike"
     },
     "card_astrologer_god": {
@@ -1952,9 +1952,9 @@
       "character": "astrologer",
       "qual": true,
       "max": 0,
-      "role_text": "4 或 5 件道具按顺序接进一条星轨，借来神的一张牌。",
+      "role_text": "将 4 或 5 件道具依次接入同一条星轨，借用 1 张神的牌。",
       "role_text_en": "Link 4 or 5 items in the right order on one star line to borrow a god's card.",
-      "role_note": "仍算没有信仰。",
+      "role_note": "仍视为无信者。",
       "role_note_en": "You still count as faithless."
     },
     "card_astrologer_join": {
@@ -1962,7 +1962,7 @@
       "character": "astrologer",
       "qual": true,
       "max": 0,
-      "role_text": "3 件元素不同的道具紧挨着排成一条，中间那件主属性 +20%。三件都在同一条星轨上时，它每场首次生效再 +50%。",
+      "role_text": "3 件元素各异的道具相邻排成直线时，中间道具主属性 +20%。\n若三件都在同一条星轨上，中间道具每场首次生效时再 +50%。",
       "role_text_en": "Three items of different elements in a straight line give the middle one +20% main stat. If all three are on one star line, its first use each battle gets 50% more."
     },
     "card_brutus_fury": {
@@ -1970,7 +1970,7 @@
       "character": "brutus",
       "qual": false,
       "max": 0,
-      "role_text": "生命不高于一半时，直接伤害每层 +8%。",
+      "role_text": "生命不高于上限的 50% 时，直接伤害每层 +8%。",
       "role_text_en": "At half health or below, direct damage +8% per stack."
     },
     "card_brutus_swing": {
@@ -1978,7 +1978,7 @@
       "character": "brutus",
       "qual": false,
       "max": 5,
-      "role_text": "至少占 4 格的武器出手时，每层返还所消耗耐力的 8%。",
+      "role_text": "占格数至少为 4 的武器出手时，每层返还本次耐力消耗的 8%。",
       "role_text_en": "Weapons covering 4 cells or more refund 8% of the stamina they spend per stack."
     },
     "card_brutus_mend": {
@@ -1986,7 +1986,7 @@
       "character": "brutus",
       "qual": false,
       "max": 0,
-      "role_text": "生命低于一半时，战斗中的恢复量每层 +10%。",
+      "role_text": "生命低于上限的 50% 时，战斗中的恢复量每层 +10%。",
       "role_text_en": "Below half health, healing in battle +10% per stack."
     },
     "card_marcus_march": {
@@ -1994,7 +1994,7 @@
       "character": "marcus",
       "qual": false,
       "max": 5,
-      "role_text": "武器、盾牌和防具的重量每层再 −5%，在操练的减重之后计算。",
+      "role_text": "【操练】减重后，武器、盾牌和防具重量每层再降低 5%。",
       "role_text_en": "Weapons, shields and armor weigh 5% less per stack, applied after the drill discount."
     },
     "card_marcus_armor": {
@@ -2011,9 +2011,9 @@
       "qual": true,
       "max": 0,
       "weight": 0.95,
-      "role_text": "展示柜里的展品按材质凑成组合，凑够就亮，战斗中自动发动：连弩台、铁壁、回春香、替身衣、碎晶炮、猎宴。",
+      "role_text": "展示柜内的展品按材质组成组合，满足条件后在战斗中自动发动。\n可用组合：连弩台、铁壁、回春香、替身衣、碎晶炮、猎宴。",
       "role_text_en": "Exhibits form combos by material. A complete one lights up and acts in battle: Crossbow Rack, Iron Wall, Mending Incense, Decoy Coat, Shard Cannon, Hunt Feast.",
-      "role_note": "展品自己仍不参战。",
+      "role_note": "展品本身仍不参战。",
       "role_note_en": "The exhibits themselves still don't fight."
     },
     "card_collector_catalog": {
@@ -2032,9 +2032,9 @@
       "qual": true,
       "max": 0,
       "weight": 0.8,
-      "role_text": "战前可以在私人商店雇射手，每名 80 金币，最多 3 名。下一场第 1、3、5 秒各射一箭，每箭造成对手生命上限 12% 的物理伤害。",
+      "role_text": "战前可在私人商店雇用射手，每名 80 金币，最多 3 名。\n下场战斗第 1、3、5 秒各射 1 箭，每箭造成相当于对手生命上限 12% 的物理伤害。",
       "role_text_en": "Before a battle, hire up to 3 shooters at the Private Shop, 80 gold each. They fire at 1s, 3s and 5s of the next battle, each for 12% of the foe's max health as Physical damage.",
-      "role_note": "战斗提前结束不退金币。",
+      "role_note": "战斗提前结束不退还金币。",
       "role_note_en": "No refund if it ends early."
     },
     "card_collector_light": {
@@ -2043,9 +2043,9 @@
       "qual": false,
       "max": 3,
       "weight": 0.9,
-      "role_text": "展示柜里的展品总重 −50% / 75% / 100%。",
+      "role_text": "展示柜内展品总重量降低 50% / 75% / 100%。",
       "role_text_en": "Exhibits in the display case weigh 50% / 75% / 100% less.",
-      "role_note": "取出来就恢复原重。",
+      "role_note": "移出展示柜后恢复原重。",
       "role_note_en": "Take them out and they weigh as before."
     },
     "card_collector_handbook": {
@@ -2072,7 +2072,7 @@
       "qual": true,
       "max": 0,
       "weight": 0.8,
-      "role_text": "展示柜最大可以调到 7×7，还能继续加宽、加高。",
+      "role_text": "展示柜尺寸上限提高至 7×7，仍可继续扩宽或增高。",
       "role_text_en": "The display case can grow to 7×7, and further with wider and taller upgrades.",
       "role_note": "在背包里调整大小。",
       "role_note_en": "Resize it in your pack."
@@ -2085,7 +2085,7 @@
       "weight": 0.65,
       "after": "card_collector_annex",
       "when": "collector_column",
-      "role_text": "展示柜的最大宽度 +1，最多到棋盘边。",
+      "role_text": "展示柜宽度上限 +1，不超过棋盘边界。",
       "role_text_en": "The display case can be 1 column wider, up to the edge of the board."
     },
     "card_collector_row": {
@@ -2096,7 +2096,7 @@
       "weight": 0.65,
       "after": "card_collector_annex",
       "when": "collector_row",
-      "role_text": "展示柜的最大高度 +1，最多到棋盘边。",
+      "role_text": "展示柜高度上限 +1，不超过棋盘边界。",
       "role_text_en": "The display case can be 1 row taller, up to the edge of the board."
     },
     "card_collector_demo": {
@@ -2106,9 +2106,9 @@
       "max": 0,
       "weight": 0.85,
       "after": "card_collector_opening",
-      "role_text": "展示柜外正在用的武器、盾牌、护甲和饰品，材质也算进展示柜组合。",
+      "role_text": "展示柜外正在使用的武器、盾牌、护甲和饰品，其材质也计入展示柜组合。",
       "role_text_en": "Weapons, shields, armor and trinkets in use outside the case also count toward its combos.",
-      "role_note": "它们照常战斗，不算进展示柜的总价。",
+      "role_note": "这些装备照常参战，价值不计入展品总价。",
       "role_note_en": "They fight as usual and don't add to the case's value."
     },
     "card_collector_pass": {
@@ -2117,9 +2117,9 @@
       "qual": true,
       "max": 0,
       "weight": 1.0,
-      "role_text": "借来一张贵宾通行证，战前可以付金币绕过战斗：普通敌人 60 金币，精英 180 金币。",
+      "role_text": "借用贵宾通行证，战前可付费绕过普通敌人（60 金币）或精英（180 金币）。",
       "role_text_en": "Borrow a VIP Pass. It lets you pay to walk around a battle: 60 gold for normal enemies, 180 for elites.",
-      "role_note": "通行证要放在展示柜外的包里。首领和猎手不能绕过。离开时归还。",
+      "role_note": "通行证须放入展示柜外的背包。无法绕过首领和猎手。离开时归还通行证。",
       "role_note_en": "Keep it in a bag outside the case. Never works on bosses or hunters. Returned when you leave."
     },
     "card_collector_regular": {
@@ -2138,7 +2138,7 @@
       "qual": true,
       "max": 0,
       "weight": 1.0,
-      "role_text": "开战时，造成相当于身上金币 5% 的物理伤害，不消耗金币。",
+      "role_text": "开战时造成相当于随身金币 5% 的物理伤害，不消耗金币。",
       "role_text_en": "At battle start, deal Physical damage equal to 5% of your gold. The gold isn't spent."
     },
     "card_collector_pomp": {
@@ -2148,7 +2148,7 @@
       "max": 3,
       "weight": 0.85,
       "after": "card_collector_wealth",
-      "role_text": "财大气粗的比例提高到 7% / 9% / 11%。",
+      "role_text": "【财大气粗】的伤害比例提高至 7% / 9% / 11%。",
       "role_text_en": "Deep Pockets rises to 7% / 9% / 11%."
     },
     "card_collector_throw": {
@@ -2158,9 +2158,9 @@
       "max": 3,
       "weight": 0.8,
       "after": "card_collector_wealth",
-      "role_text": "下次开战时，对手受到【真实伤害】。伤害为消费金币的 10% / 25% / 50%。",
+      "role_text": "下场开战时，对手受到相当于金币支出 10% / 25% / 50% 的【真实伤害】。",
       "role_text_en": "At the start of your next battle, deal true damage equal to 10% / 25% / 50% of gold spent.",
-      "role_note": "商品按净支出计算，退款扣除。",
+      "role_note": "商品按净支出计算，扣除退款。",
       "role_note_en": "Sales offset purchases. Refunds reduce spending."
     },
     "card_collector_squander": {
@@ -2170,9 +2170,9 @@
       "max": 0,
       "weight": 0.8,
       "after": "card_collector_wealth",
-      "role_text": "本局花掉的金币，有一半也算进财大气粗的伤害。",
+      "role_text": "本局已花费金币的 50% 也计入【财大气粗】的伤害计算。",
       "role_text_en": "Half of the gold you've spent this run also counts for Deep Pockets.",
-      "role_note": "拿到这张牌之前花的也算。",
+      "role_note": "获得此牌前的支出也计入。",
       "role_note_en": "Gold spent before you took this counts too."
     },
     "card_collector_gilded": {
@@ -2181,7 +2181,7 @@
       "qual": false,
       "max": 3,
       "weight": 0.85,
-      "role_text": "开战时，每层获得相当于身上金币 3% 的【护甲】，不消耗金币。",
+      "role_text": "开战时，每层获得相当于随身金币 3% 的【护甲】，不消耗金币。",
       "role_text_en": "At battle start, gain armor equal to 3% of your gold per stack. The gold isn't spent."
     },
     "card_collector_worth": {
@@ -2190,9 +2190,9 @@
       "qual": true,
       "max": 0,
       "weight": 0.9,
-      "role_text": "展示柜里的总价也当作身上的金币，用来算财大气粗的伤害和金甲的护甲。",
+      "role_text": "计算【财大气粗】的伤害和【金甲】的护甲时，将展品总价计入随身金币。",
       "role_text_en": "The case's total value also counts as gold you carry for Deep Pockets and Gilded Armor.",
-      "role_note": "不能用来付钱。",
+      "role_note": "展品价值不可用于支付。",
       "role_note_en": "It can't be spent."
     },
     "card_collector_invest": {
@@ -2201,7 +2201,7 @@
       "qual": true,
       "max": 0,
       "weight": 0.95,
-      "role_text": "在私人商店可以用金币投资，逐级换上更好的货，最高一级能买到红色武器。",
+      "role_text": "可在私人商店投资金币，逐级提升货物品质。最高级可购买红色武器。",
       "role_text_en": "Invest gold in the Private Shop to improve its goods level by level. The highest sells red weapons."
     },
     "card_collector_dividend": {
@@ -2211,7 +2211,7 @@
       "max": 3,
       "weight": 0.7,
       "after": "card_collector_invest",
-      "role_text": "首次走到一个地点时，得到累计投资额 0.6% / 0.9% / 1.2% 的金币。",
+      "role_text": "首次到访每个地点时，获得相当于累计投资额 0.6% / 0.9% / 1.2% 的金币。",
       "role_text_en": "The first time you reach a place, it pays 0.6% / 0.9% / 1.2% of all you've invested."
     },
     "card_collector_order": {
@@ -2220,7 +2220,7 @@
       "qual": false,
       "max": 3,
       "weight": 0.85,
-      "role_text": "私人商店可以选定一类货：下一批同稀有度的货里，这一类的出现概率变为 2 / 3 / 5 倍。",
+      "role_text": "在私人商店指定一类货物。下一批同稀有度的货物中，该类货物的出现概率变为原来的 2 / 3 / 5 倍。",
       "role_text_en": "Choose one kind of goods for the Private Shop. Among goods of the same rarity in the next batch, that kind is 2 / 3 / 5 times as likely."
     },
     "card_collector_crowd": {
@@ -2229,7 +2229,7 @@
       "qual": false,
       "max": 3,
       "weight": 1.0,
-      "role_text": "展示柜里所有展品，每到一处得到的金币每层 +10%。",
+      "role_text": "每到一处，所有展品带来的金币收益每层 +10%。",
       "role_text_en": "All exhibits in the case earn 10% more gold per stop, per stack."
     },
     "card_collector_plain": {
@@ -2238,7 +2238,7 @@
       "qual": false,
       "max": 3,
       "weight": 0.95,
-      "role_text": "展示柜里白色和绿色的展品，每到一处得到的金币每层 +30%。",
+      "role_text": "每到一处，白色和绿色展品带来的金币收益每层 +30%。",
       "role_text_en": "White and green exhibits in the case earn 30% more gold per stop, per stack."
     },
     "card_collector_craft": {
@@ -2247,7 +2247,7 @@
       "qual": false,
       "max": 3,
       "weight": 0.85,
-      "role_text": "展示柜里紫色及以上的工艺品和装备，每到一处得到的金币每层 +25%。",
+      "role_text": "每到一处，紫色及以上品质的工艺品和装备展品带来的金币收益每层 +25%。",
       "role_text_en": "Craft goods and gear of purple or better in the case earn 25% more gold per stop, per stack."
     },
     "card_collector_wild": {
@@ -2256,7 +2256,7 @@
       "qual": false,
       "max": 3,
       "weight": 0.8,
-      "role_text": "展示柜里的自然类展品，每到一处得到的金币每层 +20%。",
+      "role_text": "每到一处，自然类展品带来的金币收益每层 +20%。",
       "role_text_en": "Natural exhibits in the case earn 20% more gold per stop, per stack."
     },
     "card_collector_dazzle": {
@@ -2265,7 +2265,7 @@
       "qual": false,
       "max": 3,
       "weight": 0.8,
-      "role_text": "展示柜里蓝色及以上的材料和零件，每到一处得到的金币每层 +20%。",
+      "role_text": "每到一处，蓝色及以上品质的材料和零件展品带来的金币收益每层 +20%。",
       "role_text_en": "Materials and parts of blue or better in the case earn 20% more gold per stop, per stack."
     },
     "card_gambler_raise": {
@@ -2274,7 +2274,7 @@
       "qual": false,
       "max": 1,
       "when": "gambler_raise",
-      "role_text": "从下一手起，每手最多押 3 点体力、3 件道具，金币上限变为最初的 2 倍。可以押蓝色道具，每手 1 件。",
+      "role_text": "从下一手起，每手最多押 3 点体力、3 件道具，其中可含 1 件蓝色道具。金币下注上限变为初始值的 2 倍。",
       "role_text_en": "From the next hand, bet up to 3 Vitality and 3 items, and gold up to 2 times the starting limit. Blue items may be bet, 1 per hand."
     },
     "card_gambler_high": {
@@ -2283,7 +2283,7 @@
       "qual": false,
       "max": 1,
       "when": "gambler_high",
-      "role_text": "从下一手起，每手最多押 4 点体力、4 件道具，金币上限变为最初的 3 倍多。每手最多押 2 件蓝色道具，其中 1 件可以换成紫色。",
+      "role_text": "从下一手起，每手最多押 4 点体力、4 件道具，金币下注上限提高至初始值的 3 倍多。\n每手最多押 2 件蓝色道具，其中 1 件可换成紫色道具。",
       "role_text_en": "From the next hand, bet up to 4 Vitality and 4 items, and gold up to a little over 3 times the starting limit. Up to 2 blue items per hand, one of which may be purple.",
       "role_note": "本局最多赢得 1 件紫色道具。",
       "role_note_en": "Win at most 1 purple item this run."
@@ -2293,9 +2293,9 @@
       "character": "gardener",
       "qual": true,
       "max": 0,
-      "role_text": "在已结清的空地点消耗 1 步，种下一件完整作物或一份种子，再走 3 步长好。回来搜索一次，得到 1 件原来的作物和 1 件别的作物。",
+      "role_text": "在已结清的空地点消耗 1 步，种下 1 件完整作物或 1 份种子。再走 3 步后成熟。\n返回并搜索 1 次，获得原作物和另一种作物各 1 件。",
       "role_text_en": "At a cleared, empty place, spend 1 step to plant a whole crop or seed. It ripens after 3 more steps. Search there again for 1 of that crop and 1 other.",
-      "role_note": "同一处可以一直种。",
+      "role_note": "同一地点可反复种植。",
       "role_note_en": "You can keep replanting the same place."
     },
     "card_gardener_campfire": {
@@ -2303,9 +2303,9 @@
       "character": "gardener",
       "qual": true,
       "max": 0,
-      "role_text": "在背包旁开锅：放进 1 / 2 / 3 件食物，消耗 1 / 2 / 3 步做出一份料理。合菜谱的可以带出，其余做成野炊料理，吃下后持续 3 / 5 / 7 步。",
+      "role_text": "在背包旁放入 1 / 2 / 3 件食物，消耗 1 / 2 / 3 步烹制一份料理。\n符合菜谱的料理可带出。其余制成野炊料理，食用后持续 3 / 5 / 7 步。",
       "role_text_en": "Open a pot beside your pack: 1 / 2 / 3 foods take 1 / 2 / 3 steps. Recipe dishes can be carried out; anything else makes a Campfire Dish lasting 3 / 5 / 7 steps.",
-      "role_note": "野炊料理占一格。",
+      "role_note": "野炊料理占 1 格。",
       "role_note_en": "A Campfire Dish takes one cell."
     },
     "card_gardener_saveseed": {
@@ -2313,9 +2313,9 @@
       "character": "gardener",
       "qual": true,
       "max": 0,
-      "role_text": "每生吃、下锅或亲手移栽一件完整作物，得到一份同种种子。",
+      "role_text": "每生吃、烹煮或亲手移栽 1 件完整作物，获得 1 份同种种子。",
       "role_text_en": "Each whole crop you eat raw, cook or transplant yourself gives one seed of its kind.",
-      "role_note": "种子装在包里会慢慢长回原作物，也可以拿去移栽。",
+      "role_note": "种子放在包内会逐渐长成原作物，也可用于移栽。",
       "role_note_en": "Seeds in your pack slowly grow back into the crop, or can be transplanted."
     },
     "card_gardener_herbalist": {
@@ -2323,9 +2323,9 @@
       "character": "gardener",
       "qual": true,
       "max": 0,
-      "role_text": "药材作物可以直接吃，使自身失去一个持续的负面效果；也能当蔬菜下锅。",
+      "role_text": "药材作物可作为蔬菜烹煮，也可直接食用，使自身失去 1 个持续负面效果。",
       "role_text_en": "Eat medicinal crops raw to lose one lasting ill effect. They also cook as vegetables.",
-      "role_note": "没有负面效果可失去时，改为在下一场生命首次降到一半时，恢复已失去生命的 25%。",
+      "role_note": "若无可移除的负面效果，下场战斗生命首次降至一半时，恢复已损生命的 25%。",
       "role_note_en": "With none to lose, the first time you fall to half health next battle, restore 25% of the health you've lost."
     },
     "card_gardener_woods": {
@@ -2334,9 +2334,9 @@
       "qual": true,
       "max": 0,
       "after": "card_gardener_transplant",
-      "role_text": "本图每有一处林地或农田，直接伤害和耐力回复各 +2%。",
+      "role_text": "本图每有 1 处林地或农田，直接伤害和耐力回复各 +2%。",
       "role_text_en": "Each woodland or farm on this map gives +2% direct damage and stamina regen.",
-      "role_note": "没去过的林地、没收过的成熟农田算两处。",
+      "role_note": "未到访的林地和未收获的成熟农田每处计作 2 处。",
       "role_note_en": "Unvisited woodland and ripe, unharvested farms count twice."
     },
     "card_gardener_bounty": {
@@ -2346,7 +2346,7 @@
       "max": 4,
       "after": "card_gardener_saveseed",
       "also": "card_gardener_transplant",
-      "role_text": "移栽收获的每件作物，每层有 25% 的概率多给一份同种种子。",
+      "role_text": "每收获 1 件移栽作物，每层有 25% 概率额外获得 1 份同种种子。",
       "role_text_en": "Each crop harvested from transplanting has a 25% chance per stack to give an extra seed of its kind."
     },
     "card_gardener_resow": {
@@ -2356,7 +2356,7 @@
       "max": 4,
       "after": "card_gardener_saveseed",
       "also": "card_gardener_transplant",
-      "role_text": "首次选择时定一种方式：收获后在原地再种一轮，或把这一轮带到下一处空地点种下。从第 2 层起，每层使收获时包里的种子多长 1 步。",
+      "role_text": "首次选牌时选择收获后在原地再种一轮，或移至下一个空地点种植。\n从第 2 层起，收获时每层使包内种子额外生长 1 步。",
       "role_text_en": "Choose one way on the first pick: replant on the spot after harvest, or carry the round to the next empty place. From the second stack on, each stack grows seeds in your pack by 1 step at harvest."
     },
     "card_gardener_fungus": {
@@ -2364,9 +2364,9 @@
       "character": "gardener",
       "qual": true,
       "max": 0,
-      "role_text": "得到一只 2×2 的菌袋。里面有完整作物或种子时，每走到 3 个新地点，它就往前长 1 格。",
+      "role_text": "获得 1 只 2×2 的菌袋。袋内有完整作物或种子时，每到访 3 个新地点，菌袋向前生长 1 格。",
       "role_text_en": "Get a 2×2 Mycelium Pack. With a whole crop or seed inside, it grows 1 cell forward for every 3 new places you walk to.",
-      "role_note": "转动菌袋可以换方向。菌袋不带回营地。",
+      "role_note": "旋转菌袋可改变生长方向。菌袋无法带回营地。",
       "role_note_en": "Rotate it to change direction. It stays behind when you leave."
     },
     "card_gardener_parasite": {
@@ -2375,7 +2375,7 @@
       "qual": true,
       "max": 0,
       "after": "card_gardener_fungus",
-      "role_text": "菌袋长到普通背包跟前时，把那只包也变成菌袋，格子和里面的道具都不变，但每格多 1 点负重。",
+      "role_text": "菌袋生长至普通背包旁时，将其转化为菌袋。原有格子和包内道具不变，每格额外增加 1 点负重。",
       "role_text_en": "When a Mycelium Pack grows up against an ordinary bag, that bag becomes one too, keeping its cells and contents, but it weighs 1 more per cell.",
       "role_note": "撤离后恢复原样。",
       "role_note_en": "It turns back when you extract."
@@ -2386,9 +2386,9 @@
       "qual": true,
       "max": 0,
       "after": "card_gardener_fungus",
-      "role_text": "每只菌袋每 3 秒发射一次孢子，不消耗耐力，伤害随菌袋的格数提高。",
+      "role_text": "每只菌袋每 3 秒发射 1 次孢子，不消耗耐力。菌袋占格越多，伤害越高。",
       "role_text_en": "Each Mycelium Pack fires spores every 3s for no stamina, stronger the more cells it has.",
-      "role_note": "袋里的作物决定怎么发射；武器、盾牌、配件和种子各附加一种效果。",
+      "role_note": "包内作物决定发射方式。武器、盾牌、配件和种子各附加一种效果。",
       "role_note_en": "The crop inside decides how it fires; a weapon, shield, trinket or seed each adds one effect."
     },
     "card_gardener_hypha": {
@@ -2397,7 +2397,7 @@
       "qual": false,
       "max": 3,
       "after": "card_gardener_fungus",
-      "role_text": "装着作物或种子的菌袋，每走到一个新地点，每层有 20% 的概率多攒 1 点生长。",
+      "role_text": "装有作物或种子的菌袋每到访 1 个新地点，每层有 20% 概率额外积累 1 点生长。",
       "role_text_en": "A Mycelium Pack holding a crop or seed has a 20% chance per stack to gain 1 extra growth at each new place."
     },
     "card_tamer_litter": {
@@ -2405,7 +2405,7 @@
       "character": "tamer",
       "qual": false,
       "max": 0,
-      "role_text": "两只宠物互相占住对方的伙伴格时，直接伤害每层各 +10%。",
+      "role_text": "两只宠物互相占用对方的伙伴格时，直接伤害每层各 +10%。",
       "role_text_en": "Two pets on each other's partner cells each deal +10% direct damage per stack."
     },
     "card_tamer_whistle": {
@@ -2413,7 +2413,7 @@
       "character": "tamer",
       "qual": false,
       "max": 3,
-      "role_text": "所有宠物首次出手每层提前 0.6 秒，最早在开战时。",
+      "role_text": "所有宠物首次出手每层提前 0.6 秒，最早为开战时。",
       "role_text_en": "All pets make their first strike 0.6s sooner per stack, no earlier than battle start."
     },
     "card_tamer_fed": {
@@ -2421,9 +2421,9 @@
       "character": "tamer",
       "qual": false,
       "max": 0,
-      "role_text": "本局每带走一只幼崽，所有宠物直接伤害每层 +4%。",
+      "role_text": "本局每带走 1 只幼崽，所有宠物直接伤害每层 +4%。",
       "role_text_en": "Each cub taken this run gives all pets +4% direct damage per stack.",
-      "role_note": "选这张牌之前带走的也算。",
+      "role_note": "获得此牌前带走的幼崽也计入。",
       "role_note_en": "Cubs taken before this pick count too."
     },
     "card_tamer_cage": {
@@ -2431,7 +2431,7 @@
       "character": "tamer",
       "qual": false,
       "max": 1,
-      "role_text": "兽栏外的宠物，重量减半。",
+      "role_text": "兽栏外的宠物重量减半。",
       "role_text_en": "Pets outside the kennel weigh half as much."
     },
     "card_tamer_guard": {
@@ -2447,7 +2447,7 @@
       "character": "tamer",
       "qual": false,
       "max": 3,
-      "role_text": "宠物每出手 4 次，自己的下一次直接伤害每层 +40%。",
+      "role_text": "每只宠物每出手 4 次，其下一次直接伤害每层 +40%。",
       "role_text_en": "After every 4 strikes, a pet's next direct hit deals +40% damage per stack."
     },
     "card_tamer_trail": {
@@ -2455,7 +2455,7 @@
       "character": "tamer",
       "qual": false,
       "max": 2,
-      "role_text": "带着 2 只以上宠物时，每张图开头不消耗倒计时的步数，每层 +2 步。",
+      "role_text": "携带至少 2 只宠物时，每张地图开局的免费移动步数每层 +2。",
       "role_text_en": "With 2 or more pets, your first steps on each map cost no countdown: 2 steps per stack."
     },
     "card_tamer_share": {
@@ -2463,7 +2463,7 @@
       "character": "tamer",
       "qual": false,
       "max": 3,
-      "role_text": "在休息点休息后，下一场开战时每只宠物每层提供 8 点护甲。",
+      "role_text": "在休息点休息后，下场开战时每只宠物每层提供 8 点护甲。",
       "role_text_en": "After resting at a rest point, each pet gives you 8 armor per stack at the start of the next battle."
     },
     "card_tamer_romp": {
@@ -2471,7 +2471,7 @@
       "character": "tamer",
       "qual": false,
       "max": 2,
-      "role_text": "打赢一场后，下一场宠物首次出手每层提前 0.5 秒，最早在开战时。",
+      "role_text": "战斗胜利后，下场战斗宠物首次出手每层提前 0.5 秒，最早为开战时。",
       "role_text_en": "After a win, pets make their first strike 0.5s sooner per stack next battle, no earlier than battle start."
     },
     "card_tamer_swap": {
@@ -2479,9 +2479,9 @@
       "character": "tamer",
       "qual": false,
       "max": 3,
-      "role_text": "开战 10 秒时，出手最少的宠物立即出手一次，每层 1 次。",
+      "role_text": "开战 10 秒时，出手次数最少的宠物立即出手，每层 1 次。",
       "role_text_en": "10s into battle, the pet that has struck least strikes at once, once per stack.",
-      "role_note": "一样少时取靠上、靠左的。每次重新数谁出手最少。",
+      "role_note": "每次重新比较出手次数。次数相同时，优先靠上、再靠左。",
       "role_note_en": "Ties go to the higher, then the left one. The count is taken again each time."
     },
     "card_tamer_lead": {
@@ -2489,9 +2489,9 @@
       "character": "tamer",
       "qual": true,
       "max": 0,
-      "role_text": "棋盘上位置最高的宠物是头狼。它每次出手，其余宠物的冷却推进自身间隔的 10%。",
+      "role_text": "棋盘上位置最高的宠物成为头狼。头狼每次出手，其余宠物的冷却各推进自身出手间隔的 10%。",
       "role_text_en": "The highest pet on the board leads. Each time it strikes, the other pets' cooldowns advance by 10% of their interval.",
-      "role_note": "一样高时取靠左的。",
+      "role_note": "位置同高时，优先靠左。",
       "role_note_en": "Ties go left."
     },
     "card_tamer_lone": {
@@ -2499,7 +2499,7 @@
       "character": "tamer",
       "qual": true,
       "max": 0,
-      "role_text": "棋盘上只有一只宠物时，它的直接伤害变为 3 倍，并视为伙伴格已被占住。",
+      "role_text": "棋盘上仅有 1 只宠物时，其直接伤害变为 3 倍，伙伴格视为已占用。",
       "role_text_en": "With only one pet on the board, it deals 3 times direct damage and counts as having its partner cell filled."
     },
     "card_tamer_mixed": {
@@ -2507,7 +2507,7 @@
       "character": "tamer",
       "qual": true,
       "max": 0,
-      "role_text": "伙伴格也认武器：宠物按自己的配合效果生效，武器当作那只伙伴。",
+      "role_text": "武器占用伙伴格时视为伙伴，触发该宠物的配合效果。",
       "role_text_en": "Partner cells also accept weapons. The pet's own pairing effect applies, with the weapon standing in for its partner."
     },
     "card_tamer_both": {
@@ -2515,7 +2515,7 @@
       "character": "tamer",
       "qual": true,
       "max": 0,
-      "role_text": "带走幼崽以后，仍可从这场的战利品里拿走一件。",
+      "role_text": "带走幼崽后，仍可领取本场战利品中的 1 件。",
       "role_text_en": "After taking a cub, you may still take one item from that battle's loot."
     },
     "card_marcus_banner": {
@@ -2523,7 +2523,7 @@
       "kind": "explore",
       "max": 0,
       "qual": true,
-      "role_text": "军功牌指着的一格是授勋位。开战时，那里的武器主属性提高：\n铜 10% / 银 15% / 金 20% / 鎏金 25% / 桂冠 30%",
+      "role_text": "军功牌指向的格子为授勋位。开战时，授勋位上的武器按军功牌阶级提高主属性。\n铜 10% / 银 15% / 金 20% / 鎏金 25% / 桂冠 30%",
       "role_text_en": "The cell the Phalera points at is the place of honor. At battle start, the weapon there gains main stat:\nBronze 10% / Silver 15% / Gold 20% / Gilt 25% / Laurel 30%"
     },
     "card_marcus_merit": {
@@ -2531,9 +2531,9 @@
       "kind": "explore",
       "max": 0,
       "qual": true,
-      "role_text": "军功牌指着的一格是授勋位。每次晋阶，那里的武器主属性提高并保留，挪开也不失去：\n银 7.5% / 金 10% / 鎏金 12.5% / 桂冠 15%",
+      "role_text": "军功牌指向的格子为授勋位。军功牌晋阶时，授勋位上的武器提高主属性，移出后仍保留加成。\n银 7.5% / 金 10% / 鎏金 12.5% / 桂冠 15%",
       "role_text_en": "The cell the Phalera points at is the place of honor. Each rank-up raises the main stat of the weapon there for the run, even if moved:\nSilver 7.5% / Gold 10% / Gilt 12.5% / Laurel 15%",
-      "role_note": "授勋位空着时先欠着，之后每赢一场补一笔。",
+      "role_note": "授勋位为空时暂存加成，之后每次战斗胜利补发一笔。",
       "role_note_en": "If empty, it's owed and paid one per win."
     },
     "card_marcus_cross": {
@@ -2541,9 +2541,9 @@
       "kind": "explore",
       "max": 0,
       "qual": true,
-      "role_text": "军功牌所在的整行和整列上的武器，获得军功牌加成的一半。",
+      "role_text": "与军功牌同行或同列的武器获得一半军功牌加成。",
       "role_text_en": "Weapons anywhere in the Phalera's row and column gain half its bonus.",
-      "role_note": "已经在军功牌范围里的，按高的算。",
+      "role_note": "已在军功牌范围内的武器取较高加成。",
       "role_note_en": "If already in its range, the higher applies."
     },
     "card_marcus_each": {
@@ -2552,7 +2552,7 @@
       "kind": "explore",
       "max": 0,
       "qual": false,
-      "role_text": "授勋位上放的不是武器时，也按同一档提高主属性，也能保留。从第 2 层起，非武器的每层再 +5 个百分点。",
+      "role_text": "授勋位上的非武器道具也可按相同阶级提高并保留主属性加成。\n从第 2 层起，非武器道具的加成每层再提高 5 个百分点。",
       "role_text_en": "Other gear in the place of honor gains and keeps main stat at the same rate as weapons. From the second stack on, it gets 5 points more per stack."
     },
     "card_marcus_upkeep": {
@@ -2560,9 +2560,9 @@
       "kind": "explore",
       "max": 0,
       "qual": false,
-      "role_text": "每带一种不同的武器或盾牌，所有装备的主属性每层 +1.6%。",
+      "role_text": "每携带一种武器或盾牌，所有装备的主属性每层 +1.6%。",
       "role_text_en": "Each different weapon or shield you carry gives all gear +1.6% main stat per stack.",
-      "role_note": "同名的只算一次。",
+      "role_note": "同名道具仅计 1 次。",
       "role_note_en": "Same names count once."
     },
     "card_gambler_streak": {
@@ -2570,7 +2570,7 @@
       "character": "gambler",
       "qual": true,
       "max": 0,
-      "role_text": "每连续猜中一手，武器直接伤害 +4 个百分点，不设上限。输掉任何真实赌注就清零。",
+      "role_text": "每连续猜中一手，武器直接伤害加成提高 4 个百分点，无上限。输掉任何真实赌注后清零。",
       "role_text_en": "Each hand guessed right in a row gives +4 points of direct weapon damage, with no limit. Losing any real stake resets it."
     },
     "card_gambler_grit": {
@@ -2586,7 +2586,7 @@
       "character": "gambler",
       "qual": true,
       "max": 0,
-      "role_text": "每手分出胜负得 2 点基础经验，猜中再加 2 点。",
+      "role_text": "每手分出胜负时获得 2 点基础经验，猜中额外获得 2 点。",
       "role_text_en": "Each decided hand gives 2 base XP, 2 more if you guessed right."
     },
     "card_gambler_alternate": {
@@ -2594,7 +2594,7 @@
       "character": "gambler",
       "qual": true,
       "max": 0,
-      "role_text": "连续两手换一种玩法、后一手猜中时，额外获得金币上限 5% 的金币。每张图最多 3 次。",
+      "role_text": "与上一手玩法不同且本手猜中时，额外获得相当于金币上限 5% 的金币。每张地图限 3 次。",
       "role_text_en": "Change the kind of bet from one hand to the next, and winning the second pays extra gold worth 5% of your gold limit. Up to 3 times per map."
     },
     "card_gambler_boost": {
@@ -2602,7 +2602,7 @@
       "character": "gambler",
       "qual": true,
       "max": 0,
-      "role_text": "从下一手起，押金币和体力猜中时，净赚的金币变为 1.25 倍。",
+      "role_text": "从下一手起，押金币和体力猜中时，金币净收益变为 1.25 倍。",
       "role_text_en": "From the next hand, a winning gold or Vitality bet pays 1.25 times the net gold."
     },
     "card_gambler_swap": {
@@ -2610,9 +2610,9 @@
       "character": "gambler",
       "qual": true,
       "max": 0,
-      "role_text": "猜大小揭晓后，可以把件数多算或少算 1 件，每手一次。改后猜中，最多净赚押金的一半。",
+      "role_text": "猜大小揭晓后，可将件数增加或减少 1 件，每手限 1 次。改后猜中，净收益最多为押金的一半。",
       "role_text_en": "After a high-or-low bet is revealed, count 1 item more or less, once per hand. A win made this way nets at most half your stake.",
-      "role_note": "只改赌局，不改搜到的道具。押道具时不能用。从下一手起可用。",
+      "role_note": "从下一手起可用。只影响赌局，不改变搜索结果。押道具时不可用。",
       "role_note_en": "Your actual finds don't change. Not when betting items. From the next hand."
     },
     "card_gambler_step": {
@@ -2620,7 +2620,7 @@
       "character": "gambler",
       "qual": true,
       "max": 0,
-      "role_text": "赌赶路步数用完、只差 1 步时，可以多走 1 步，每手一次。",
+      "role_text": "赌赶路时，若步数用尽且距目的地仅差 1 步，可额外移动 1 步。每手限 1 次。",
       "role_text_en": "When a travel bet runs out of steps just 1 short, walk 1 more, once per hand.",
       "role_note": "从下一手起可用。",
       "role_note_en": "From the next hand."
@@ -2630,9 +2630,9 @@
       "character": "gambler",
       "qual": true,
       "max": 0,
-      "role_text": "赌输赢的战斗播放到一半之前，可以改押另一边，每手一次。改押后猜中只赚一半。",
+      "role_text": "赌输赢时，可在战斗播放过半前改押另一方，每手限 1 次。改押后猜中，收益减半。",
       "role_text_en": "Before a battle bet's replay reaches halfway, switch to the other side, once per hand. A win after switching pays half.",
-      "role_note": "押道具时不能用。从下一手起可用。",
+      "role_note": "从下一手起可用。押道具时不可用。",
       "role_note_en": "Not when betting items. From the next hand."
     },
     "card_gambler_lucky": {
@@ -2640,9 +2640,9 @@
       "character": "gambler",
       "qual": false,
       "max": 3,
-      "role_text": "赌赢以后，下一场武器直接伤害每层 +8%。",
+      "role_text": "赌赢后，下场战斗武器直接伤害每层 +8%。",
       "role_text_en": "After winning a bet, your weapons deal +8% direct damage per stack next battle.",
-      "role_note": "两场之间赌了几手，只看最后一手的输赢。",
+      "role_note": "两场战斗之间仅看最后一手的输赢。",
       "role_note_en": "Only the last hand before the battle counts."
     },
     "card_gambler_owed": {
@@ -2650,9 +2650,9 @@
       "character": "gambler",
       "qual": false,
       "max": 3,
-      "role_text": "赌输以后，下一场开战时每层多获得 24 点护甲。",
+      "role_text": "赌输后，下场开战时每层额外获得 24 点护甲。",
       "role_text_en": "After losing a bet, start the next battle with 24 more armor per stack.",
-      "role_note": "两场之间赌了几手，只看最后一手的输赢。",
+      "role_note": "两场战斗之间仅看最后一手的输赢。",
       "role_note_en": "Only the last hand before the battle counts."
     },
     "card_gambler_change": {
@@ -2660,7 +2660,7 @@
       "character": "gambler",
       "qual": false,
       "max": 3,
-      "role_text": "每打开一个宝箱，每层多得 6 金币。",
+      "role_text": "每开启 1 个宝箱，每层额外获得 6 金币。",
       "role_text_en": "Each chest you open gives 6 more gold per stack."
     },
     "card_gambler_quit": {
@@ -2668,7 +2668,7 @@
       "character": "gambler",
       "qual": false,
       "max": 3,
-      "role_text": "拿到这张牌以后的前 3 次赌赢，每次每层多得 5 点基础经验。",
+      "role_text": "获得此牌后，前 3 次赌赢时每层额外获得 5 点基础经验。",
       "role_text_en": "Your first 3 winning bets after taking this give 5 more base XP each, per stack."
     },
     "card_gambler_lining": {
@@ -2676,7 +2676,7 @@
       "character": "gambler",
       "qual": false,
       "max": 2,
-      "role_text": "押之前现有金币不到 60 时，赌输退回押金的 50% / 75%。",
+      "role_text": "下注前持有的金币不足 60 时，赌输返还押金的 50% / 75%。",
       "role_text_en": "If you had under 60 gold before betting, a loss refunds 50% / 75% of the stake."
     },
     "card_gambler_eye": {
@@ -2684,7 +2684,7 @@
       "character": "gambler",
       "qual": false,
       "max": 1,
-      "role_text": "每张图首次猜大小时，桌上多扣一张底牌：少算 1 件、照实算或多算 1 件。押之前先告诉你哪一张不会开。",
+      "role_text": "每张地图首次猜大小时，额外扣一张底牌，结果为少算 1 件、照实计算或多算 1 件。\n下注前会排除其中一种结果。",
       "role_text_en": "The first high-or-low bet on each map has one more face-down card: count 1 less, count as is, or count 1 more. You're told which one won't turn up before you bet."
     },
     "card_marcus_discipline": {
@@ -2692,9 +2692,9 @@
       "kind": "explore",
       "max": 0,
       "qual": true,
-      "role_text": "整组盾里有一面挨着军功牌时，副盾按 80% 算（原为 40%）。跟它一面连一面挨着的盾，都算在军功牌范围里。",
+      "role_text": "盾组中有盾与军功牌相邻时，副盾计入的格挡由 40% 提高至 80%。\n与该盾相连的盾均视为在军功牌范围内。",
       "role_text_en": "If a shield in the group touches the Phalera, the others count for 80% instead of 40%. Shields joined to it are in the Phalera's range.",
-      "role_note": "那面盾格挡的 120% 如果更高，就按它算。之后的普通升级里会出现盾墙。",
+      "role_note": "若该盾格挡的 120% 更高，则取该值。此后普通升级时可选到【盾墙】。",
       "role_note_en": "Never less than 120% of the best touching shield's block. Shield Wall can then appear in level-ups."
     },
     "card_marcus_line": {
@@ -2702,9 +2702,9 @@
       "kind": "explore",
       "max": 0,
       "qual": true,
-      "role_text": "格挡下的伤害有 40% 存起来；存到有效格挡的 200%，或下一次武器命中时放出，造成等量的物理伤害。",
+      "role_text": "储存格挡所抵挡伤害的 40%。\n储存量达到有效格挡的 200%，或武器下次命中时，释放全部储存量，造成等量物理伤害。",
       "role_text_en": "Store 40% of the damage you block. It is released as Physical damage at 200% of your effective block, or early on your next weapon hit.",
-      "role_note": "不消耗耐力，不算一次出手。庇护、护甲、闪避挡下的不算。",
+      "role_note": "不消耗耐力，不视为出手。庇护、护甲和闪避抵挡的伤害不计入。",
       "role_note_en": "Costs no stamina and isn't counted as a strike. Aegis, armor and dodges don't store."
     },
     "card_marcus_cover": {
@@ -2712,9 +2712,9 @@
       "kind": "explore",
       "max": 0,
       "qual": true,
-      "role_text": "军功牌的一侧是武器、正对的另一侧是另一件武器或盾牌时，这件武器直接伤害 +12%。",
+      "role_text": "军功牌两侧正对的道具为武器和另一件武器或盾牌时，武器直接伤害 +12%。",
       "role_text_en": "A weapon beside the Phalera deals +12% direct damage if another weapon or a shield sits on the opposite side.",
-      "role_note": "两侧都是武器时都生效，同一件只算一次。",
+      "role_note": "两侧均为武器时同时生效，每件武器仅计 1 次。",
       "role_note_en": "With weapons on both sides, both gain. Each item counts once."
     },
     "card_marcus_rearguard": {
@@ -2723,9 +2723,9 @@
       "kind": "explore",
       "max": 0,
       "qual": true,
-      "role_text": "挨着范围内盾牌的武器，也获得军功牌现在的加成。",
+      "role_text": "与军功牌范围内的盾相邻的武器，也获得当前军功牌加成。",
       "role_text_en": "Weapons adjacent to a shield in range also gain the Phalera's current bonus.",
-      "role_note": "不算在授勋位，也不算挨着军功牌。",
+      "role_note": "不视为占用授勋位或与军功牌相邻。",
       "role_note_en": "This doesn't put them in the place of honor or count as touching the Phalera."
     },
     "card_marcus_array": {
@@ -2733,9 +2733,9 @@
       "kind": "explore",
       "max": 0,
       "qual": false,
-      "role_text": "军功牌范围里的每面盾，自身格挡提高：\n铜 1 / 银 1 / 金 1.5 / 鎏金 2 / 桂冠 2.5 点\n从第 2 层起，每层再 +0.5 点。",
+      "role_text": "军功牌范围内的盾按军功牌阶级提高格挡。\n铜 +1 / 银 +1 / 金 +1.5 / 鎏金 +2 / 桂冠 +2.5\n从第 2 层起，每层再 +0.5 点。",
       "role_text_en": "Each shield in the Phalera's range gains block:\nBronze 1 / Silver 1 / Gold 1.5 / Gilt 2 / Laurel 2.5\nFrom the second stack on, 0.5 more per stack.",
-      "role_note": "有守纪时，相连的盾也算在范围里。",
+      "role_note": "有【守纪】时，相连的盾也计入范围。",
       "role_note_en": "With Discipline, shields joined to one in range count too."
     },
     "card_marcus_wall": {
@@ -2744,9 +2744,9 @@
       "kind": "explore",
       "max": 0,
       "qual": false,
-      "role_text": "范围里的每面盾，每挨着一面同在范围里的盾，自身格挡每层 +10%。",
+      "role_text": "军功牌范围内的盾每与另一面范围内的盾相邻，自身格挡每层 +10%。",
       "role_text_en": "Each shield in range gains +10% block per stack for every other shield in range it touches.",
-      "role_note": "同一面只算一次。",
+      "role_note": "每面相邻的盾仅计 1 次。",
       "role_note_en": "Each neighbor counts once."
     },
     "card_merchant_weigh": {
@@ -2754,7 +2754,7 @@
       "character": "merchant",
       "qual": false,
       "max": 3,
-      "role_text": "开战时，身上每有 50 金币，武器伤害每层 +1%，每层最多 +8%。",
+      "role_text": "开战时，每持有 50 金币，武器伤害每层 +1%，每层最多 +8%。",
       "role_text_en": "At battle start, every 50 gold you carry gives +1% weapon damage per stack, up to 8% per stack."
     },
     "card_merchant_sample": {
@@ -2762,7 +2762,7 @@
       "character": "merchant",
       "qual": false,
       "max": 3,
-      "role_text": "本局首次卖出的每种道具，每层多得 4 金币。",
+      "role_text": "本局首次出售每种道具时，每层额外获得 4 金币。",
       "role_text_en": "The first sale of each kind of goods this run pays 4 more gold per stack."
     },
     "card_merchant_rush": {
@@ -2770,7 +2770,7 @@
       "character": "merchant",
       "qual": false,
       "max": 3,
-      "role_text": "交货时行动钟还剩一半以上，每层多得 12 金币。",
+      "role_text": "交货时若倒计时剩余至少一半，每层额外获得 12 金币。",
       "role_text_en": "Delivering with over half the clock left pays 12 more gold per stack."
     },
     "card_merchant_hug": {
@@ -2778,7 +2778,7 @@
       "character": "merchant",
       "qual": false,
       "max": 3,
-      "role_text": "背包里挨着承运货的道具，急速每层 +10%。",
+      "role_text": "背包内与承运货相邻的道具，急速每层 +10%。",
       "role_text_en": "Items touching a consignment in your pack gain +10% haste per stack."
     },
     "card_merchant_fed": {
@@ -2786,7 +2786,7 @@
       "character": "merchant",
       "qual": false,
       "max": 0,
-      "role_text": "手上有运输单时，耐力回复每层 +2。",
+      "role_text": "持有运输单时，耐力回复每层 +2。",
       "role_text_en": "With an order in hand, stamina regen +2 per stack."
     },
     "card_merchant_keep": {
@@ -2794,7 +2794,7 @@
       "character": "merchant",
       "qual": false,
       "max": 2,
-      "role_text": "每家店首次成交后，店里每层多摆出 1 件稀有以上的货。",
+      "role_text": "每家商店首次成交后，每层额外上架 1 件稀有及以上品质的商品。",
       "role_text_en": "After your first deal in each shop, it puts out 1 more item of rare or better per stack."
     },
     "card_merchant_haggle": {
@@ -2802,7 +2802,7 @@
       "character": "merchant",
       "qual": true,
       "max": 0,
-      "role_text": "每交一单，本局在商店买道具便宜 4%，最多 16%。",
+      "role_text": "每完成 1 单运输，本局商店购物价格降低 4%，最多降低 16%。",
       "role_text_en": "Each delivery makes shop goods 4% cheaper this run, up to 16%."
     },
     "card_merchant_ramp": {
@@ -2810,7 +2810,7 @@
       "character": "merchant",
       "qual": true,
       "max": 0,
-      "role_text": "本局第二单起，每单报酬比上一单多 10 金币。",
+      "role_text": "本局从第 2 单起，每单报酬比上一单多 10 金币。",
       "role_text_en": "From the second order of the run, each pays 10 more gold than the one before."
     },
     "card_merchant_porter": {
@@ -2818,7 +2818,7 @@
       "character": "merchant",
       "qual": true,
       "max": 0,
-      "role_text": "承运货不算重量。开战时，背包里每件承运货提供 12 点护甲。",
+      "role_text": "承运货不计入负重。开战时，包内每件承运货提供 12 点护甲。",
       "role_text_en": "Consignments weigh nothing. At battle start, each one in your pack gives 12 armor."
     },
     "card_merchant_regular": {
@@ -2826,7 +2826,7 @@
       "character": "merchant",
       "qual": true,
       "max": 0,
-      "role_text": "每走进一家没去过的商店，金币 +8，经验 +5。",
+      "role_text": "首次进入每家商店时，获得 8 金币和 5 点经验。",
       "role_text_en": "Each shop you enter for the first time gives 8 gold and 5 XP."
     },
     "card_merchant_waiver": {
@@ -2834,7 +2834,7 @@
       "character": "merchant",
       "qual": true,
       "max": 0,
-      "role_text": "每张图首次绕行或打发猎手不用付代价。",
+      "role_text": "每张地图首次绕行或打发猎手时免除代价。",
       "role_text_en": "On each map, your first time going around a foe or sending off a hunter is free."
     },
     "card_merchant_choice": {
@@ -2842,7 +2842,7 @@
       "character": "merchant",
       "qual": true,
       "max": 0,
-      "role_text": "开新单时，从两个目的地里挑一个，远的那个多 15 金币。",
+      "role_text": "接单时可从两个目的地中选择一个，较远的目的地额外奖励 15 金币。",
       "role_text_en": "New orders offer two destinations. The farther one pays 15 more gold."
     },
     "card_merchant_split": {
@@ -2850,7 +2850,7 @@
       "character": "merchant",
       "qual": true,
       "max": 0,
-      "role_text": "承运货拆成两个单格包，两个都送到才算交货。",
+      "role_text": "承运货拆分为两个各占 1 格的包裹，须全部送达才能交货。",
       "role_text_en": "The consignment splits into two one-cell packs. Both must arrive to complete the order."
     },
     "card_merchant_double": {
@@ -2858,7 +2858,7 @@
       "character": "merchant",
       "qual": true,
       "max": 0,
-      "role_text": "可以同时接两单。整张图的单数上限不变。",
+      "role_text": "可同时接 2 单。每张地图的总单数上限不变。",
       "role_text_en": "Carry two orders at once. The number of orders per map doesn't change."
     },
     "card_gardener_graft": {
@@ -2867,7 +2867,7 @@
       "qual": true,
       "max": 0,
       "weight": 1.0,
-      "role_text": "武器出手时，轮流用上挨着它的作物。\n主食：返还耐力 30%\n蔬菜：伤害变成护甲 20%\n水果：按伤害恢复生命 15%\n药材：伤害变成毒素 30%，3 秒内发作",
+      "role_text": "武器出手时，依次触发相邻作物的效果。\n主食：返还本次耐力消耗的 30%\n蔬菜：获得相当于本次直接伤害 20% 的护甲\n水果：恢复相当于本次直接伤害 15% 的生命\n药材：额外造成相当于本次直接伤害 30% 的毒素伤害，分 3 秒生效",
       "role_text_en": "Each weapon strike uses an adjacent crop in turn.\nStaples: refund 30% stamina\nVegetables: 20% of damage becomes armor\nFruit: heal for 15% of damage\nHerbs: 30% of damage becomes poison damage over 3s"
     },
     "card_gardener_weave": {
@@ -2876,7 +2876,7 @@
       "qual": true,
       "max": 0,
       "weight": 0.9,
-      "role_text": "连在一起的作物算一丛，贴着同一丛的道具彼此算相邻。武器能嫁接整丛作物。",
+      "role_text": "相连的作物视为一丛。与同一丛作物相邻的道具彼此视为相邻。武器可嫁接整丛作物。",
       "role_text_en": "Joined crops form one patch, and items touching the same patch count as adjacent. Weapons can use every crop in the patch for Grafting."
     },
     "card_gardener_fence": {
@@ -2885,9 +2885,9 @@
       "qual": true,
       "max": 0,
       "weight": 0.8,
-      "role_text": "被作物围住的道具不算负重。",
+      "role_text": "被作物包围的道具不计入负重。",
       "role_text_en": "Items walled in by crops add no Load.",
-      "role_note": "棋盘或背包的一条边也能当作一面。",
+      "role_note": "棋盘或背包边界也可算作包围的一面。",
       "role_note_en": "One edge of the board or bag can serve as a wall."
     },
     "card_gardener_light": {
@@ -2905,7 +2905,7 @@
       "qual": false,
       "max": 3,
       "weight": 0.95,
-      "role_text": "每个搜索点首次搜到道具时，有 15% / 30% / 45% 的概率多得一件水果。",
+      "role_text": "每个搜索点首次搜到道具时，有 15% / 30% / 45% 概率额外获得 1 件水果。",
       "role_text_en": "The first find at each search spot has a 15% / 30% / 45% chance to include one more fruit."
     },
     "card_gardener_herbs": {
@@ -2914,7 +2914,7 @@
       "qual": false,
       "max": 3,
       "weight": 0.85,
-      "role_text": "包里没有的作物更容易搜到：+50% / 100% / 150%。",
+      "role_text": "搜索时，背包内没有的作物出现概率 +50% / 100% / 150%。",
       "role_text_en": "Crops you don't have in your pack are 50% / 100% / 150% more likely among crops found.",
       "role_note": "搜到作物的总概率不变。",
       "role_note_en": "The overall chance of finding crops doesn't change."
@@ -2925,9 +2925,9 @@
       "qual": false,
       "max": 3,
       "weight": 0.9,
-      "role_text": "吃过食物后，下一场开战时每层获得生命上限 3% 的护甲。",
+      "role_text": "食用食物后，下场开战时每层获得生命上限 3% 的护甲。",
       "role_text_en": "After eating, start the next battle with armor worth 3% of max health per stack.",
-      "role_note": "连着吃不叠加。",
+      "role_note": "连续进食不叠加。",
       "role_note_en": "Eating more doesn't add up."
     },
     "card_gardener_stroll": {
@@ -2936,7 +2936,7 @@
       "qual": false,
       "max": 3,
       "weight": 0.75,
-      "role_text": "每吃满 4 / 3 / 2 件食物，返还 1 点倒计时。",
+      "role_text": "每食用 4 / 3 / 2 件食物，返还 1 点倒计时。",
       "role_text_en": "Every 4 / 3 / 2 foods eaten refund 1 countdown."
     },
     "card_gardener_sides": {
@@ -2945,7 +2945,7 @@
       "qual": false,
       "max": 3,
       "weight": 0.85,
-      "role_text": "包里每有一种能直接吃的水果（最多计 3 种）：每场首次武器出手伤害每层 +10%，首次消耗耐力的武器出手耐力消耗每层 −6%。",
+      "role_text": "包内每有一种可直接食用的水果，每场战斗获得以下加成，最多计 3 种。\n武器首次出手伤害每层 +10%。\n首次消耗耐力的武器出手，耐力消耗每层 −6%。",
       "role_text_en": "For each kind of fruit you can eat raw in your pack (up to 3 kinds): your first weapon strike each battle deals 10% more damage per stack, and your first paid weapon strike costs 6% less stamina per stack."
     },
     "card_gardener_thorn": {
@@ -2954,7 +2954,7 @@
       "qual": false,
       "max": 3,
       "weight": 0.8,
-      "role_text": "带着作物时，每场首次被打掉护甲，反击打掉护甲的 25% / 50% / 75%。",
+      "role_text": "携带作物时，每场首次因对手直接攻击损失护甲后反击，伤害为本次护甲损失的 25% / 50% / 75%。",
       "role_text_en": "While carrying a crop, the first time each battle an attack removes armor, strike back for 25% / 50% / 75% of the armor lost."
     },
     "card_gardener_prune": {
@@ -2963,7 +2963,7 @@
       "qual": false,
       "max": 3,
       "weight": 0.9,
-      "role_text": "挨着作物的武器，每场首次等待每层缩短 15%。",
+      "role_text": "与作物相邻的武器，每场首次出手的等待时间每层缩短 15%。",
       "role_text_en": "Weapons touching a crop wait 15% less per stack before their first strike each battle."
     },
     "card_gardener_botany": {
@@ -2972,7 +2972,7 @@
       "qual": false,
       "max": 3,
       "weight": 1.0,
-      "role_text": "每种作物本局首次搜到时，每层得到 1 点经验。",
+      "role_text": "本局首次搜到每种作物时，每层获得 1 点经验。",
       "role_text_en": "The first time you find each kind of crop this run gives 1 XP per stack."
     }
   }
