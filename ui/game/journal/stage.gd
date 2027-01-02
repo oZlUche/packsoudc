@@ -92,7 +92,6 @@ func play(modal: Control):
 	_blocker.name = "SkipJournal"
 	modal.add_child(_blocker)
 	_blocker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_blocker.gui_input.connect(_skip)
 	set_process_input(true)
 	set_process(true)
 	_frame.modulate.a = 0
@@ -122,14 +121,9 @@ func _covered() -> bool:
 	return top != null and not top.is_ancestor_of(self)
 
 
-func _skip(event: InputEvent):
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		_blocker.accept_event()
-		finish()
-
-
+## 动画里点鼠标（哪里都算，连顶端栏）或按确认键：直接到最后的样子，这一下不落到牌上
 func _input(event: InputEvent):
-	if event.is_action_pressed("ui_accept") and not _covered():
+	if PickBackdrop.skips(event) and not _covered():
 		get_viewport().set_input_as_handled()
 		finish()
 

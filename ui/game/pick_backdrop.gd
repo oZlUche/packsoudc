@@ -82,6 +82,14 @@ func _follow() -> void:
 	queue_redraw()
 
 
+## 开场动画（翻书、拉帷幕、凿石）里按这一下算不算跳过：鼠标左右键，或确认键
+static func skips(event: InputEvent) -> bool:
+	var click := event as InputEventMouseButton
+	if click != null:
+		return click.pressed and click.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]
+	return event.is_action_pressed(&"ui_accept")
+
+
 func _fit_page() -> void:
 	if not panel.journal or panel.counter:
 		return

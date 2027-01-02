@@ -73,9 +73,9 @@ static func run_rule_and_buff_sentence(t: TestCase) -> void:
 	adj.receive_cells = [Vector2i(1, 0)] as Array[Vector2i]
 	adj.receive_filter = [&"shield"] as Array[StringName]
 	adj.receive_mods = [_add(&"max_armor", 5.0)] as Array[StatModifier]
-	t.eq(AdjacencyText.receive(adj), "挨着盾时 护甲 +5", "受益句：挨着盾时 护甲 +5")
+	t.eq(AdjacencyText.receive(adj), "与盾相邻时 护甲 +5", "受益句：挨着盾时 护甲 +5")
 	adj.receive_cells = [Vector2i(1, 0), Vector2i(-1, 0)] as Array[Vector2i]
-	t.eq(AdjacencyText.receive(adj), "每挨着一件盾 护甲 +5", "不止一个受益格：每挨着一件（几格几份）")
+	t.eq(AdjacencyText.receive(adj), "每有一件相邻的盾 护甲 +5", "不止一个受益格：每挨着一件（几格几份）")
 
 
 static func run_tooltip_uses_sentence(t: TestCase) -> void:

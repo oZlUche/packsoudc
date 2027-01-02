@@ -150,14 +150,14 @@ static func run_tooltip(t: TestCase) -> void:
 	t.begin("410 · ⑥ 悬浮窗：「包里的某类：效果」一行")
 	var db := _db()
 	var want := {
-		"fanny_pack": "　包里的武器：耐力消耗 -20%，急速 +12%",
-		"herb_pouch": "　包里的药剂和食物：数值 +25%",
-		"belt_potion": "　包里的药剂：每场多用 1 次",
-		"studded_satchel": "　包里的防具和盾：护甲 +25%，格挡 +2",
-		"quiver": "　包里的弹药：给别的道具的加成 +50%",
-		"tool_roll": "　包里的晶石和零件：给别的道具的加成 +50%",
+		"fanny_pack": "　包内武器：耐力消耗 -20%，急速 +12%",
+		"herb_pouch": "　包内药剂和食物：数值 +25%",
+		"belt_potion": "　包内药剂：每场战斗可额外使用 1 次",
+		"studded_satchel": "　包内防具和盾：护甲 +25%，格挡 +2",
+		"quiver": "　包内弹药：对其他道具的加成 +50%",
+		"tool_roll": "　包内晶石和零件：对其他道具的加成 +50%",
 		"hunting_bag": "",
 	}
 	for id in want:
 		t.eq(ItemTooltip.bag_effect_line(db.get_def(StringName(id))), String(want[id]), id)
-	t.check(ItemTooltip.bag_effect_line(db.get_def(&"war_pack")).begins_with("　包里每件东西："), "没写对象的：包里每件东西")
+	t.check(ItemTooltip.bag_effect_line(db.get_def(&"war_pack")).begins_with("　包内每件道具："), "没写对象的：包内每件道具")

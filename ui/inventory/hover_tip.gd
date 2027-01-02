@@ -1028,11 +1028,11 @@ func watch(view: ContainerView) -> void:
 
 ## 直接显示一段文字（地图上的点）；[param extra] 是文字下面再放的一个控件（对手的棋盘），可为 null；
 ## [param terms] 是关键词的词条（`{id: {"name", "text"}}`），钉住后停在关键词上开子窗
-func show_text(bbcode: String, at: Vector2, extra: Control = null, terms: Dictionary = {}) -> void:
+func show_text(bbcode: String, at: Vector2, extra: Control = null, terms: Dictionary = {}, anchor: Rect2 = Rect2()) -> void:
 	if _panel.visible and _panel.pinned:
 		return     # 钉住的窗不被别的源换掉（离开它才收，[constant AWAY_SEC]）
 	_close_from(1)
-	_anchor = Rect2()
+	_anchor = anchor     # 给了物件的外框就贴着它摆，不盖住它
 	_panel.reset_state()
 	_panel.set_text(bbcode)
 	_panel.terms = terms

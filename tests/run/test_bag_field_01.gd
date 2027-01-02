@@ -457,6 +457,6 @@ static func frame_panel(t: TestCase, root: Window) -> void:
 	acts[0].run.call()
 	t.eq(m.uses_left(bag), 0, "点了选择才办")
 	t.check(panel.board_view._bag_mark_uids().is_empty(), "记号灭了")
-	t.check(ItemTooltip.describe(bag, run.board).contains("上排放两种不同"), "说明里有规则")
+	t.check(ItemTooltip.describe(bag, run.board).contains("任选两种放在上排"), "说明里有规则")
 	panel.queue_free()
 	Support.cleanup(PREFIX + "_ui")

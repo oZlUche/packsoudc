@@ -2745,6 +2745,7 @@ func _adopt() -> void:
 	_run.wallet.changed.connect(func(_b: int, _d: int, _r: StringName): _refresh_hud())
 	_run.vitality.changed.connect(func(_c: int, _m: int, _d: int, _r: StringName): _refresh_hud())
 	_run.storage.changed.connect(_refresh_hud)
+	_run.board.changed.connect(_on_load_changed)     # 背包轻了、重了：每步花几点跟着变
 	_run.encumbrance_changed.connect(func(lv: int):     # 129
 		_refresh_hud()
 		if _run.encumbrance != null:
@@ -3052,7 +3053,7 @@ func _after_move() -> void:
 			reach[id] = true
 			# 184：墨路上的「计二步」与传送签 —— 和悬停预览（129）同一份算法
 			var intent := MapNavigator.resolve_step(_run.map, _run.travel.current_id, id)
-			cost[id] = _run.travel.cost_of(intent) if intent != null else 1
+			cost[id] = _step_cost(intent)
 			if intent != null and intent.kind == MoveIntent.TELEPORT:
 				teleport[id] = true
 		if EarthHeavenPerk.walk_armed(_run) and not _run.map_positions.has(_run.travel.current_id):
@@ -3082,6 +3083,27 @@ func _after_move() -> void:
 	_refresh_probe()     # P07-L1-18
 	_maybe_bet.call_deferred()
 	_maybe_hint.call_deferred()     # HINT-01
+
+
+func _step_cost(intent: MoveIntent) -> int:
+	return _run.travel.cost_of(intent) if intent != null else 1
+
+
+## 人没动、花费变了（丢了东西、捡重了、负重上限变了）：墨路上的「计二步」重算。能去哪几个点不在这里改
+func _refresh_step_cost() -> void:
+	if _run == null or _view == null or _run.phase != RunState.Phase.ON_MAP or _view.current_id != _run.travel.current_id:
+		return
+	var moves := _run.travel.available_moves()
+	var cost := _view.reach_cost.duplicate()
+	for id: int in cost:
+		if moves.has(id):     # 【穿行】标出来的远处点不走路，照旧
+			cost[id] = _step_cost(MapNavigator.resolve_step(_run.map, _run.travel.current_id, id))
+	_view.reach_cost = cost
+
+
+func _on_load_changed() -> void:
+	_refresh_step_cost()
+	_marks.sync()
 
 
 ## P07-L1-16：脱身后还站在固定战点上 =「已脱身 · 敌人仍在」+「再次挑战」；走开了、又等着开打了就收掉
@@ -3561,6 +3583,7 @@ func _refresh_hud() -> void:
 	_hud_host.refresh()
 	_view.bet_goal = GamblerPanel.goal_mark(_run)     # 赌徒：赶路的目的地
 	_refresh_kit_marks()
+	_refresh_step_cost()
 	_marks.sync()     # MARK-01
 	if _ground_line != null:
 		_ground_line.text = "地上 %d 件" % _run.storage.item_count()     # 166：在调试台里
