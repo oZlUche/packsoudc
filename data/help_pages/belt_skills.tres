@@ -11,7 +11,7 @@ display_names = {
 }
 category = &"bag"
 order = 8
-text = "右下角的{b}腰带{/b}存放随身技能。在商店购买后直接放入腰带，不占背包，也不计负重。本局结束时，未用完的技能不会带回仓库。
+text = "点开右下角的腰包，里面的{b}腰带{/b}存放随身技能。在商店购买后直接放入腰带，不占背包，也不计负重。本局结束时，未用完的技能不会带回仓库。
 
 每个槽放一种技能，角上的数字表示剩余次数。槽满后不能再买新品种。双击消耗一次，无法使用时查看槽上的提示。
 
@@ -19,7 +19,7 @@ text = "右下角的{b}腰带{/b}存放随身技能。在商店购买后直接�
 
 战前用{b}烟雾弹{/b}可以避战，既不损失体力也没有战利品。核心战斗无法避开。"
 texts = {
-"en": "Your {b}Belt{/b} is in the lower right. Skills bought in shops go straight onto it. They take no space in your Pack, add no Load and expire at the end of the run.
+"en": "Open the pouch in the lower right to see your {b}Belt{/b}. Skills bought in shops go straight onto it. They take no space in your Pack, add no Load and expire at the end of the run.
 
 Each slot holds one kind of skill. The number shows remaining uses. A full Belt has no room for a new kind. Double-click to use a skill. Check the slot for restrictions.
 

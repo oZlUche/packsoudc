@@ -5,7 +5,7 @@
     {"id": "smoke", "page": "ways_out", "target": "smoke_key", "text": "点着后守在原地，走开就白点了。", "texts": {"en": "Once it's lit, stay put. Walk away and it's wasted."}},
     {"id": "side_areas", "target": "here", "text": "这里没有首领，拿够了就撤离。", "texts": {"en": "No boss here. Extract once you have enough."}},
     {"id": "night", "target": "bag", "text": "给提灯四周留空，能看得更远。", "texts": {"en": "Keep the cells around your lantern empty to see further."}},
-    {"id": "weather", "target": "legend", "text": "打开图例，查看今天的天候。", "texts": {"en": "Check today's weather in the legend."}},
+    {"id": "weather", "target": "role_actions", "text": "鼠标停在天气上，查看今天的天候。", "texts": {"en": "Hover over the weather to see today's effects."}},
     {"id": "linked_trip", "target": "home_key", "text": "不想冒险就回营，东西都带得走。", "texts": {"en": "Don't want to risk it? Go home and keep everything."}},
     {"id": "odd_shop_weigh", "page": "odd_shops", "target": "goods", "text": "买轻的贵货，卖沉的便宜货。", "texts": {"en": "Buy light and precious. Sell heavy and cheap."}},
     {"id": "odd_shop_slab", "page": "odd_shops", "target": "bag", "text": "先在背包里腾出一整块空位。", "texts": {"en": "Clear one whole square in your pack first."}},

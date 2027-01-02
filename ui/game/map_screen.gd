@@ -4607,7 +4607,7 @@ func show_coach(replay: bool = false) -> bool:
 		_drawer.set_open(false)
 	_coach = CoachOverlay.new()
 	_coach.font = font
-	_coach.target_rect = func(id: StringName) -> Rect2: return _hud_host.rect_of(id)
+	_coach.target_rect = func(id: StringName) -> Rect2: return _dock.pouch_rect() if id == &"belt" else _hud_host.rect_of(id)
 	add_child(_coach)
 	_coach.flow = flow
 	_coach.closed.connect(func():
@@ -4804,7 +4804,7 @@ func _maybe_offer_demo(why: StringName) -> void:
 func _place_demo_offer() -> void:
 	if _demo_offer == null or not is_instance_valid(_demo_offer):
 		return
-	var lift := _hud_host.bottom_inset("right") if _hud_host != null else 0.0
+	var lift := maxf(_hud_host.bottom_inset("right"), size.y - _dock.position.y if _dock.is_visible_in_tree() else 0.0) if _hud_host != null else 0.0
 	var right := _hud_host.right_inset() if _hud_host != null else 0.0
 	var box := _demo_offer.get_combined_minimum_size()
 	_demo_offer.size = box

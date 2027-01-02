@@ -190,6 +190,10 @@ func reveal(v: float):
 	tray.visible = pull > 0.0
 	strip.mouse_filter = MOUSE_FILTER_STOP if v >= 1.0 else MOUSE_FILTER_IGNORE
 
+## 腰包在屏幕上的位置（教程指着它）；没有腰包返回空矩形
+func pouch_rect() -> Rect2:
+	return pouch.get_global_rect() if pouch.is_visible_in_tree() else Rect2()
+
 func toggle():
 	opened = not opened
 	if slide: slide.kill()
