@@ -34,7 +34,7 @@ func altar_available(_run: RunState, _node: MapNode) -> String:
 
 
 func altar_apply(run: RunState, _node: MapNode, option: StringName = &"") -> String:
-	return (load(Rules) as GDScript).bless(SpecialtyModule.of(run), int(String(option)))
+	return (load(Rules) as GDScript).bless(SpecialtyModule.slot_of(run, &"pantheon"), int(String(option)))
 
 
 ## 不占这座神坛的机会

@@ -61,9 +61,8 @@ func why(ctx: Dictionary, p: StringName) -> String:
 	return UiText.t("spec.no_target") % pick_label(p) if p != &"" and not all.has(p) else ""
 
 
-func start(m: SpecialtyModule) -> String:
-	var run := m.run()
-	if bool(run.module_input(SpecialtyModule.ID).get("keen", false)):
+func start(m: SpecialtySlot) -> String:
+	if bool(m.input.get("keen", false)):
 		m.data["keen"] = true     # 出征时的声望：跟局存，读档还在
 	_point(m)
 	if m.hints.is_empty():
@@ -71,12 +70,12 @@ func start(m: SpecialtyModule) -> String:
 	return ""
 
 
-func on_moved(m: SpecialtyModule, _node: MapNode) -> void:
+func on_moved(m: SpecialtySlot, _node: MapNode) -> void:
 	_point(m)
 
 
 ## 指着的还没走到就更新步数；走到了、走不到了的，补上下一处（辨迹没有抗性好写时标两处）
-func _point(m: SpecialtyModule) -> void:
+func _point(m: SpecialtySlot) -> void:
 	var run := m.run()
 	var want := 2 if keen(m) and _resist(run, m.pick) == "" else 1
 	var told := SpecialtyRoute.still_ahead(run, m.hints)
@@ -106,7 +105,7 @@ static func _nearest(run: RunState, beast: StringName, skip: Array = []) -> Dict
 
 
 #region 每次打赢：兽材二选一
-func on_loot(m: SpecialtyModule, _node: MapNode, corpse: GridInventory) -> void:
+func on_loot(m: SpecialtySlot, _node: MapNode, corpse: GridInventory) -> void:
 	var run := m.run()
 	var content: Dictionary = run.events.last_battle.get("content", {})
 	if corpse == null or m.pick == &"" or String(content.get("enemy", "")) != String(m.pick):
@@ -139,7 +138,7 @@ static func _choices(run: RunState, inst: ItemInstance) -> Array:
 	return out
 
 
-func actions(m: SpecialtyModule, inst: ItemInstance) -> Array[Dictionary]:
+func actions(m: SpecialtySlot, inst: ItemInstance) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if TradeKits.touched(inst):     # KIT-03：分猎包换过的那件不再换
 		return out
@@ -153,7 +152,7 @@ func actions(m: SpecialtyModule, inst: ItemInstance) -> Array[Dictionary]:
 
 
 ## 换掉这一件：原位摆得下就在原位，不然另找地方；都放不下就不换、不扣这一次
-func swap_part(m: SpecialtyModule, inst: ItemInstance, def: ItemDef) -> String:
+func swap_part(m: SpecialtySlot, inst: ItemInstance, def: ItemDef) -> String:
 	var run := m.run()
 	var uid := Bundle.noted(inst, m.data.get("swap", {}))
 	if uid == ItemInstance.NONE or TradeKits.touched(inst) or not run.board.has_item(inst.uid):
@@ -192,11 +191,11 @@ static func replace(run: RunState, inst: ItemInstance, def: ItemDef, uid: int = 
 
 
 #region 辨迹
-static func keen(m: SpecialtyModule) -> bool:
+static func keen(m: SpecialtySlot) -> bool:
 	return bool(m.data.get("keen", false))
 
 
-func rows(m: SpecialtyModule) -> Array[Dictionary]:
+func rows(m: SpecialtySlot) -> Array[Dictionary]:
 	if not keen(m) or m.pick == &"":
 		return []
 	var parts: PackedStringArray = []

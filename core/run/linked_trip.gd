@@ -67,7 +67,7 @@ const MODULES := {
 	&"roots": &"map",
 	&"hull": &"map",
 	&"wagon": &"map",
-	&"specialty": ["faction", "pick", "started", "data"],
+	&"specialty": ["slots"],     # FACTION-HIRE：雇的几项是整趟的，到第二张图不再付钱；认着旧图的几样见 [method _mix_modules]
 	&"shelf": &"trip",
 	&"road_sketch": &"trip",
 	&"route_quote": &"map",
@@ -307,12 +307,14 @@ static func _mix_modules(a: Dictionary, d: Dictionary) -> void:
 	if d.get("guild") is Dictionary and not (d["guild"].get("dress", {}) as Dictionary).has("used"):
 		d["guild"]["dress"] = {}
 	if d.get("specialty") is Dictionary:
-		var data: Dictionary = d["specialty"]["data"]
-		for k in SPEC_NODES:
-			if data.has(k):
-				data[k] = -1     # 「一局里头一个」已经过了：认的点换成不在图上的号
-		for k in ["helped", "blessed"]:
-			data.erase(k)     # 新图上的休息点、神坛重新算
+		d["specialty"] = d["specialty"].duplicate(true)
+		for s: Dictionary in d["specialty"]["slots"]:
+			s["hints"] = []     # 指的是旧图上的点
+			for k in SPEC_NODES:
+				if s["data"].has(k):
+					s["data"][k] = -1     # 「一局里头一个」已经过了：认的点换成不在图上的号
+			for k in ["helped", "blessed"]:
+				s["data"].erase(k)     # 新图上的休息点、神坛重新算
 	if a.get(SCALING) is Dictionary:
 		d[SCALING] = {"cfg": a[SCALING]["cfg"], "written": {}}     # 敌人倍率的开关是整趟的，写过哪些点不是
 	if d.get("cargo") is Dictionary and not bool(d["cargo"]["delivered"]):

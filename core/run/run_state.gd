@@ -965,8 +965,8 @@ func _won_corpse(node: MapNode, corpse: GridInventory) -> GridInventory:
 	if comm != null:
 		comm.add_proof(node, out)
 	var spec := SpecialtyModule.of(self)
-	if spec != null and not spec.paused and spec.effect() != null:
-		spec.effect().on_loot(spec, node, out)
+	if spec != null:
+		spec.on_loot(node, out)
 	var guild := GuildModule.of(self)
 	if guild != null:
 		guild.on_loot(node, out)     # GUILD-02：完整剥取

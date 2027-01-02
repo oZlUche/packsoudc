@@ -3926,8 +3926,8 @@ func _long_trip(chapter: ChapterDef) -> bool:
 	return not tutorial_chapters().has(chapter) and SideAreas.advances(chapter)
 
 
-## FACTION-01：出征页挑的阵营专精 `{"faction", "pick", "reserve": 封存的那件在棋盘上的 uid}`，[method begin] 取走就清
-var specialty: Dictionary = {}
+## FACTION-HIRE：出征页雇的几项阵营专精 [{"faction", "pick"}]，按选的先后，[method begin] 取走就清
+var hires: Array[Dictionary] = []
 ## 专精做不成、这一局没出发的原因
 var specialty_why := ""
 ## JOINT-02：这一趟选的联合服务（出征页写；开局那一刻读一次就清掉）
@@ -3950,9 +3950,10 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	var refused := start_refusal(chapter, layout, preset)
 	var gate := sluice if Sluice.has(meta) and Sluice.fits(chapter) and not second_map and not use_rubbing else {}
 	sluice = {}
-	var spec := specialty
-	specialty = {}
-	specialty_why = ""
+	var hired: Array[Dictionary] = hires if specialty_open(chapter) else ([] as Array[Dictionary])
+	hires = []
+	specialty_why = Specialties.refuse(meta.commissions, hired) if not hired.is_empty() else ""
+	var hired_ids := Specialties.ids_of(hired)
 	var joint_id := joint if joint_open(chapter) and JointServices.tier(meta.commissions, joint) > 0 else &""
 	joint = &""
 	if joint_open(chapter) and ImprintSample.used(meta) and joint_id != JointServices.IMPRINT:
@@ -3964,11 +3965,10 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if refused != "":
 		push_warning("GameFlow.begin：%s" % refused)
 		return null
+	if specialty_why != "":
+		return null     # 有一项雇不了就整趟不出发，不替玩家丢掉那一项
 	if not SideAreas.advances(chapter):
 		difficulty = null     # AREA-01：小型区域没有难度可选
-	var spec_def := Commissions.faction(StringName(String(spec.get("faction", "")))) if specialty_open(chapter) else null
-	if spec_def != null and not Specialties.usable(meta.commissions, spec_def):
-		spec_def = null
 	var kit: Array[StringName] = []
 	if loadout != null:
 		kit = loadout.items.duplicate()
@@ -4034,7 +4034,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	var rub := MapRubbing.of(meta, chapter) if use_rubbing else {}
 	use_rubbing = false
 	if not rub.is_empty():
-		if MapRubbing.why(rub, scale, difficulty, spec_def.id if spec_def != null else &"") != "" or mod06_config() != null:
+		if MapRubbing.why(rub, scale, difficulty, hired_ids) != "" or mod06_config() != null:
 			return null     # 出征页本来就选不了，这里兜底
 		inputs[MapRubbing.INPUT] = rub
 		inputs.erase(AtlasPerks.MAP_SEED)
@@ -4069,12 +4069,17 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		inputs[JointModule.ID] = {"service": String(joint_id), "tier": JointServices.tier(meta.commissions, joint_id)}     # JOINT-02
 	if rule != &"":
 		inputs[RuleRunModule.ID] = {"rule": String(rule)}     # RULE-RUN-01
-	if spec_def != null:
-		inputs[SpecialtyModule.ID] = {"faction": String(spec_def.id), "pick": String(spec.get("pick", ""))}
-		if Commissions.has_effect(meta.commissions, spec_def, &"trail_sense"):
-			inputs[SpecialtyModule.ID]["keen"] = true     # GUILD-01：辨迹
-		if Commissions.has_effect(meta.commissions, spec_def, &"tariff_pact"):
-			inputs[SpecialtyModule.ID]["pact"] = true     # ENVOY-02：关税协定
+	if not hired.is_empty():
+		var rows: Array[Dictionary] = []
+		for h in hired:
+			var by := Commissions.faction(StringName(String(h["faction"])))
+			var row := {"faction": String(by.id), "pick": String(h.get("pick", ""))}
+			if Commissions.has_effect(meta.commissions, by, &"trail_sense"):
+				row["keen"] = true     # GUILD-01：辨迹
+			if Commissions.has_effect(meta.commissions, by, &"tariff_pact"):
+				row["pact"] = true     # ENVOY-02：关税协定
+			rows.append(row)
+		inputs[SpecialtyModule.ID] = {"hires": rows}
 	# 2026-10-22（作者定）：这一局带多少现金进来 —— 由开局屏选，从仓库账上扣，死在局内就没了。
 	# 夹在 0 和仓库余额之间：界面本来就按余额封顶，这里是兜底（存档改过、并发调用都不至于扣成负数）
 	# 285：收费预设出发这一刻付钱（钱不够开不了，界面本来就灰着出发键，这里兜底）；带入现金在付完之后的余额里封顶
@@ -4082,7 +4087,11 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if not gate.is_empty():
 		inputs[Sluice.INPUT] = gate
 		cost += Sluice.PRICE     # SLUICE-01：和收费预设一样，真出发才扣
+	var hire_fee := Specialties.quote(meta.commissions, hired_ids) if not hired.is_empty() else 0
+	cost += hire_fee     # FACTION-HIRE：同样真出发才扣，战败不退
 	if cost > 0 and (meta == null or meta.funds < cost):
+		if hire_fee > 0:
+			specialty_why = UiText.t("spec.poor")
 		return null
 	# 285 第二版：高级预设出发这一刻消耗一张券（没券开不了，界面本来就选不了，这里兜底）
 	# 作者 11-28：券不占仓库格子，记在 [member MetaState.tickets] 的张数上
@@ -4139,13 +4148,16 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 			return null
 	var before := meta.to_dict()
 	var note_count := _notes.size()
-	if spec_mod != null and Specialties.status(meta.commissions, spec_def) == Specialties.TRIAL:
-		meta.commissions.trials[String(spec_def.id)] = true
+	for id in hired_ids:
+		if Specialties.status(meta.commissions, Commissions.faction(id)) == Specialties.TRIAL:
+			meta.commissions.trials[String(id)] = true
 	if joint_open(chapter):
 		meta.commissions.perks[JointServices.LAST] = String(joint_id)
 		ImprintSample.release(meta)     # JOINT-05：下一趟重新算
-	if specialty_open(chapter):
-		meta.commissions.last_specialty = {"faction": String(spec_def.id), "pick": String(spec_mod.pick)} if spec_mod != null else {}
+	if not hired.is_empty():
+		meta.commissions.last_hires.clear()
+		for h in hired:
+			meta.commissions.last_hires.append({"faction": String(h["faction"]), "pick": String(h.get("pick", ""))})
 	if not rub.is_empty():
 		MapRubbing.spend(meta, chapter)     # RUBBING-01
 	meta.commissions.perks.erase(MapRubbing.OFFER)
@@ -4392,8 +4404,8 @@ func start_road(kind: StringName) -> bool:
 	if chapter == null or who == null or (plan["layout"] as Array).is_empty() or not save_meta():
 		return false
 	road = RoadTrip.enter(self, plan)
-	for left in ["specialty", "sluice"]:
-		set(left, {})
+	hires = []
+	sluice = {}
 	joint = &""
 	second_map = false
 	use_rubbing = false

@@ -21,22 +21,22 @@ func why(ctx: Dictionary, _pick: StringName) -> String:
 	return UiText.t("spec.no_target") % UiText.t("spec.kind_shop") if hidden(ctx) else ""
 
 
-func start(m: SpecialtyModule) -> String:
-	if bool(m.run().module_input(SpecialtyModule.ID).get("pact", false)):
+func start(m: SpecialtySlot) -> String:
+	if bool(m.input.get("pact", false)):
 		m.data[PACT] = true     # 出征时的声望：跟局存
 	return ""
 
 
-static func pct_of(m: SpecialtyModule) -> int:
+static func pct_of(m: SpecialtySlot) -> int:
 	return PACT_PCT if bool(m.data.get(PACT, false)) else PCT
 
 
-func on_shop(m: SpecialtyModule, session: ShopSession) -> void:
+func on_shop(m: SpecialtySlot, session: ShopSession) -> void:
 	session.found_bonus = func(inst: ItemInstance) -> int:
-		return pct_of(m) if not m.paused and not inst.def.is_bullion() and found(m.run(), inst) else 0
+		return pct_of(m) if not m.paused() and not inst.def.is_bullion() and found(m.run(), inst) else 0
 
 
-func rows(m: SpecialtyModule) -> Array[Dictionary]:
+func rows(m: SpecialtySlot) -> Array[Dictionary]:
 	return [{"name": Specialties.name_of(Commissions.faction(&"envoy")), "side": UiText.t("spec.sell_more") % pct_of(m), "def": UiText.t("spec.sell_tip")}]
 
 

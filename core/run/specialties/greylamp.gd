@@ -11,7 +11,7 @@ func text_values() -> Dictionary:
 	return {"count": 1}
 
 
-func wire(m: SpecialtyModule) -> void:
+func wire(m: SpecialtySlot) -> void:
 	var run := m.run()
 	run.hooks.register(&"rescue_ready", func(node: MapNode, kind: StringName) -> bool:
 		return can_help(run, node) and not SpecialtyRoute.find(run, kind, [node.id]).is_empty())
@@ -19,8 +19,8 @@ func wire(m: SpecialtyModule) -> void:
 
 
 static func can_help(run: RunState, node: MapNode) -> bool:
-	var m := SpecialtyModule.of(run)
-	return m != null and not m.paused and m.faction == &"greylamp" and node != null and NodeEvents.effective_type(node) == REST \
+	var m := SpecialtyModule.slot_of(run, &"greylamp")
+	return m != null and node != null and NodeEvents.effective_type(node) == REST \
 		and not (m.data.get(HELPED, []) as Array).any(func(id: Variant) -> bool: return int(id) == node.id)
 
 
@@ -31,7 +31,7 @@ static func help(run: RunState, node: MapNode, kind: StringName) -> Dictionary:
 	var hint := SpecialtyRoute.find(run, kind, [node.id])
 	if hint.is_empty():
 		return {}
-	var m := SpecialtyModule.of(run)
+	var m := SpecialtyModule.slot_of(run, &"greylamp")
 	(m.data.get_or_add(HELPED, []) as Array).append(node.id)
 	m.hints = m.hints.filter(func(h: Dictionary) -> bool: return h["kind"] != hint["kind"])     # 同一种只留最新问来的
 	SpecialtyRoute.point(m, hint)

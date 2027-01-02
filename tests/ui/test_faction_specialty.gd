@@ -24,6 +24,7 @@ static func _game(root: Window, reps: Dictionary):
 			flow.meta.grant_unlock(ch.grants_unlock)
 	for f in reps:
 		flow.meta.commissions.rep[f] = reps[f]
+	flow.meta.funds = 200     # FACTION-HIRE：雇得起
 	return game
 
 
@@ -104,14 +105,13 @@ static func frame_entry(t: TestCase, root: Window) -> void:
 	t.check(picker.find_child("Spec_greylamp", true, false) == null, "9 声望的不列")
 	t.eq(Specialties.status(flow.meta.commissions, Commissions.faction(&"legion")), Specialties.TRIAL, "10 声望 = 试用")
 	t.eq(Specialties.status(flow.meta.commissions, Commissions.faction(&"cartographers")), Specialties.OPEN, "25 声望 = 常驻")
-	t.check(not setup.choose_specialty(&"greylamp"), "声望不够选不上")
-	t.check(setup.choose_specialty(&"legion"), "选随队工匠")
-	t.check(setup._loan_box() == null and setup.reserved() == null, "不占背包，也不封东西")
+	t.check(not setup.hire(&"greylamp"), "声望不够选不上")
+	t.check(setup.hire(&"legion"), "选随队工匠")
+	t.check(not setup.board.items().any(func(i: ItemInstance) -> bool: return LoanCase.is_loan(i)), "不占背包")
 	t.check(flow.meta.commissions.trials.is_empty(), "选上不算用掉试用")
-	t.check(setup.choose_specialty(&"cartographers"), "换成勘探员，不用另挑")
-	setup.choose_specialty(&"legion")
+	t.check(setup.hire(&"cartographers"), "再雇勘探员，不用另挑")
 	setup.cancel()
-	t.check(flow.meta.commissions.trials.is_empty() and flow.meta.commissions.last_specialty.is_empty(), "没出征：试用还在")
+	t.check(flow.meta.commissions.trials.is_empty() and flow.meta.commissions.last_hires.is_empty(), "没出征：试用还在")
 	_close(game)
 
 
@@ -142,7 +142,7 @@ static func frame_none_is_same(t: TestCase, root: Window) -> void:
 		for k in ["started", "started_at"]:
 			d.erase(k)
 		texts.append(JSON.stringify(d).replace(String(d["run_id"]), "run"))     # 每局现编的编号，战后实收和大地之神那几处也记着
-		t.check(not game.flow.meta.commissions.to_dict().has("trials") and not game.flow.meta.commissions.to_dict().has("last_specialty"), "局外存档也没有新键")
+		t.check(not game.flow.meta.commissions.to_dict().has("trials") and not game.flow.meta.commissions.to_dict().has("last_hires"), "局外存档也没有新键")
 		_close(game)
 	t.eq(texts[0].length(), texts[1].length(), "存档一样长")
 	t.check(texts[0] == texts[1], "存档一样")
@@ -154,7 +154,7 @@ static func frame_legion(t: TestCase, root: Window) -> void:
 		var game = _game(root, {"legion": 10})
 		var flow: GameFlow = game.flow
 		var setup = _setup(game)
-		setup.choose_specialty(&"legion")
+		setup.hire(&"legion")
 		var run := _depart(t, game, setup)
 		t.check(flow.meta.commissions.trials.has("legion"), "确认出征：试用用掉")
 		for it: ItemInstance in run.board.items():
@@ -219,7 +219,7 @@ static func frame_old_save(t: TestCase, root: Window) -> void:
 	var game = _game(root, {"greylamp": 25})
 	var flow: GameFlow = game.flow
 	var setup = _setup(game)
-	setup.choose_specialty(&"greylamp")
+	setup.hire(&"greylamp")
 	var run := _depart(t, game, setup)
 	for it: ItemInstance in run.board.items():
 		if not run.board.acts_as_bag(it.def):
@@ -232,7 +232,7 @@ static func frame_old_save(t: TestCase, root: Window) -> void:
 	t.check(run.board.try_add(bag, true), "种袋")
 	var back := RunSave.from_text(RunSave.to_text(run), flow.items, flow.enemies, flow.sets)
 	t.eq([_first(back, &"envoy_crate"), _first(back, &"ration").is_reserved(), LoanCase.is_filled(_first(back, &"growers_seedbag"))], [null, false, true], "空的收走，口粮解封，装着的留着")
-	SpecialtyModule.of(back).data["swap"] = "turnip"
+	SpecialtyModule.slot_of(back, &"greylamp").data["swap"] = "turnip"
 	var got := SpecialtyModule.redeem(back, _first(back, &"growers_seedbag"))
 	t.eq(got.map(func(i: ItemInstance) -> StringName: return i.def.id), [&"turnip"], "选好换的照选的给")
 	back.dispose()
@@ -244,9 +244,9 @@ static func frame_survey(t: TestCase, root: Window) -> void:
 	var game = _game(root, {"cartographers": 25})
 	var flow: GameFlow = game.flow
 	var setup = _setup(game)
-	t.check(setup.choose_specialty(&"cartographers"), "选上")
+	t.check(setup.hire(&"cartographers"), "选上")
 	var run := _depart(t, game, setup)
-	var spec := SpecialtyModule.of(run)
+	var spec := SpecialtyModule.slot_of(run, &"cartographers")
 	t.check(spec.hints.size() >= 2, "指了 %d 处" % spec.hints.size())
 	for h in spec.hints:
 		t.check(SpecialtyRoute.is_kind(run.map.get_node(int(h["to"])), StringName(String(h["kind"]))) and int(h["steps"]) > 0, "真是%s，写了几步" % h["kind"])
@@ -267,13 +267,15 @@ static func frame_survey(t: TestCase, root: Window) -> void:
 		more.append(s.extra_searches)
 	t.eq([more[0] - more[1], more[2]], [1, more[0]], "第一个多一次，第二个照旧，回到第一个还是多")
 	var again := RunSave.from_text(RunSave.to_text(run), flow.items, flow.enemies, flow.sets)
-	var back := SpecialtyModule.of(again)
+	var back := SpecialtyModule.slot_of(again, &"cartographers")
 	t.check(back != null and back.started and back.faction == &"cartographers" and back.hints == spec.hints and back.data == spec.data, "读档原样，不重指")
 	again.dispose()
 	_end(t, game, true)
 	flow.finish_result()
 	flow.new_run()
-	t.eq(game.base().spec_faction, &"cartographers", "下一局默认沿用")
+	t.eq([game.base().hires.size(), flow.meta.commissions.last_hires], [0, [{"faction": "cartographers", "pick": ""}]], "下一局不自动雇，记着上回的")
+	game.base().hire_again()
+	t.eq(game.base().hired_ids(), [&"cartographers"], "【沿用上次】")
 	_close(game)
 
 
@@ -281,7 +283,7 @@ static func frame_rescue(t: TestCase, root: Window) -> void:
 	t.begin("FACTION-01 · 随行救护走一趟：不用带口粮，每个休息点帮一次")
 	var game = _game(root, {"greylamp": 25})
 	var setup = _setup(game)
-	t.check(setup.choose_specialty(&"greylamp"), "选随行救护")
+	t.check(setup.hire(&"greylamp"), "选随行救护")
 	t.check(not setup.can_depart().contains(Names.of(game.flow.items.get_def(&"ration"))), "没带口粮也能走")
 	var run := _depart(t, game, setup)
 	var rests: Array = run.map.node_ids().filter(func(id: int) -> bool: return run.map.get_node(id).type == &"rest" and id != run.travel.current_id)
@@ -306,7 +308,7 @@ static func frame_rest_options(t: TestCase, root: Window) -> void:
 	for with in [false, true]:
 		var setup = _setup(game)
 		if with:
-			setup.choose_specialty(&"greylamp")
+			setup.hire(&"greylamp")
 		var run := _depart(t, game, setup)
 		var id: int = run.map.node_ids().filter(func(i: int) -> bool: return run.map.get_node(i).type == &"rest")[0]
 		run.map.get_node(id).content["event"] = "rest_default"

@@ -35,7 +35,7 @@ static func _walk(t: TestCase, root: Window, faction: StringName, first: StringN
 		var game = F._game(root, {String(faction): 10})
 		var flow: GameFlow = game.flow
 		var setup = F._setup(game)
-		t.check(setup.choose_specialty(faction), "选上")
+		t.check(setup.hire(faction), "选上")
 		var run: RunState = F._depart(t, game, setup)
 		var spec := SpecialtyModule.of(run)
 		_put(run, first, "departure")
@@ -73,14 +73,14 @@ static func _pilgrim(t: TestCase, root: Window, rep: int) -> Array:
 	t.check(Formal.open_temple(setup.flow, &"brute") and Pantheon.choose(meta, &"brute"), "蛮神的神殿开了")
 	t.check(Pantheon.choice(meta) != &"", "奉一位神")
 	t.eq(setup.specialty_why(&"pantheon", &""), "", "能选巡礼")
-	t.check(setup.choose_specialty(&"pantheon"), "选上")
+	t.check(setup.hire(&"pantheon"), "选上")
 	return [game, F._depart(t, game, setup)]
 
 
 static func _visit(run: RunState, id: int) -> void:
 	run.travel.current_id = id
 	run.map.get_node(id).state = MapNode.State.VISITED
-	var spec := SpecialtyModule.of(run)
+	var spec := SpecialtyModule.slot_of(run, &"pantheon")
 	spec.effect().on_moved(spec, run.map.get_node(id))
 	run.events.altar_opened.emit(run.map.get_node(id))
 
@@ -109,7 +109,7 @@ static func frame_pilgrim(t: TestCase, root: Window) -> void:
 		var game = pair[0]
 		var flow: GameFlow = game.flow
 		var run: RunState = pair[1]
-		var spec := SpecialtyModule.of(run)
+		var spec := SpecialtyModule.slot_of(run, &"pantheon")
 		var altar := AltarModule.of(run)
 		var god := run.active_faith_id()
 		t.eq(run.faith_bless, rep == 75, "神坛自己的赐福要 75")
@@ -131,7 +131,7 @@ static func frame_pilgrim(t: TestCase, root: Window) -> void:
 			t.eq([altar.is_open(), _pilgrim_perks(run).size()], [i == 0, 0], "不占机会，一座一次")
 		t.eq(run.active_faith_id(), god, "信仰没动")
 		var back := _again(flow)
-		t.eq([SpecialtyModule.of(back).data, _pilgrim_perks(back).size()], [spec.data, 0], "读档还记得用过")
+		t.eq([SpecialtyModule.slot_of(back, &"pantheon").data, _pilgrim_perks(back).size()], [spec.data, 0], "读档还记得用过")
 		back.dispose()
 		F._close(game)
 
@@ -155,7 +155,7 @@ static func frame_pilgrim_entry(t: TestCase, root: Window) -> void:
 	t.check(not eff.hidden({"graph": g}), "有就列")
 	var p := SpecialtyPicker.new()
 	root.add_child(p)
-	p.show_choice(game.flow.meta.commissions, &"", &"", func(_f: StringName, _p: StringName) -> String: return "", func(_f: StringName) -> bool: return true)
+	p.show_choice(game.flow.meta.commissions, [] as Array[Dictionary], func(_f: StringName, _p: StringName) -> String: return "", func(_f: StringName) -> bool: return true)
 	t.check(p.find_child("Spec_pantheon", true, false) == null, "选择栏照着不列")
 	p.queue_free()
 	F._close(game)

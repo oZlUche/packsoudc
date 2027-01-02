@@ -367,7 +367,6 @@ static func frame_badge(t: TestCase, root: Window) -> void:
 	var setup = TF._setup(game)
 	var mine := func() -> Array: return setup.board.items().filter(func(i: ItemInstance) -> bool: return Regulars.is_loan(i))
 	t.eq(mine.call().size(), 1, "剑在棋盘上")
-	t.check(setup._loan_box() == null, "不算阵营专精的借件")
 	if mine.call().size() == 1:
 		t.check(setup.leave_loan(mine.call()[0].uid), "这趟不带")
 		setup._refresh()

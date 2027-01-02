@@ -111,6 +111,6 @@ static func run_pact(t: TestCase) -> void:
 		var shop := E1._open(s, int(got[2][0]))
 		t.eq(int(shop.found_bonus.call(one)), 20 if rep == 99 else 30, "%d 声望多几成" % rep)
 		var back := RunSave.from_text(RunSave.to_text(s), f.items, f.enemies, f.sets)
-		t.eq(Licence.pct_of(SpecialtyModule.of(back)), 20 if rep == 99 else 30, "存读一样")
+		t.eq(Licence.pct_of(SpecialtyModule.slot_of(back, &"envoy")), 20 if rep == 99 else 30, "存读一样")
 		back.dispose()
 		Support.cleanup(E1.PREFIX)

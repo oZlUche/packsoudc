@@ -144,17 +144,17 @@ static func run_dress(t: TestCase) -> void:
 	# 和追迹者同一份尸体
 	mod.dress = {}
 	var spec := SpecialtyModule.new()
-	spec.faction = &"hunters"
+	spec.slots.append(SpecialtySlot.make(&"hunters", &"", s))
 	spec._run = s
 	s.modules[SpecialtyModule.ID] = spec
 	var corpse := GridInventory.new(Vector2i(4, 4))
 	var hide := ItemInstance.create(s.items.get_def(&"beast_hide"), 0)
 	corpse.try_add(hide, true)
 	s.events.last_battle = {"content": {"enemy": "flame_wolf"}, "type": "battle"}
-	spec.data["swap"] = {str(hide.uid): ["beast_fang"]}
+	spec.slots[0].data["swap"] = {str(hide.uid): ["beast_fang"]}
 	mod.on_loot(node, corpse)
 	t.check(mod.dress.is_empty(), "追迹者正换着的那一份不再给")
-	spec.data["swap"] = {}
+	spec.slots[0].data["swap"] = {}
 	s.events.last_battle["type"] = "elite"
 	mod.on_loot(node, corpse)
 	t.check(mod.dress.is_empty(), "精英不算")

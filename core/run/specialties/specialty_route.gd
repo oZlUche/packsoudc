@@ -45,8 +45,8 @@ static func find(run: RunState, kind: StringName, skip: Array = []) -> Dictionar
 	return best
 
 
-## 真的指出来：藏在随机点里的当场揭开，记进 [member SpecialtyModule.hints]
-static func point(m: SpecialtyModule, hint: Dictionary) -> void:
+## 真的指出来：藏在随机点里的当场揭开，记进 [member SpecialtySlot.hints]
+static func point(m: SpecialtySlot, hint: Dictionary) -> void:
 	if hint.is_empty():
 		return
 	if bool(hint.get("hidden", false)):
@@ -79,10 +79,10 @@ static func name_of(hint: Dictionary) -> String:
 ## 追迹者标在地图上的点：点 id → 一句（去过的不标）
 static func marks(m: SpecialtyModule) -> Dictionary:
 	var out := {}
-	if m == null or m.paused or m.run() == null or m.run().map == null:
+	if m == null or m.paused or m._run == null or m._run.map == null:
 		return out
 	for h in m.hints:
 		var id := int(h.get("to", -1))
-		if h.has("enemy") and m.run().map.has_node(id) and not m.run().map.get_node(id).is_visited():
+		if h.has("enemy") and m._run.map.has_node(id) and not m._run.map.get_node(id).is_visited():
 			out[id] = name_of(h)
 	return out

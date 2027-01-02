@@ -188,7 +188,7 @@ func on_loot(node: MapNode, corpse: GridInventory) -> void:
 	var enemy := _run.enemies.enemy(StringName(String((battle.get("content", {}) as Dictionary).get("enemy", ""))))
 	if String(battle.get("type", "")) != "battle" or enemy == null or enemy.species != &"beast":
 		return
-	var spec := SpecialtyModule.of(_run)
+	var spec := SpecialtyModule.slot_of(_run, &"hunters")
 	var taken: Dictionary = spec.data.get("swap", {}) if spec != null else {}
 	var swap := {}
 	for inst: ItemInstance in corpse.items():

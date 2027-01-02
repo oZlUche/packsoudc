@@ -124,8 +124,7 @@ static func run_swap(t: TestCase) -> void:
 	var fang := Make._give(f, &"beast_fang", 4)
 	var uids := Bundle.uids_of(fang)
 	t.eq(uids[-1], fang.uid, "打头那件排最后")
-	var m := SpecialtyModule.new()
-	m._run = run
+	var m := SpecialtySlot.make(&"hunters", &"", run)
 	var h := Hunters.new()
 	var book := {}
 	for i: int in [0, 2, 3]:     # 第二件不是它身上掉的

@@ -122,14 +122,14 @@ static func of(meta: MetaState, chapter: ChapterDef) -> Dictionary:
 
 
 ## 这一趟用不了的原因（空 = 能用）
-static func why(rub: Dictionary, scale: StringName, difficulty: DifficultyDef, specialty: StringName) -> String:
+static func why(rub: Dictionary, scale: StringName, difficulty: DifficultyDef, hired: Array[StringName]) -> String:
 	if rub.is_empty():
 		return UiText.t("rub.none")
 	if String(rub["scale"]) != String(scale):
 		return UiText.t("rub.scale")
 	if not _same_difficulty(rub, difficulty):
 		return UiText.t("rub.difficulty")
-	if specialty == FACTION:
+	if hired.has(FACTION):
 		return UiText.t("rub.surveyor")
 	return ""
 

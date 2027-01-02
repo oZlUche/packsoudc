@@ -2,7 +2,7 @@
 ##
 ## - 箱子是一件普通占格道具，[constant ItemInstance.ISSUED_KEY] 记成 [constant SOURCE]：不能卖、不带回家，空着也占格。
 ## - 封进去的东西整件写进箱子的状态（[constant KEY]：原编号、词条、来源账都不变），重量加在箱子上，局内取不出来。
-## - 撤离时箱子还在棋盘上：[method SpecialtyEffect.redeem] 说兑成什么（默认原样还原）；战败、丢在地上 = 一起没了。
+## - 撤离时箱子还在棋盘上：[method SpecialtyModule.redeem] 原样还原；战败、丢在地上 = 一起没了。
 ##
 ## 只管装和拆；谁能装、装几件是各方专精自己的事（[code]core/run/specialties/<阵营>.gd[/code]）
 class_name LoanCase

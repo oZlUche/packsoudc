@@ -62,7 +62,7 @@ func _go(part: String) -> void:
 		_large(game.flow)
 		var setup = F._setup(game)
 		setup.open_bar(setup.BAR_SPECIALTY)
-		setup.choose_specialty(M.ENVOY)
+		setup.hire(M.ENVOY)
 		await _shot("6_licence")
 		var run: RunState = F._depart(TestCase.new(), game, setup)
 		var map = game.base()

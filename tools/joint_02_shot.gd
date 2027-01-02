@@ -33,7 +33,7 @@ func _go(part: String) -> void:
 	for id in ["base_tour", "god_pick", "level_pick"]:
 		flow.meta.coach_seen.append(id)
 	var setup = F._setup(game)
-	setup.choose_specialty(&"legion")
+	setup.hire(&"legion")
 	setup.choose_joint(JointServices.HOTPOT if part == "pot" else JointServices.WAYBILL)
 	if part == "setup":
 		setup.show_page(0)

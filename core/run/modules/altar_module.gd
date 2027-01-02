@@ -144,8 +144,8 @@ func actions() -> Array[FaithPerk]:
 		if (p as FaithPerk).altar_label() != "":
 			out.append(p)
 	var spec := SpecialtyModule.of(_run)     # FACTION-02：巡礼
-	if spec != null and not spec.paused and spec.effect() != null:
-		out.append_array(spec.effect().altar_perks(spec))
+	if spec != null:
+		out.append_array(spec.altar_perks())
 	return out
 
 

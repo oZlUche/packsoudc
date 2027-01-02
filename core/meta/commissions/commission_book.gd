@@ -55,8 +55,8 @@ var gifts_drawn: Dictionary = {}
 var node_news: Array[Dictionary] = []
 ## FACTION-01：试用过专精的阵营 id → true（确认出征才记；没用过不写进存档）
 var trials: Dictionary = {}
-## FACTION-01：上一局带的专精 {"faction", "pick"}，出征页默认沿用（没带过不写进存档）
-var last_specialty: Dictionary = {}
+## FACTION-HIRE：上一回雇的那几项专精 [{"faction", "pick"}]，按选的先后；出征页点【沿用上次】才照着雇（没雇过不写进存档）
+var last_hires: Array[Dictionary] = []
 
 ## FACTION-03：声望福利的状态（[LogisticsDeals]：回营几次、哪一次用掉了拼单、哪一轮改过运输单）。空的不写进存档
 var perks: Dictionary = {}
@@ -149,8 +149,8 @@ func to_dict() -> Dictionary:
 		out["perks"] = _sorted(perks)
 	if not trials.is_empty():
 		out["trials"] = _sorted(trials)
-	if not last_specialty.is_empty():
-		out["last_specialty"] = last_specialty.duplicate()
+	if not last_hires.is_empty():
+		out["last_hires"] = last_hires.duplicate(true)
 	return out
 
 
@@ -173,9 +173,9 @@ static func from_dict(d: Variant) -> CommissionBook:
 	for k in src.get("trials", {}):
 		if bool(src["trials"][k]):
 			b.trials[String(k)] = true
-	var last: Variant = src.get("last_specialty", {})
-	if last is Dictionary and String(last.get("faction", "")) != "":
-		b.last_specialty = {"faction": String(last["faction"]), "pick": String(last.get("pick", ""))}
+	for row in src.get("last_hires", [src.get("last_specialty", {})]):     # 旧档只记一项
+		if row is Dictionary and String(row.get("faction", "")) != "":
+			b.last_hires.append({"faction": String(row["faction"]), "pick": String(row.get("pick", ""))})
 	for k in src.get("signed", {}):
 		if bool(src["signed"][k]):
 			b.signed[String(k)] = true

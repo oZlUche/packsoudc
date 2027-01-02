@@ -1,4 +1,5 @@
-## FACTION-01（docs/plans/2026-12-15-faction-rewards.md 第一节）：阵营专精 —— 每趟最多带一项，也可以不带，回营免费换。
+## FACTION-01（docs/plans/2026-12-15-faction-rewards.md 第一节）、FACTION-HIRE（docs/plans/faction-hire.md）：阵营专精 ——
+## 每趟雇零到 [constant MAX] 项，按项数收营地的钱（[constant PRICES]），出发成功那一刻才扣；试用的那次不收钱。
 ##
 ## 一方有没有专精看声望节点里有没有 `effect` = `specialty` 的那个：节点的声望 = 永久开放；`value.trial` = 到这个声望能试用一次，
 ## 确认出征才算用掉（[member CommissionBook.trials]）。名字和说明也在 `value` 里（`name` / `names` / `text` / `texts`）。
@@ -13,6 +14,10 @@ const OPEN := &"open"
 const TRIAL := &"trial"
 const USED := &"used"     # 试用过了，还没到永久开放
 const LOCKED := &"locked"
+
+const MAX := 3
+## 付钱的有几项 → 一共多少
+const PRICES: Array[int] = [0, 15, 45, 105]
 
 static var _effects: Dictionary = {}
 
@@ -50,6 +55,37 @@ static func status(book: CommissionBook, f: FactionDef) -> StringName:
 
 static func usable(book: CommissionBook, f: FactionDef) -> bool:
 	return status(book, f) in [OPEN, TRIAL]
+
+
+## 雇 [param ids] 这几项一共多少钱。出征页写的价和出发时扣的都问这里：只数永久开放的，试用的不算，先后无关
+static func quote(book: CommissionBook, ids: Array[StringName]) -> int:
+	var paid := ids.filter(func(id: StringName) -> bool: return status(book, Commissions.faction(id)) == OPEN).size()
+	return PRICES[mini(paid, PRICES.size() - 1)]
+
+
+static func ids_of(hires: Array[Dictionary]) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for h in hires:
+		out.append(StringName(String(h["faction"])))
+	return out
+
+
+## 这几项为什么不能一起雇（空串 = 行）：多了、重了、有一方现在用不了
+static func refuse(book: CommissionBook, hires: Array[Dictionary]) -> String:
+	if hires.size() > MAX:
+		return UiText.t("spec.full") % MAX
+	var ids := ids_of(hires)
+	for id in ids:
+		var f := Commissions.faction(id)
+		if f == null or ids.count(id) > 1 or not usable(book, f):
+			return blame(id, UiText.t("spec.cannot"))
+	return ""
+
+
+## 「随队工匠：……」
+static func blame(id: StringName, why: String) -> String:
+	var f := Commissions.faction(id)
+	return (name_of(f) if f != null else String(id)) + UiText.t("tip.colon") + why
 
 
 static func rep(f: FactionDef) -> int:

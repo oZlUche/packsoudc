@@ -39,7 +39,7 @@ static func frame_setup(t: TestCase, root: Window) -> void:
 	t.eq(J.open(flow.meta.commissions), [J.WAYBILL, J.HOTPOT, J.REFUGE] as Array[StringName], "四方都到 35：三种（万神院没到，JOINT-03 那两种不出）")
 	for s in J.ALL:
 		t.eq(setup._joint_picker.find_child("Joint_%s" % s, true, false) != null, J.open(flow.meta.commissions).has(s), "列着 %s" % s)
-	t.check(setup.choose_specialty(&"legion") and setup.choose_joint(J.WAYBILL) and setup.choose_joint(J.REFUGE), "专精和联合服务各选一项，能改")
+	t.check(setup.hire(&"legion") and setup.choose_joint(J.WAYBILL) and setup.choose_joint(J.REFUGE), "专精和联合服务各选一项，能改")
 	t.eq(setup.joint_now(), J.REFUGE, "只留最后选的")
 	var run: RunState = F._depart(t, game, setup)
 	t.check(SpecialtyModule.of(run) != null, "专精也在")
@@ -156,7 +156,7 @@ static func frame_refuge_told(t: TestCase, root: Window) -> void:
 	t.begin("JOINT-02 · 避难小径：勘探员指过的休息点不再列")
 	var game = F._game(root, _reps(55))
 	var setup = F._setup(game)
-	t.check(setup.choose_specialty(&"cartographers", &"rest") and setup.choose_joint(J.REFUGE), "两样都带")
+	t.check(setup.hire(&"cartographers", &"rest") and setup.choose_joint(J.REFUGE), "两样都带")
 	var run: RunState = F._depart(t, game, setup)
 	var told := int(SpecialtyModule.of(run).hints[0]["to"])
 	t.check(not JointModule.of(run).places().any(func(p: Dictionary) -> bool: return int(p["node"]) == told), "同一条情报不重复标")

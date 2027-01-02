@@ -22,18 +22,18 @@ func why(ctx: Dictionary, _pick: StringName) -> String:
 	return UiText.t("spec.no_faith") if StringName(String(ctx.get("faith", ""))) == &"" else ""
 
 
-func start(m: SpecialtyModule) -> String:
+func start(m: SpecialtySlot) -> String:
 	if m.run().active_faith() == null:
 		return UiText.t("spec.no_faith")
 	_point(m)
 	return ""
 
 
-func on_moved(m: SpecialtyModule, _node: MapNode) -> void:
+func on_moved(m: SpecialtySlot, _node: MapNode) -> void:
 	_point(m)
 
 
-func _point(m: SpecialtyModule) -> void:
+func _point(m: SpecialtySlot) -> void:
 	var ahead := SpecialtyRoute.still_ahead(m.run(), m.hints)
 	m.hints.clear()
 	if ahead.is_empty():
@@ -46,11 +46,11 @@ func _point(m: SpecialtyModule) -> void:
 	m.updated.emit()
 
 
-static func used(m: SpecialtyModule, at: int) -> bool:
+static func used(m: SpecialtySlot, at: int) -> bool:
 	return (m.data.get(BLESSED, []) as Array).any(func(id: Variant) -> bool: return int(id) == at)
 
 
-func altar_perks(m: SpecialtyModule) -> Array[FaithPerk]:
+func altar_perks(m: SpecialtySlot) -> Array[FaithPerk]:
 	var run := m.run()
 	var out: Array[FaithPerk] = []
 	if run.travel != null and not used(m, run.travel.current_id):
@@ -73,7 +73,7 @@ static func candidates(run: RunState) -> Array[ItemInstance]:
 	return out
 
 
-static func bless(m: SpecialtyModule, uid: int) -> String:
+static func bless(m: SpecialtySlot, uid: int) -> String:
 	var run := m.run()
 	var it := run.board.get_item(uid)
 	if it == null or used(m, run.travel.current_id) or not candidates(run).has(it):
