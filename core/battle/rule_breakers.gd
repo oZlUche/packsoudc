@@ -1,13 +1,13 @@
 ## UNIQUE-01：四件打破规则的装备（设计稿 docs/plans/2026-12-23-rule-breakers.md）。每件只打破一条，同名多带一件没有第二份效果。
 ##
-## - 断弦：贴着它的武器自主出手而耐力不足，差的部分改扣生命（[ResourceCost]）
+## - 断弦：增益槽上的武器自主出手而耐力不足，差的部分改扣生命（[ResourceCost]）
 ## - 搭桥镜：贴着它的道具彼此都算相邻（[method BattleCompiler._lit_neighbors]）
 ## - 空心环：正中那一格里的道具，每次发动结算两次（[method RuleEngine._settle]）
 ## - 逆秤：超重不减耐力回复；开战负重每超出额定 10%，自己的直接伤害 +3%（[DamageAmp]）
 ##
 ## UNIQUE-02（docs/plans/2026-12-23-rule-breakers-2.md）再来四件：
 ## - 空白铭牌：摆法条件数材质时它算任何一种（[method stands_in]、星轨 `star_match.gd`、展柜组合 `collector_catalog.gd`），一条里只顶一件
-## - 迟到扣：贴着它的武器前 4 秒不出手，到点一口气打完（[LateClasp]）
+## - 迟到扣：增益槽上的武器前 4 秒不出手，到点一口气打完（[LateClasp]）
 ## - 反面镜：每 4 秒一次，对手给你的下一个减益改由对手得到（[method turn]）
 ## - 借命灯：每场一次，生命归零后再打 5 秒（[method borrow]）
 ##
@@ -29,6 +29,9 @@ const FLAME := &"borrowed_flame"
 const NOTE := &"drowned_note"
 const TWIN := &"twin_mirror"
 const IDS: Array[StringName] = [STRING, MIRROR, RING, SCALE, BLANK, CLASP, TURNED, FLAME, NOTE, TWIN]
+
+## 靠增益槽管着武器的那两件
+const ON_WEAPONS: Array[StringName] = [STRING, CLASP]
 
 ## [member CombatantSpec.breakers] 的键
 const SNAPPED := "snapped"     # {武器 uid: true}
@@ -240,20 +243,16 @@ static func center_uid(board: GridInventory) -> int:
 
 ## 断弦管着的武器
 static func strung(board: GridInventory) -> Array[int]:
-	return _weapons_at(board, STRING)
+	return weapons_at(board, STRING)
 
 
-## 贴着 [param id] 的武器（搭桥镜连上的也算）
-static func _weapons_at(board: GridInventory, id: StringName) -> Array[int]:
+## 站在 [param id] 增益槽上的武器（搭桥镜连上的也算）
+static func weapons_at(board: GridInventory, id: StringName, active_faith: StringName = &"?") -> Array[int]:
 	var cord := active(board, id)
-	var out: Array[int] = []
 	if cord == null:
-		return out
-	for uid in touching(board, cord) + peers(board, cord.uid):
-		if not out.has(uid) and board.get_item(uid).def.has_tag(&"weapon"):
-			out.append(uid)
-	out.sort()
-	return out
+		return [] as Array[int]
+	var p := cord.def.adjacency
+	return BattleCompiler._lit_neighbors(board, cord, p.grant_cells, p.grant_filter, p.grant_filter_all, active_faith, true)
 
 
 ## 棋盘上起作用的那枚空白铭牌（展柜里的也算；多带的按它自己的材质算）
@@ -273,12 +272,12 @@ static func stands_in(board: GridInventory, inst: ItemInstance, filter: Array[St
 
 
 #region 编译
-static func compile_into(spec: CombatantSpec, board: GridInventory) -> void:
+static func compile_into(spec: CombatantSpec, board: GridInventory, active_faith: StringName = &"?") -> void:
 	if board == null:
 		return
 	for pair: Array in [[STRING, SNAPPED], [CLASP, CLASPED]]:
 		var on := {}
-		for uid in _weapons_at(board, pair[0]):
+		for uid in weapons_at(board, pair[0], active_faith):
 			if spec.item_of(uid) != null:
 				on[uid] = true
 		if not on.is_empty():
@@ -474,7 +473,7 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 	var who: Array[int] = []
 	match inst.def.id:
 		STRING, CLASP:
-			who = _weapons_at(grid, inst.def.id)
+			who = weapons_at(grid, inst.def.id)
 		RING:
 			who = [center_uid(grid)] as Array[int]
 		MIRROR:

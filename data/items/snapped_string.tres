@@ -1,18 +1,28 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_yx2kc"]
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_bvaqs"]
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_sabfn"]
-[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_vl64c"]
-[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_0vsla"]
-[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_vi0sm"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_0vsla"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_vi0sm"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="3_edn47"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="4_w57pd"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_v0l67"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_3pcf7"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="7_cvegd"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="8_ppgpt"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="9_ixnk2"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="10_yym6w"]
 
-[sub_resource type="Resource" id="Resource_edn47"]
-script = ExtResource("6_vi0sm")
+[sub_resource type="Resource" id="Resource_28asc"]
+script = ExtResource("3_edn47")
+grant_cells = Array[Vector2i]([Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(-1, 2), Vector2i(1, 0), Vector2i(1, 1), Vector2i(1, 2), Vector2i(0, -1), Vector2i(0, 3)])
+grant_filter = Array[StringName]([&"weapon"])
+grant_link = true
+
+[sub_resource type="Resource" id="Resource_7ykfw"]
+script = ExtResource("9_ixnk2")
 cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2)])
 
 [resource]
-script = ExtResource("5_0vsla")
+script = ExtResource("8_ppgpt")
 id = &"snapped_string"
 display_name = "断弦"
 display_names = {
@@ -21,8 +31,9 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_edn47")
+shape = SubResource("Resource_7ykfw")
 rarity = 3
 weight = 2
 tags = Array[StringName]([&"trinket", &"no_random_source"])
 material = "leather"
+adjacency = SubResource("Resource_28asc")

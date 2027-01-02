@@ -1779,6 +1779,8 @@ func _collect_markers(
 	marks: Dictionary, item: ItemInstance, offsets: Array[Vector2i], filter: Array[StringName], filter_all: Array[StringName],
 	kind: String, loads: Dictionary = {}
 ) -> void:
+	var picky := kind == "grant" and BattleCompiler.picks_takers(item.def)     # GLOVE-01：站上了但没吃到的不亮
+	var takers := BattleCompiler.takers_of(inventory, item) if picky else ([] as Array[int])
 	for cell in item.absolute_cells(offsets):
 		if not inventory.in_bounds(cell):
 			continue
@@ -1789,6 +1791,8 @@ func _collect_markers(
 			lit = lit and int(loads.get(inventory.cell_uid(cell), -2)) == item.uid
 		if kind == "grant" and lit and not GrowthProfile.adjacency_of(item).grant_met(inventory, _grant_lit(item)):
 			lit = false     # TRINKET-01：两头没凑成一对，两格都不亮
+		if picky:
+			lit = lit and takers.has(inventory.cell_uid(cell))
 		marks[cell].append([kind, lit])
 
 

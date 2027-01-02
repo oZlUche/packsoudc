@@ -1,19 +1,28 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_iu0av"]
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_oq3oc"]
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_6ov2a"]
-[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_fe5jx"]
-[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_6nibp"]
-[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_uh5lq"]
-[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_0lh8q"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_fe5jx"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_6nibp"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="3_uh5lq"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="4_0lh8q"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_ts5j8"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_6tpkk"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="7_q7x2x"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="8_al17n"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="9_5v6qn"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="10_s8pvy"]
 
-[sub_resource type="Resource" id="Resource_ts5j8"]
-script = ExtResource("7_0lh8q")
+[sub_resource type="Resource" id="Resource_5lnfn"]
+script = ExtResource("3_uh5lq")
+grant_cells = Array[Vector2i]([Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, -1), Vector2i(0, 2)])
+grant_filter = Array[StringName]([&"weapon"])
+grant_link = true
+
+[sub_resource type="Resource" id="Resource_lulol"]
+script = ExtResource("9_5v6qn")
 cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
 
 [resource]
-script = ExtResource("6_uh5lq")
+script = ExtResource("8_al17n")
 id = &"late_clasp"
 display_name = "迟到扣"
 display_names = {
@@ -22,8 +31,9 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_ts5j8")
+shape = SubResource("Resource_lulol")
 rarity = 3
 weight = 1
 tags = Array[StringName]([&"trinket", &"no_random_source"])
 material = "leather"
+adjacency = SubResource("Resource_5lnfn")

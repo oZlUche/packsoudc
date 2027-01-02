@@ -370,10 +370,13 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	lines.append_array(haul_lines(inst, board).map(EffectRows.mark))     # BAG-HAUL-01
 	lines.append_array(escape_lines(inst, board).map(EffectRows.mark))     # ESCAPE-BAG-01
 	lines.append_array(flesh_lines(inst))
-	lines.append_array(RuleBreakers.tip_lines(inst, board))     # UNIQUE-01
+	var broke := RuleBreakers.tip_lines(inst, board)     # UNIQUE-01
+	if not broke.is_empty() and RuleBreakers.ON_WEAPONS.has(def.id):
+		broke[0] = slot_rule(broke[0])
+	lines.append_array(broke)
 	if inst.def.id == CountdownModule.SPARE_HOUR:
 		lines.append(UiText.t("tip.spare_hour") % CountdownModule.SPARE_CLOCK)     # HOUR-BOSS-03
-	lines.append_array(Gloves.tip_lines(inst, board))     # GLOVE-01
+	lines.append_array(Gloves.rule_lines(def).map(slot_rule))     # GLOVE-01；麻绳手套的在下面增益句里
 	lines.append_array(TwoInOne.tip_lines(inst, board))     # FUSE-01
 	lines.append_array(Outfits.tip_lines(inst, board))     # SET-01
 	lines.append_array(BorrowedUmbrella.tip_lines(inst))     # CHAIN-03
@@ -642,7 +645,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if adj != null and not wild:
 		var g := AdjacencyText.grant(adj)
 		if g != "" and honor.is_empty() and not Makeshift.is_product(inst):
-			lines.append(EffectRows.mark("%s[color=@grant]%s[/color]" % [icon("grant"), g]))
+			lines.append(EffectRows.mark(slot_rule(g)))
 		var rv := AdjacencyText.receive(adj)
 		if rv != "":
 			lines.append(EffectRows.mark("%s[color=@receive]%s[/color]" % [icon("receive"), rv]))
@@ -653,6 +656,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			else:
 				lines.append(EffectRows.mark("%s[color=@grant]%s[/color]" % [icon("load"), line]))
 				lines.append(load_status_line(inst, board, spec))
+	lines.append_array(Gloves.tip_lines(inst, board))     # GLOVE-01：戴在哪把上，写在效果后面
 	if not wild:     # STAR-ELEM-01
 		var star := star_line(inst, board)
 		if star != "":
@@ -1565,6 +1569,11 @@ static func _loaded_apply(entry: Dictionary) -> String:
 	if b == null:
 		return ""
 	return EffectSays.gain(CombatEffect.Target.OPPONENT, _status_words(b, int(app.get("stacks", 1))))
+
+
+## 一条增益槽给出去的效果：图标 + 增益色
+static func slot_rule(text: String) -> String:
+	return "%s[color=@grant]%s[/color]" % [icon("grant"), text]
 
 
 ## 171 §4：晶石自己的那一行 ——「装在：魔法杖」/「装在：魔法杖（另一把法杖的装载槽也压着它：后放的优先）」/「闲置：没放在法杖的装载槽上」

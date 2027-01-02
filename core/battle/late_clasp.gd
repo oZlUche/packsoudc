@@ -1,4 +1,4 @@
-## UNIQUE-02【迟到扣】（设计稿 docs/plans/2026-12-23-rule-breakers-2.md）：贴着它的武器前 [constant HOLD] 不出手，
+## UNIQUE-02【迟到扣】（设计稿 docs/plans/2026-12-23-rule-breakers-2.md）：增益槽上的武器前 [constant HOLD] 不出手，
 ## 到点把攒下的次数一口气打出来，攒了几下每一下就加几个 [constant EACH_PCT]%，每下隔 [constant GAP]、照付消耗；付不起就停，剩下的作废。之后接着原来的节拍走。
 ##
 ## 攒几下不另外算：武器自己的冷却照走，每轮到一次记一下（[method hold]），所以开场的急速、预紧、轮读都算在内。

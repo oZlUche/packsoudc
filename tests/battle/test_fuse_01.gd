@@ -148,20 +148,20 @@ static func run_sand(t: TestCase) -> void:
 
 
 static func run_echo(t: TestCase) -> void:
-	t.begin("左右手 · 两只手套的效果都在；左右两把轮流出手，另一把提前；一边空着就没有")
+	t.begin("左右手 · 两只手套的效果都在；增益槽里两把轮流出手，另一把提前；只有一把就没有")
 	var db := U._db()
 	var b := U._board()
 	var left := U._put(b, db, &"hand_axe", Vector2i(1, 1))
 	var glove := U._put(b, db, &"echo_gloves", Vector2i(b.get_item(left.uid).origin.x + left.def.shape.size_rotated(0).x, 1))
 	var r := U._fight(_spec(b), U._dummy(), 30.0)
-	t.eq([Gloves.sides(b, glove), Gloves.pairs(b), U._effect(r, "echo_gloves").size()], [[] as Array[int], {glove.uid: left.uid}, 0], "右边空着")
+	t.eq([Gloves.two_of(b, glove), Gloves.pairs(b), U._effect(r, "echo_gloves").size()], [[] as Array[int], {glove.uid: left.uid}, 0], "右边空着")
 	t.check(U._effect(r, "left_glove").size() > 0, "左手的手套：再出一次")
 	t.eq(U._effect(r, "falconer_glove").size(), 0, "没有宠物")
 	var right := U._put(b, db, &"hand_axe", glove.origin + Vector2i(2, 0))
 	var pup := U._put(b, db, &"pet_ember_pup", glove.origin + Vector2i(0, 2))
 	t.not_null(pup, "手套下面放得下宠物")
 	r = U._fight(_spec(b), U._dummy(), 30.0)
-	t.eq(Gloves.sides(b, glove), [left.uid, right.uid] as Array[int], "左右各一把")
+	t.eq(Gloves.two_of(b, glove), [left.uid, right.uid] as Array[int], "增益槽里两把")
 	t.check(U._effect(r, "falconer_glove").size() > 0, "架鹰手套：叫宠物")
 	var quick := U._effect(r, "echo_gloves")
 	t.check(quick.size() >= 10 and quick.any(func(e: BattleEvent) -> bool: return e.get_int(&"target") == left.uid) \

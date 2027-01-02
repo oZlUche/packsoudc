@@ -1,9 +1,10 @@
-## GLOVE-01：四副手套（设计稿 docs/plans/2026-12-24-gloves-and-boots.md）。手套要和武器共边才有用，只认一把。
+## GLOVE-01：四副手套（设计稿 docs/plans/2026-12-24-gloves-and-boots.md）。手套靠增益槽给效果（作者 2027-01-02），只认一把。
 ##
-## - 认哪把：共边最长的那把；一样长的认靠上的，再认靠左的。左手的手套只在单手武器里认
-## - 一把武器只认一副：两副都认它时给共边长的那副，一样长给靠上靠左的；没轮到的那副不改认别的
+## - 认哪把：站在增益槽上的武器里，按 [member AdjacencyProfile.grant_cells] 的先后取头一把。格位跟着手套转，转一下就能换一把
+## - 一把武器只认一副：两副都认它时给靠上靠左的那副；没轮到的那副不改认别的
+## - 左手的手套只认单手武器、架鹰手套还认宠物，都写在格位的条件里
 ##
-## 摆法在编译那一刻读成 [member CombatantSpec.breakers] 的 [constant KEY]，战斗里不回看背包
+## 麻绳手套的减耗耐写在数据里（grant_mods），其余几副的效果在这里。摆法在编译那一刻读成 [member CombatantSpec.breakers] 的 [constant KEY]，战斗里不回看背包
 class_name Gloves
 extends RefCounted
 
@@ -17,11 +18,9 @@ const HALVES: Array[StringName] = [FALCON, LEFT]
 
 ## [member CombatantSpec.breakers] 的键：{武器 uid: {"id": 哪副, "uid": 手套 uid, "pet": 架鹰手套叫的宠物 uid}}
 const KEY := "gloves"
-## 左右手：[{"uid": 手套 uid, "pair": [左边那把, 右边那把], "last": 上一次出手的是哪把}]
+## 左右手：[{"uid": 手套 uid, "pair": [增益槽里头两把武器], "last": 上一次出手的是哪把}]
 const HANDS := "hands"
 
-## 麻绳手套：耗耐少百分之几
-const ROPE_PCT := 20
 ## 架鹰手套：每命中几次叫一次宠物，两次之间至少隔几秒
 const PET_EVERY := 3
 const PET_GAP := 4
@@ -30,7 +29,7 @@ const GUARD := &"mailed_guard"
 ## 左手的手套：再出一次的机会、那一次的伤害
 const AGAIN_PCT := 15
 const AGAIN_DAMAGE := 60
-## 左右手：左右两把轮流出手，另一把的这次冷却短百分之几
+## 左右手：那两把轮流出手，另一把的这次冷却短百分之几
 const HANDS_PCT := 8
 
 
@@ -43,44 +42,82 @@ static func present(board: GridInventory, it: ItemInstance) -> bool:
 	return it.def != null and not it.is_benched() and not Showcase.shown(board, it)
 
 
-## 手套 uid → 它管着的武器 uid
-static func pairs(board: GridInventory) -> Dictionary:
+## 手套 uid → 它管着的武器 uid。[param active] = 有效信仰（同 [method BattleCompiler._lit_neighbors]）
+static func pairs(board: GridInventory, active: StringName = &"?") -> Dictionary:
 	var out := {}
 	if board == null:
 		return out
-	var won := {}     # 武器 uid → [共边, 手套]
+	var won := {}     # 武器 uid → 手套
 	for it: ItemInstance in board.items():
 		if not is_glove(it.def) or not present(board, it):
 			continue
-		var weapon := wanted(board, it)
-		if weapon == null:
-			continue
-		var edge := shared_edge(board, it, weapon.uid)
-		var held: Array = won.get(weapon.uid, [])
-		if held.is_empty() or edge > int(held[0]) or (edge == int(held[0]) and before(it, held[1])):
-			won[weapon.uid] = [edge, it]
+		var weapon := wanted(board, it, active)
+		if weapon != null and (not won.has(weapon.uid) or before(it, won[weapon.uid])):
+			won[weapon.uid] = it
 	for uid: int in won:
-		out[(won[uid][1] as ItemInstance).uid] = uid
+		out[(won[uid] as ItemInstance).uid] = uid
 	return out
 
 
-## 这副手套想认的那把（可能已经归了别的手套）；没有挨着的武器 = null
-static func wanted(board: GridInventory, glove: ItemInstance) -> ItemInstance:
-	return closest(board, glove, func(it: ItemInstance) -> bool:
-		return it.def.has_tag(&"weapon") and (glove.def.id != LEFT or it.def.has_tag(&"one_hand")))
+## 站在这副手套增益槽上的道具，按格位先后；搭桥镜这类连上的排在后面，靠上靠左的在前
+static func on_slots(board: GridInventory, glove: ItemInstance, active: StringName = &"?") -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	var p := glove.def.adjacency
+	if p == null:
+		return out
+	var lit := BattleCompiler._lit_neighbors(board, glove, p.grant_cells, p.grant_filter, p.grant_filter_all, active, true)
+	for uid in BattleCompiler._first_by_cells(board, glove, p.grant_cells, lit, lit.size()):
+		out.append(board.get_item(uid))
+		lit.erase(uid)
+	var far: Array[ItemInstance] = []
+	for uid in lit:
+		far.append(board.get_item(uid))
+	far.sort_custom(before)
+	out.append_array(far)
+	return out
 
 
-## 架鹰手套叫的那只：共边最长的宠物，一样长算靠上靠左的；没有挨着的再看搭桥镜连上的
-static func pet_of(board: GridInventory, glove: ItemInstance) -> ItemInstance:
-	var is_pet := func(it: ItemInstance) -> bool: return it.def.has_tag(&"pet")
-	var near := closest(board, glove, is_pet)
-	if near != null:
-		return near
-	for uid in RuleBreakers.peers(board, glove.uid):
-		var it := board.get_item(uid)
-		if it != null and present(board, it) and is_pet.call(it) and (near == null or before(it, near)):
-			near = it
-	return near
+static func _tagged(board: GridInventory, glove: ItemInstance, tag: StringName, active: StringName) -> Array[ItemInstance]:
+	return on_slots(board, glove, active).filter(func(it: ItemInstance) -> bool: return it.def.has_tag(tag))
+
+
+## 这副手套想认的那把（可能已经归了别的手套）；增益槽上没有武器 = null
+static func wanted(board: GridInventory, glove: ItemInstance, active: StringName = &"?") -> ItemInstance:
+	var on := _tagged(board, glove, &"weapon", active)
+	return on[0] if not on.is_empty() else null
+
+
+## 架鹰手套叫的那只：增益槽上的头一只宠物
+static func pet_of(board: GridInventory, glove: ItemInstance, active: StringName = &"?") -> ItemInstance:
+	var on := _tagged(board, glove, &"pet", active)
+	return on[0] if not on.is_empty() else null
+
+
+## 左右手管着轮流出手的两把 `[uid, uid]`：增益槽上的头两把武器；不到两把就是空
+static func two_of(board: GridInventory, glove: ItemInstance, active: StringName = &"?") -> Array[int]:
+	var out: Array[int] = []
+	var on := _tagged(board, glove, &"weapon", active)
+	if on.size() >= 2:
+		out.assign([on[0].uid, on[1].uid])
+	return out
+
+
+## 增益槽上真的吃到这副手套效果的那几件：格位只在它们身上点亮，连结也只连它们
+static func served(board: GridInventory, glove: ItemInstance, active: StringName = &"?") -> Array[int]:
+	var out: Array[int] = []
+	if not present(board, glove):
+		return out
+	var on := pairs(board, active)
+	if on.has(glove.uid):
+		out.append(int(on[glove.uid]))
+		var pet := pet_of(board, glove, active) if glove.def.id in [FALCON, ECHO] else null
+		if pet != null and not out.has(pet.uid):
+			out.append(pet.uid)
+	if glove.def.id == ECHO:
+		for uid in two_of(board, glove, active):
+			if not out.has(uid):
+				out.append(uid)
+	return out
 
 
 ## 有边相贴、[param fits] 认的里面贴得最长的那件，一样长算靠上靠左的
@@ -123,35 +160,15 @@ static func _corner(it: ItemInstance) -> Vector2i:
 		if c.y < best.y or (c.y == best.y and c.x < best.x):
 			best = c
 	return best
-
-
-## 左右手左边、右边紧挨着的那把武器 `[左, 右]`：一边有几把就取贴得最长的，一样长算靠上的；哪边没有就是空
-static func sides(board: GridInventory, glove: ItemInstance) -> Array[int]:
-	var out: Array[int] = []
-	for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT]:
-		var edge := {}
-		for local in glove.cells():
-			var uid := board.cell_uid(glove.origin + local + d)
-			var it := board.get_item(uid) if uid > GridInventory.EMPTY_UID and uid != glove.uid else null
-			if it != null and present(board, it) and it.def.has_tag(&"weapon"):
-				edge[uid] = int(edge.get(uid, 0)) + 1
-		var best := 0
-		for uid: int in edge:
-			if best == 0 or edge[uid] > edge[best] or (edge[uid] == edge[best] and before(board.get_item(uid), board.get_item(best))):
-				best = uid
-		if best == 0 or out.has(best):
-			return [] as Array[int]
-		out.append(best)
-	return out
 #endregion
 
 
 #region 编译
-static func compile_into(spec: CombatantSpec, board: GridInventory) -> void:
+static func compile_into(spec: CombatantSpec, board: GridInventory, active: StringName = &"?") -> void:
 	if board == null:
 		return
 	var worn := {}
-	var on := pairs(board)
+	var on := pairs(board, active)
 	for glove: int in on:
 		var item := spec.item_of(int(on[glove]))
 		if item == null or spec.item_of(glove) == null:
@@ -159,15 +176,13 @@ static func compile_into(spec: CombatantSpec, board: GridInventory) -> void:
 		var inst := board.get_item(glove)
 		var row := {"id": String(inst.def.id), "uid": glove}
 		match inst.def.id:
-			ROPE:
-				StatModifier.make(BattleStats.STAMINA_COST, StatModifier.Mode.MULT, -float(ROPE_PCT)).apply_to(item.stats, 1)
 			FALCON:
-				var pet := pet_of(board, inst)
+				var pet := pet_of(board, inst, active)
 				if pet == null or spec.item_of(pet.uid) == null:
 					continue
 				row["pet"] = pet.uid
 			ECHO:
-				var bird := pet_of(board, inst)
+				var bird := pet_of(board, inst, active)
 				row["pet"] = bird.uid if bird != null and spec.item_of(bird.uid) != null else 0
 		worn[item.source_uid] = row
 	if not worn.is_empty():
@@ -176,7 +191,7 @@ static func compile_into(spec: CombatantSpec, board: GridInventory) -> void:
 	for it: ItemInstance in board.items():
 		if it.def == null or it.def.id != ECHO or not present(board, it):
 			continue
-		var two := sides(board, it)
+		var two := two_of(board, it, active)
 		if two.size() == 2 and two.all(func(uid: int) -> bool: return spec.item_of(uid) != null):
 			hands.append({"uid": it.uid, "pair": two, "last": 0})
 	if not hands.is_empty():
@@ -281,32 +296,34 @@ static func message(e: BattleEvent, glove: String, target: String) -> String:
 	return UiText.t("log.%s" % e.payload.get("effect", "")) % [glove, target]
 
 
-## 悬浮窗：规则一行；摆在背包里时再写现在戴在哪把上
+## 悬浮窗：这副给出去的效果，一条一行（前面配增益槽图标）；麻绳手套的由 [AdjacencyText] 按数据写
+static func rule_lines(def: ItemDef) -> Array[String]:
+	var out: Array[String] = []
+	if not is_glove(def):
+		return out
+	if def.id in [FALCON, ECHO]:
+		out.append(UiText.t("tip.falconer_glove") % [PET_EVERY, PET_GAP])
+	if def.id in [LEFT, ECHO]:
+		out.append(UiText.t("tip.left_glove") % [AGAIN_PCT, AGAIN_DAMAGE])
+	if def.id == ECHO:
+		out.append(UiText.t("tip.echo_gloves") % HANDS_PCT)
+	var guard := ContentLibrary.buffs().get(GUARD, null) as BuffDef if def.id == FISTS else null
+	if guard != null:
+		out.append(UiText.t("tip.mailed_fists") % [roundi(guard.duration_sec), guard.axis_stacks_per(StatAxes.BLOCK)])
+	return out
+
+
+## 悬浮窗：只戴一把的规矩；摆在背包里时再写现在戴在哪把上
 static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]:
 	var out: Array[String] = []
 	if inst == null or not is_glove(inst.def):
 		return out
-	match inst.def.id:
-		ROPE:
-			out.append(UiText.t("tip.rope_gloves") % ROPE_PCT)
-		FALCON:
-			out.append(UiText.t("tip.falconer_glove") % [PET_EVERY, PET_GAP])
-		FISTS:
-			var guard := ContentLibrary.buffs().get(GUARD, null) as BuffDef
-			if guard != null:
-				out.append(UiText.t("tip.mailed_fists") % [roundi(guard.duration_sec), guard.axis_stacks_per(StatAxes.BLOCK)])
-		LEFT:
-			out.append(UiText.t("tip.left_glove") % [AGAIN_PCT, AGAIN_DAMAGE])
-		ECHO:
-			out.append(UiText.t("tip.falconer_glove") % [PET_EVERY, PET_GAP])
-			out.append(UiText.t("tip.left_glove") % [AGAIN_PCT, AGAIN_DAMAGE])
-			out.append(UiText.t("tip.echo_gloves") % HANDS_PCT)
 	out.append("[color=@dim]%s[/color]" % UiText.t("tip.glove_rule"))
 	var grid := board as GridInventory
 	if grid == null or not grid.requires_bag or not grid.has_item(inst.uid) or not present(grid, inst):
 		return out
 	if inst.def.id == ECHO:
-		var two := sides(grid, inst)
+		var two := two_of(grid, inst)
 		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.echo_pair") % [Names.of_item(grid.get_item(two[0])), Names.of_item(grid.get_item(two[1]))]) if two.size() == 2
 			else "[color=@dim]%s[/color]" % UiText.t("tip.echo_idle"))
 	var weapon := wanted(grid, inst)
