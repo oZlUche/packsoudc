@@ -315,6 +315,8 @@ func _build_scale() -> void:
 	_pan_view = InventoryView.make(pan, font)
 	_pan_view.select_mode = true
 	_pan_view.item_picked.connect(func(_v: InventoryView, uid: int) -> void: put_on(int(_pan_uids.get(uid, -1))))
+	_pan_view.tip_item = func(uid: int) -> ItemInstance: return flow.run.board.get_item(int(_pan_uids.get(uid, -1))) if flow.run != null else null
+	_pan_view.tip_board = flow.run.board
 	left.add_child(_pan_view)
 	BoardFrame.wrap(_pan_view)
 	act_key = ScrollKey.primary(UiText.t("chest.scale_put"), weigh)
@@ -358,7 +360,10 @@ func _fill_pan() -> bool:
 		pan.remove((raw as ItemInstance).uid)
 	_pan_uids.clear()
 	for i in picked.size():
-		var shown := ItemInstance.create_preview(flow.run.board.get_item(picked[i]).def, 0, i + 1)
+		var real := flow.run.board.get_item(picked[i])
+		var shown := ItemInstance.create_preview(real.def, 0, i + 1)
+		shown.state = real.state.duplicate(true)     # 成摞的「×N」、词条照画
+		shown.state.erase(BoardStack.KEY)     # 秤盘上各占各的格
 		if not pan.try_add(shown, true):
 			return false
 		_pan_uids[shown.uid] = picked[i]
@@ -371,6 +376,13 @@ func _sync_scale() -> void:
 	var now := ChestTemper.total(flow.run, picked)
 	_overlay_frame.set_title(UiText.t("chest.scale_weight") % [now, need])
 	act_key.disabled = now < need
+	act_key.text = UiText.t("chest.scale_short") % (need - now) if now < need else UiText.t("chest.scale_put")
+	var each := ChestTemper.weights(flow.run)
+	var on_pan := {}
+	for uid: int in _pan_uids:
+		on_pan[uid] = each.get(_pan_uids[uid], 0)
+	_pan_view.weights = on_pan
+	_bag_view.weights = each
 	_bag_view.selected = {}
 	for uid in picked:
 		_bag_view.selected[uid] = true

@@ -730,6 +730,14 @@ static func draw_stack(canvas: CanvasItem, inst: ItemInstance, rot: int, anchor:
 	draw_badge(canvas, "×%d" % inst.stack_count() if left == "" else left, slot, int(HONOR_TEXT * cell / InventoryView.CELL), modulate)
 
 
+## CHEST-01：右上角写这件多重（右下角是「×N」）
+static func draw_weight(canvas: CanvasItem, inst: ItemInstance, anchor: Vector2, cell: float, weight: int, modulate: Color = Color.WHITE) -> void:
+	var k := cell / InventoryView.CELL
+	var best := corner_cell(inst.def.shape, inst.rotation, true, false)
+	var high := BagRackView.BADGE_H * HONOR_TEXT / BagRackView.BADGE_TEXT + BagRackView.BADGE_INSET * 2.0
+	draw_badge(canvas, str(weight), Rect2(anchor + Vector2(best) * cell, Vector2(cell, high * k)), int(HONOR_TEXT * k), modulate)
+
+
 ## GARDENER-02：种子没有自己的图，画它原来那件作物缩在一格里
 static func seed_art(inst: ItemInstance, cell_px: float = ART_CELL) -> Texture2D:
 	return icon_by_id(GardenerSeeds.crop_of(inst), cell_px)

@@ -6,8 +6,8 @@ func _init() -> void:
 	var per: Array[float] = []
 	for id in f.items.all_ids():
 		var d: ItemDef = f.items.get_def(id)
-		if d.weight > 0 and d.rarity <= 1 and ItemValue.of(d) > 0:
-			per.append(float(ItemValue.of(d)) / d.weight)
+		if ItemWeight.of(d) > 0 and d.rarity <= 1 and ItemValue.of(d) > 0:
+			per.append(float(ItemValue.of(d)) / ItemWeight.of(d))
 	per.sort()
 	@warning_ignore("integer_division")
 	print("每点重量的价值 普通/精良：中位 %.1f 下四分位 %.1f" % [per[per.size() / 2], per[per.size() / 4]])

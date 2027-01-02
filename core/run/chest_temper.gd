@@ -116,9 +116,15 @@ static func needs(node: MapNode, rules: ChestRules) -> int:
 	return rules.scale_weights[clampi(ChestPlacer.rarity_of(node), 0, rules.scale_weights.size() - 1)]
 
 
-## 一件在秤盘上多重：东西本来的重量 × 件数
-static func weight_of(inst: ItemInstance) -> int:
-	return inst.def.weight * inst.stack_count()
+## 背包里每件在秤盘上多重（uid → 重量）：和悬浮窗脚注秤砣旁那个数同一套算法（成摞、词条、减重都算）。
+## 别直接读 [member ItemDef.weight]：那里写 0 是「按格数和材质算」，不是没有重量
+static func weights(run: RunState) -> Dictionary:
+	var out := {}
+	var rules := run.buff_context().weight_pct
+	var cuts: Dictionary = run.haul_frame()["cuts"]
+	for inst: ItemInstance in run.board.items():
+		out[inst.uid] = maxi(0, GardenerCards.shown_weight(inst, run.board, rules) - int(cuts.get(inst.uid, 0)))
+	return out
 
 
 ## 这一件为什么放不上去；空串 = 能。任务物品、借来的、绑定的不收，装着东西的包先倒空
@@ -131,10 +137,9 @@ static func refusal(run: RunState, inst: ItemInstance) -> String:
 
 static func total(run: RunState, uids: Array[int]) -> int:
 	var sum := 0
+	var each := weights(run)
 	for uid in uids:
-		var inst := run.board.get_item(uid)
-		if inst != null:
-			sum += weight_of(inst)
+		sum += int(each.get(uid, 0))
 	return sum
 
 

@@ -1301,7 +1301,8 @@ func _on_action(a: ItemActions.Action) -> void:
 ## 钉住的道具窗原地重写一遍（锁了 / 解了之后），不重新计钉
 func _refresh_item() -> void:
 	var inst := _for_view.container().get_item(_uid)
-	var board: GridInventory = (_for_view as InventoryView).inventory if _for_view is InventoryView else null
+	var board := _board_of(_for_view)
+	inst = _told_of(_for_view, _uid, inst)
 	var full := ItemTooltip.describe_full(inst, board, role_of(_for_view, _uid), stone_of(_for_view, _uid))
 	_panel.set_item(full)
 	_panel.terms = full.get("terms", {})
@@ -1835,12 +1836,26 @@ static func stone_of(view: ContainerView, uid: int) -> String:
 	return ""
 
 
+## CHEST-01：棋盘上摆的是替身（秤盘）时，照原来那件、它原来在的棋盘写
+static func _told_of(view: ContainerView, uid: int, inst: ItemInstance) -> ItemInstance:
+	if view is InventoryView and (view as InventoryView).tip_item.is_valid():
+		var real: ItemInstance = (view as InventoryView).tip_item.call(uid)
+		return real if real != null else inst
+	return inst
+
+
+static func _board_of(view: ContainerView) -> GridInventory:
+	if not view is InventoryView:
+		return null
+	var v := view as InventoryView
+	return v.tip_board if v.tip_board != null else v.inventory
+
+
 func _show_for(view: ContainerView, uid: int, inst: ItemInstance, local: Vector2) -> void:
 	_for_view = view
 	_uid = uid
-	var board: GridInventory = null
-	if view is InventoryView:
-		board = (view as InventoryView).inventory
+	var board := _board_of(view)
+	inst = _told_of(view, uid, inst)
 	var r := view.item_rect(uid)
 	var anchor := view.get_global_transform() * r if r.has_area() else Rect2()
 	var note := String((view as InventoryView).pickup_fuse.get(uid, "")) if view is InventoryView else ""

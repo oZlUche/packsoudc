@@ -125,6 +125,15 @@ const GROUND_WAREHOUSE := {
 @export var show_adjacency: bool = true
 ## 085：物品右上角的小记号（uid → 文字），比如配了对等着合成的「合」。持有方设，改了 queue_redraw
 var badges: Dictionary = {}
+## CHEST-01：每件多重（uid → 数），右上角一枚数字牌。秤盘箱那一屏给；空 = 不画
+var weights: Dictionary = {}:
+	set(v):
+		if v != weights:
+			weights = v
+			queue_redraw()
+## CHEST-01：这块棋盘上摆的是替身时，悬浮窗照哪一件写（`func(uid: int) -> ItemInstance`）、那一件在哪块棋盘上
+var tip_item: Callable = Callable()
+var tip_board: GridInventory = null
 ## STAGGER-01：调过第一次的那几件，下沿写它第几秒动（uid → 字）
 ## TECH-NEW-01【活结】：这一场先放地上的那件（没有 = −1）
 var aside_uid := -1:
@@ -1029,6 +1038,8 @@ func _draw() -> void:
 			ItemPainter.draw_check(self, item, item.rotation, anchor, cell_px)     # 268：勾了的
 		if first_marks.has(item.uid) and not erosion_plate:
 			_draw_erosion_plate(cells, anchor, String(first_marks[item.uid]), COLOR_TEXT)
+		if weights.has(item.uid):
+			ItemPainter.draw_weight(self, item, anchor, cell_px, int(weights[item.uid]), tint)
 		if badges.has(item.uid):
 			var badge := String(badges[item.uid])
 			var box := item.def.shape.size_rotated(item.rotation)
