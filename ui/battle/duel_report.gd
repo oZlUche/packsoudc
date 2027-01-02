@@ -242,9 +242,11 @@ func _gift_page(side: int, given: SupportMeter) -> VBoxContainer:
 		list.add_child(_head(UiText.t("report.to_foe" if foe else "report.to_self"), ["report.stacks", "report.times"]))
 		for row in rows:
 			var def: BuffDef = recap.result.buffs.get(StringName(row["id"]), null)
-			var ink := UiPalette.damage_color(def.element) if def != null and def.element != &"" else DamageMeterWindow.BRASS
+			var bad: bool = def.is_debuff if def != null else (row["id"] == CombatantPanel.AXIS_PREFIX + StatAxes.DAMAGE_TAKEN) == (row["stacks"] > 0)
+			var ink := EffectIcons.tint_of(row["id"], def, 1 if bad else 2)     # 和效果栏一个色
 			var cell := _bar_row(EffectIcons.of(row["id"], row["stacks"]), row["name"], [str(absi(row["stacks"])), _times(row)],
 				absf(row["stacks"]) / absf(rows[0]["stacks"]), ink)
+			(cell.get_child(0).get_child(0) as TextureRect).modulate = ink
 			list.add_child(cell)
 			for from: Dictionary in row["from"]:
 				var line := _line(_face(side, int(from["uid"])), from["name"], [str(absi(from["stacks"])), _times(from)], SMALL_SIZE, DamageMeterWindow.INK_DIM)
