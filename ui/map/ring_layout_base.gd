@@ -98,7 +98,7 @@ func draw_edge(
 		canvas.draw_line(a, b, color, width, true)
 		return
 	var center := rect.get_center() if rect.has_area() else canvas_size(graph) / 2.0
-	canvas.draw_polyline(arc_points(a, b, center, RING_STEP * float(la)), color, width, true)
+	canvas.draw_polyline(arc_points(a, b, center, span(la)), color, width, true)
 
 
 ## 184：同层的边是那段圆弧上的点，跨层的直线（和 [method draw_edge] 一样）
@@ -108,18 +108,27 @@ func edge_points(graph: MapGraph, edge: MapEdge, a: Vector2, b: Vector2, rect: R
 	if la != int(levels.get(edge.to_id, -2)) or la <= 0:
 		return PackedVector2Array([a, b])
 	var center := rect.get_center() if rect.has_area() else canvas_size(graph) / 2.0
-	return arc_points(a, b, center, RING_STEP * float(la))
+	return arc_points(a, b, center, span(la))
 
 
 func draw_backdrop(canvas: CanvasItem, graph: MapGraph, rect: Rect2) -> void:
 	for lv in range(1, level_count(graph) + 1):
-		canvas.draw_arc(rect.get_center(), RING_STEP * float(lv), 0.0, TAU, 96, UiPalette.LINE, 1.0, true)
+		canvas.draw_arc(rect.get_center(), span(lv), 0.0, TAU, 96, UiPalette.LINE, 1.0, true)
+
+
+## 仅局内的生成环图启用。将外环间距让出少许给核心，外边界保持不变。
+var atlas_rings := 0
+var _reserved := false
+
+
+func span(level: int) -> float:
+	return RING_STEP * level + 6.0 * maxi(0, atlas_rings - level)
 
 
 func polar(rect: Rect2, level: int, angle: float) -> Vector2:
 	if level <= 0:
 		return rect.get_center()
-	return rect.get_center() + Vector2.from_angle(angle) * RING_STEP * float(level)
+	return rect.get_center() + Vector2.from_angle(angle) * span(level)
 
 
 func _ensure_solved(graph: MapGraph) -> void:
@@ -135,6 +144,26 @@ func _ensure_solved(graph: MapGraph) -> void:
 	var solver := RingAngleSolver.new()
 	solver.anchor = anchor_weight()
 	_angles = solver.solve(levels, fractions_of(graph), radial)
+	if atlas_rings > 0:
+		for ring in range(1, atlas_rings + 1):
+			var ids: Array = []
+			for k in levels:
+				if levels[k] == ring:
+					ids.append(k)
+			if ids.size() < 2:
+				continue
+			# 相邻印章留白；密集环至多占圆周的 97%。
+			var gap := minf(TAU * 0.97 / ids.size(), 2.0 * asin(81.0 / span(ring)))
+			for step in 24:
+				for i in ids.size():
+					for j in range(i + 1, ids.size()):
+						var a: int = ids[i]
+						var b: int = ids[j]
+						var d := angle_difference(_angles[a], _angles[b])
+						if absf(d) < gap:
+							var push := (1.0 if d >= 0.0 else -1.0) * (gap - absf(d)) * 0.5
+							_angles[a] -= push
+							_angles[b] += push
 	_warnings = solver.warnings
 	_cache_graph = graph
 	_cache_version = graph.version
@@ -151,3 +180,48 @@ static func arc_points(a: Vector2, b: Vector2, center: Vector2, radius: float) -
 	for k in steps + 1:
 		pts.append(center + Vector2.from_angle(a0 + sweep * float(k) / float(steps)) * radius)
 	return pts
+
+
+## 只在第一次确定起点后给棋子底座、箭头和邻点光圈留位。走路或缩放时不再次挪点。
+func reserve_space(g: MapGraph, rect: Rect2, here: int, near: Dictionary, z: float, base: float, ring_r: float) -> void:
+	if _reserved or z <= 0.0:
+		return
+	_reserved = true
+	var pts := positions(g, rect)
+	var lvl := levels_of(g)
+
+	var moving := [here]
+	for n in near:
+		if lvl.get(n, -1) == atlas_rings:
+			moving.append(n)
+	for k in moving:
+		if not _angles.has(k) or lvl[k] <= 0:
+			continue
+		var old := float(_angles[k])
+		var done := false
+		for j in range(0, 81):
+			for sign_ in [1.0, -1.0]:
+				var theta := old + float(sign_) * 0.005 * j
+				var test := polar(rect, lvl[k], theta)
+				var good := true
+				for other in pts:
+					if k == other:
+						continue
+					var d: Vector2 = (pts[other] - test) * z
+					var rr := base if other == here else (ring_r if near.has(other) else 16.0)
+					var self_r := base if k == here else ring_r
+					if d.length() < rr + self_r + 10.0:
+						good = false
+					if k == here and d.distance_to(Vector2(0, -38)) < 16 + rr + 8:
+						good = false
+					if k == here and d.distance_to(Vector2(0, -57)) < 11 + rr + 6:
+						good = false
+					if not good:
+						break
+				if good:
+					_angles[k] = theta
+					pts[k] = test
+					done = true
+					break
+			if done:
+				break

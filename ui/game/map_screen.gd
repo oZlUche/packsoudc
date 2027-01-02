@@ -3907,6 +3907,7 @@ func _build() -> void:
 	area.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(area)
 	_view = MapView.new()
+	_view.atlas = true
 	_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	area.add_child(_view)
 	var fall := SkyFall.make(Weather.now(_run), UiMotion.enabled(flow.settings))     # RAIN-SNOW-01：盖在地图上、读数层底下
