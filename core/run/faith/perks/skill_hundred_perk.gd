@@ -331,7 +331,7 @@ static func tip_line(run: RunState, inst: ItemInstance) -> String:
 	if why == &"bag":
 		return ""
 	if why != &"":
-		return UiText.t("hundred.tip_" + String(why))
+		return TipTone.tell(UiText.t("hundred.tip_" + String(why)), false)
 	var raw := raw_of(inst.def, BattleCompiler.compile(run.board).stats_of(inst.uid)) + (heavy_bonus(LevelModule.of(run)) if is_big(inst.def) else 0)
 	return UiText.t("hundred.tip") % [kind_name(kind_of(inst.def)), raw]
 #endregion

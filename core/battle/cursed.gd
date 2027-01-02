@@ -190,10 +190,23 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 	var grid := board as GridInventory
 	if grid == null or not grid.requires_bag or not grid.has_item(inst.uid):
 		return out
+	var on := _works(grid, inst)
 	var now := _now(grid, inst)
 	if now != "":
-		out.append("[color=@dim]%s[/color]" % now)
-	return out
+		out.append(TipTone.tell(now, on))
+	return TipTone.tell_all(out, on)
+
+
+## 现在算不算数：不参战、被同名的顶掉、自己的毛病正好犯着（挨着武器的剑、没空出来的灯、空格太多的末页）= 不算
+static func _works(grid: GridInventory, inst: ItemInstance) -> bool:
+	if inst.is_benched() or Showcase.shown(grid, inst) or quiet(grid, inst):
+		return false
+	match inst.def.id:
+		BOX:
+			return RuleBreakers.active(grid, BOX) == inst
+		PAGE:
+			return RuleBreakers.active(grid, PAGE) == inst and grid.free_cell_count() <= PAGE_ROOM
+	return true
 
 
 static func _fill(key: String, values: Array) -> String:

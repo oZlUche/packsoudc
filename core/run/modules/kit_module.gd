@@ -269,7 +269,7 @@ func tip_line(inst: ItemInstance) -> String:
 	if _run == null or inst == null or inst.def == null:
 		return ""
 	if kind_of(inst.def) == SEAL and shop_count(_run.map) <= 1:
-		return UiText.t("kit.seal_one_shop")
+		return TipTone.tell(UiText.t("kit.seal_one_shop"), false)
 	var rec := seal_of(inst)
 	if not rec.is_empty():
 		return UiText.t("kit.sealed_at") % int(rec.get("price", 0))

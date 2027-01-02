@@ -246,15 +246,20 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 	var have := pieces(grid if here else null, key)
 	var names: Array[String] = []
 	for k in have.size():
-		names.append(_lit(_short(SETS[key][k]), have[k] != null))
-	out.append(_lit(UiText.t("tip.outfit_head"), false) % _lit(UiText.t("tip.list_sep"), false).join(names))
+		names.append(TipTone.state(_short(SETS[key][k]), have[k] != null))
+	var whole := not have.has(null)
+	var head := UiText.t("tip.outfit_head").split("%s")     # 前后几个字单独上色，不把部件名的亮暗包进去
+	var around: Array[String] = []
+	for bit in head:
+		around.append(TipTone.tell(bit, whole) if bit != "" else "")
+	out.append(TipTone.tell(UiText.t("tip.list_sep"), whole).join(names).join(PackedStringArray(around)))
 	for n: int in [1, 2]:
 		out.append(says(key, n, not have.has(null)))
 	return out
 
 
 static func _lit(text: String, on: bool) -> String:
-	return "[color=%s]%s[/color]" % ["@grant" if on else "@dim", text]
+	return TipTone.state(text, on)
 
 
 ## 去掉「送葬人的」这半截，只留是什么

@@ -460,20 +460,21 @@ func tip_line(inst: ItemInstance) -> String:
 			if not _run.board.has_item(inst.uid) or not WHEEL_TIERS.has(tier):
 				return ""
 			if wheel_used >= int(WHEEL_TIERS[tier][1]):
-				return UiText.t("kit.used_up")
+				return TipTone.tell(UiText.t("kit.used_up"), false)
 			return UiText.t("kit.wheel_left") % wheel_left() if wheel_left() > 0 else UiText.t("kit.wheel_ready")
 		PLATE:
-			return UiText.t("kit.used_up") if PLATE_TIERS.has(tier) and rubbed.size() >= int(PLATE_TIERS[tier][1]) else ""
+			return TipTone.tell(UiText.t("kit.used_up"), false) if PLATE_TIERS.has(tier) and rubbed.size() >= int(PLATE_TIERS[tier][1]) else ""
 		PRISM:
 			if StarColumns.plates(_run).is_empty():
-				return UiText.t("kit.prism_no_star")
+				return TipTone.tell(UiText.t("kit.prism_no_star"), false)
 		FOLDER:
 			if _rerolls() <= 0:
-				return UiText.t("kit.folder_no_reroll")
+				return TipTone.tell(UiText.t("kit.folder_no_reroll"), false)
 			if _altar_taken():
-				return UiText.t("altar.aided")
+				return TipTone.tell(UiText.t("altar.aided"), false)
 			if folder_done:
-				return UiText.t("kit.used_up")
+				return TipTone.tell(UiText.t("kit.used_up"), false)
 	if prism_uid != 0 and inst.uid == prism_uid:
-		return UiText.t("kit.prism_on" if not prism_map().is_empty() else "kit.prism_away") % UiText.t("kit.star_" + (prism_to if not prism_map().is_empty() else crystal_letter(inst.def)))
+		var on := not prism_map().is_empty()
+		return TipTone.tell(UiText.t("kit.prism_on" if on else "kit.prism_away") % UiText.t("kit.star_" + (prism_to if on else crystal_letter(inst.def))), on)
 	return ""

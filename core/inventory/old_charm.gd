@@ -287,7 +287,7 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 	if is_dusty(inst.def):
 		out.append(UiText.t("old_charm.unknown"))
 		for group: String in NEED:
-			out.append("%s [color=@dim]%d / %d[/color]" % [UiText.t("old_charm.by_" + group) % int(NEED[group]), count(inst, group), int(NEED[group])])
+			out.append("%s %d / %d" % [UiText.t("old_charm.by_" + group) % int(NEED[group]), count(inst, group), int(NEED[group])])
 		var group_used := used_as(inst)
 		var twin := waits_for(grid, inst, result(inst, group_used, group_used)) if group_used != "" else null
 		if twin != null:
@@ -295,6 +295,6 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 		return out
 	for r: Dictionary in rolls(inst):
 		var on := grid == null or not grid.requires_bag or not grid.has_item(inst.uid) or not targets(grid, inst, r).is_empty()
-		out.append("[color=@%s]%s[/color]" % ["grant" if on else "dim", roll_text(r, inst.rotation)])
+		out.append(TipTone.state(roll_text(r, inst.rotation), on))
 	return out
 #endregion

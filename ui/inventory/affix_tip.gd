@@ -76,7 +76,7 @@ static func _named(icon: String, text: String, suffix: String, hint: String, off
 	if off:
 		left = "[color=@dim]%s[/color]" % left
 	if hint != "":
-		left += "[br][font_size=%d][color=@dim]%s[/color][/font_size]" % [SMALL, hint]
+		left += "[br][font_size=%d][color=%s]%s[/color][/font_size]" % [SMALL, "@dim" if off else "@tip_meta", hint]
 	if cut.size() < 2:
 		return [[left, ""]]
 	var items: Array[String] = []

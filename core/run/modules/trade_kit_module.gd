@@ -146,7 +146,7 @@ func tip_line(inst: ItemInstance) -> String:
 		return ""
 	if w == "":
 		return UiText.t("field.ready")
-	return UiText.t(w) % steps_left(inst) if w == "field.walk" else UiText.t(w)
+	return UiText.t(w) % steps_left(inst) if w == "field.walk" else TipTone.tell(UiText.t(w), w == "trade.hunt_ready")
 #endregion
 
 

@@ -83,27 +83,43 @@ static func idle(board: ItemContainer, inst: ItemInstance) -> bool:
 #endregion
 
 
-## 悬浮窗：规则一行；在背包里时写穿没穿着
-static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]:
+## 悬浮窗：规则一行；在背包里时写穿没穿着、这张图还剩几次。没穿上、次数用完的那条是灰的（[TipTone]）。
+## [param left] 是 [method BootsRun.left]；不在局里 = 空，不写次数
+static func tip_lines(inst: ItemInstance, board: ItemContainer, left: Dictionary = {}) -> Array[String]:
 	var out: Array[String] = []
 	if inst == null or not is_boots(inst.def):
 		return out
+	var grid := board as GridInventory
+	var laid := grid != null and grid.requires_bag and grid.has_item(inst.uid)
+	var on := not laid or worn(grid) == inst
+	var cuts := int(left.get("cuts", 1))
+	var dry := int(left.get("rain", 1))
+	var spent := bool(left.get("soft", false))
 	match inst.def.id:
 		FELT:
-			out.append(UiText.t("tip.felt_boots") % FELT_USES)
+			out.append(TipTone.tell(UiText.t("tip.felt_boots") % FELT_USES, on and cuts > 0))
 		NAILED:
-			out.append(UiText.t("tip.nailed_boots") % NAILED_ARMOR)
+			out.append(TipTone.tell(UiText.t("tip.nailed_boots") % NAILED_ARMOR, on))
 		SOFT:
-			out.append(UiText.t("tip.soft_soles"))
+			out.append(TipTone.tell(UiText.t("tip.soft_soles"), on and not spent))
 		RAIN:
-			out.append(UiText.t("tip.felt_boots") % FELT_USES)
-			out.append(UiText.t("tip.rain_boots") % RAIN_USES)
-	out.append("[color=@dim]%s[/color]" % UiText.t("tip.boots_rule"))
-	var grid := board as GridInventory
-	if grid == null or not grid.requires_bag or not grid.has_item(inst.uid):
+			out.append(TipTone.tell(UiText.t("tip.felt_boots") % FELT_USES, on and cuts > 0))
+			out.append(TipTone.tell(UiText.t("tip.rain_boots") % RAIN_USES, on and dry > 0))
+	out.append(TipTone.tell(UiText.t("tip.boots_rule"), on))
+	if not laid:
 		return out
-	if worn(grid) == inst:
-		out.append("[color=@grant]%s[/color]" % UiText.t("tip.boots_on"))
-	else:
-		out.append("[color=@dim]%s[/color]" % UiText.t("tip.boots_other" if worn(grid) != null and _left_on(inst, bottom_row(grid)) >= 0 else "tip.boots_off"))
+	if not on:
+		out.append(TipTone.state(UiText.t("tip.boots_other" if worn(grid) != null and _left_on(inst, bottom_row(grid)) >= 0 else "tip.boots_off"), false))
+		return out
+	out.append(TipTone.state(UiText.t("tip.boots_on"), true))
+	if left.is_empty():
+		return out
+	match inst.def.id:
+		FELT:
+			out.append(TipTone.tell(UiText.t("tip.felt_left") % cuts, cuts > 0))
+		RAIN:
+			out.append(TipTone.tell(UiText.t("tip.rain_left") % [cuts, dry], cuts > 0 or dry > 0))
+		SOFT:
+			if spent:
+				out.append(TipTone.tell(UiText.t("tip.soft_spent"), false))
 	return out

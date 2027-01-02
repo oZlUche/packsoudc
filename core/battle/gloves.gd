@@ -286,40 +286,37 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 	var out: Array[String] = []
 	if inst == null or not is_glove(inst.def):
 		return out
+	var grid := board as GridInventory
+	var laid := grid != null and grid.requires_bag and grid.has_item(inst.uid) and present(grid, inst)
+	var weapon := wanted(grid, inst) if laid else null
+	var on := not laid or (weapon != null and pairs(grid).has(inst.uid))
+	var two: Array = sides(grid, inst) if laid and inst.def.id == ECHO else []
+	var pet := pet_of(grid, inst) if laid and inst.def.id in [FALCON, ECHO] else null
 	match inst.def.id:
 		ROPE:
-			out.append(UiText.t("tip.rope_gloves") % ROPE_PCT)
+			out.append(TipTone.tell(UiText.t("tip.rope_gloves") % ROPE_PCT, on))
 		FALCON:
-			out.append(UiText.t("tip.falconer_glove") % [PET_EVERY, PET_GAP])
+			out.append(TipTone.tell(UiText.t("tip.falconer_glove") % [PET_EVERY, PET_GAP], on and (not laid or pet != null)))
 		FISTS:
 			var guard := ContentLibrary.buffs().get(GUARD, null) as BuffDef
 			if guard != null:
-				out.append(UiText.t("tip.mailed_fists") % [roundi(guard.duration_sec), guard.axis_stacks_per(StatAxes.BLOCK)])
+				out.append(TipTone.tell(UiText.t("tip.mailed_fists") % [roundi(guard.duration_sec), guard.axis_stacks_per(StatAxes.BLOCK)], on))
 		LEFT:
-			out.append(UiText.t("tip.left_glove") % [AGAIN_PCT, AGAIN_DAMAGE])
+			out.append(TipTone.tell(UiText.t("tip.left_glove") % [AGAIN_PCT, AGAIN_DAMAGE], on))
 		ECHO:
-			out.append(UiText.t("tip.falconer_glove") % [PET_EVERY, PET_GAP])
-			out.append(UiText.t("tip.left_glove") % [AGAIN_PCT, AGAIN_DAMAGE])
-			out.append(UiText.t("tip.echo_gloves") % HANDS_PCT)
-	out.append("[color=@dim]%s[/color]" % UiText.t("tip.glove_rule"))
-	var grid := board as GridInventory
-	if grid == null or not grid.requires_bag or not grid.has_item(inst.uid) or not present(grid, inst):
+			out.append(TipTone.tell(UiText.t("tip.falconer_glove") % [PET_EVERY, PET_GAP], on and (not laid or pet != null)))
+			out.append(TipTone.tell(UiText.t("tip.left_glove") % [AGAIN_PCT, AGAIN_DAMAGE], on))
+			out.append(TipTone.tell(UiText.t("tip.echo_gloves") % HANDS_PCT, not laid or two.size() == 2))
+	out.append(TipTone.tell(UiText.t("tip.glove_rule"), on))
+	if not laid:
 		return out
 	if inst.def.id == ECHO:
-		var two := sides(grid, inst)
-		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.echo_pair") % [Names.of_item(grid.get_item(two[0])), Names.of_item(grid.get_item(two[1]))]) if two.size() == 2
-			else "[color=@dim]%s[/color]" % UiText.t("tip.echo_idle"))
-	var weapon := wanted(grid, inst)
+		out.append(TipTone.state(UiText.t("tip.echo_pair") % [Names.of_item(grid.get_item(two[0])), Names.of_item(grid.get_item(two[1]))] if two.size() == 2 else UiText.t("tip.echo_idle"), two.size() == 2))
 	if weapon == null:
-		out.append("[color=@dim]%s[/color]" % UiText.t("tip.glove_idle_left" if inst.def.id == LEFT else "tip.glove_idle"))
+		out.append(TipTone.state(UiText.t("tip.glove_idle_left" if inst.def.id == LEFT else "tip.glove_idle"), false))
 		return out
-	if not pairs(grid).has(inst.uid):
-		out.append("[color=@dim]%s[/color]" % (UiText.t("tip.glove_taken") % Names.of_item(weapon)))
-		return out
-	out.append("[color=@grant]%s[/color]" % (UiText.t("tip.glove_on") % Names.of_item(weapon)))
-	if inst.def.id in [FALCON, ECHO]:
-		var pet := pet_of(grid, inst)
-		out.append("[color=@dim]%s[/color]" % UiText.t("tip.glove_no_pet") if pet == null
-			else "[color=@grant]%s[/color]" % (UiText.t("tip.glove_pet") % Names.of_item(pet)))
+	out.append(TipTone.state(UiText.t("tip.glove_on" if on else "tip.glove_taken") % Names.of_item(weapon), on))
+	if on and inst.def.id in [FALCON, ECHO]:
+		out.append(TipTone.state(UiText.t("tip.glove_pet") % Names.of_item(pet) if pet != null else UiText.t("tip.glove_no_pet"), pet != null))
 	return out
 #endregion

@@ -252,7 +252,7 @@ static func line_of(row: Dictionary) -> String:
 		var cond := String(row.get("why", ""))
 		if cond == "":
 			return "[color=@grant]%s[/color]" % head
-		return "[color=@dim]%s%s[/color]" % [head, UiText.t("build.cond") % cond]
+		return "[color=@grant]%s%s[/color]" % [head, UiText.t("build.cond") % cond]
 	if bool(ok):
 		return "[color=@grant]%s ✓[/color]%s" % [head, ("  " + note) if note != "" else ""]
 	var key := "build.dormant" if String(row["layer"]) == PERM or String(row["layer"]) == RUN else "build.off"

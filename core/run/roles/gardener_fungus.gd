@@ -172,9 +172,9 @@ static func tip(run: RunState, bag: ItemInstance) -> String:
 		return "\n".join(lines)
 	var mod := GardenModule.of(run)
 	if mod == null or not mod.growing():
-		lines.append(UiText.t("fungus.still"))
+		lines.append(TipTone.tell(UiText.t("fungus.still"), false))
 	elif not fed(run, bag):
-		lines.append(UiText.t("fungus.hungry") % [FungusBag.progress(bag), NEED])
+		lines.append(TipTone.tell(UiText.t("fungus.hungry") % [FungusBag.progress(bag), NEED], false))
 	else:
 		lines.append(UiText.t("fungus.progress") % [mini(NEED, FungusBag.progress(bag)), NEED])
 	if GardenerSpore.on(run):
@@ -185,5 +185,5 @@ static func tip(run: RunState, bag: ItemInstance) -> String:
 		HOST:
 			lines.append(UiText.t("fungus.to_host") % [Names.of_item(host), host.def.cell_count()])
 		BLOCKED:
-			lines.append(UiText.t(String(p["why"])) % Names.of_item(host) if host != null else UiText.t(String(p["why"])))
+			lines.append(TipTone.tell(UiText.t(String(p["why"])) % Names.of_item(host) if host != null else UiText.t(String(p["why"])), false))
 	return "\n".join(lines)

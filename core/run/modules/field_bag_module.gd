@@ -183,7 +183,7 @@ func tip_line(inst: ItemInstance) -> String:
 		return ""
 	var none := _map_lacks(FieldBags.kind_of(inst.def))
 	if none != "":
-		return UiText.t(none)
+		return TipTone.tell(UiText.t(none), false)
 	var w := why(inst)
 	if w == "field.off":
 		return ""
@@ -191,7 +191,7 @@ func tip_line(inst: ItemInstance) -> String:
 		return UiText.t("field.ready")
 	if w == "field.walk":
 		return UiText.t(w) % steps_left(inst)
-	return UiText.t(w)
+	return TipTone.tell(UiText.t(w), false)
 
 
 ## 这张图上根本没地方用的（没有店、没有神坛）

@@ -158,7 +158,7 @@ func tip_line(inst: ItemInstance) -> String:
 	if _run == null or paused or inst == null or not _run.board.has_item(inst.uid):
 		return ""
 	if FoldedGoods.held(inst):
-		return UiText.t("line.baled" if FoldedGoods.baled(inst) else "pack.folded")
+		return TipTone.tell(UiText.t("line.baled" if FoldedGoods.baled(inst) else "pack.folded"), FoldedGoods.baled(inst))
 	match PackBags.kind_of(inst.def):
 		"":
 			return ""
@@ -169,7 +169,7 @@ func tip_line(inst: ItemInstance) -> String:
 		return UiText.t("field.ready")
 	if w == "field.walk":
 		return UiText.t(w) % (brews(inst).map(func(p: Dictionary) -> int: return int(p["left"])).min() as int)
-	return UiText.t(w)
+	return TipTone.tell(UiText.t(w), w == "pack.sack_full")
 
 
 func _name(uid: int) -> String:
