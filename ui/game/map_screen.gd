@@ -233,6 +233,32 @@ func merchant_ledger() -> MerchantLedger:
 #endregion
 
 
+#region 右下角那一排键
+const KEYS_GAP := 12.0
+
+
+## 加进那一排：出现、收起、换字都重排整排
+func _add_row_key(key: Button) -> void:
+	add_child(key)
+	key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	key.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	key.offset_bottom = -KEYS_UP
+	key.visibility_changed.connect(_place_row_keys)
+	key.minimum_size_changed.connect(_place_row_keys)
+	_place_row_keys()
+
+
+## 从右往左：问路、联合服务、规矩、取证 / 核对、拓印。看得见的才占位
+func _place_row_keys() -> void:
+	var right := KEYS_IN
+	for key: Button in [_sketch, _joint_key, _rule_key, _case_key, _way_key]:
+		if key != null and key.visible:
+			key.offset_right = -right
+			right += key.get_combined_minimum_size().x + KEYS_GAP
+#endregion
+
+
 #region FACTION-04 沿途补绘
 var _sketch: Button = null
 
@@ -247,12 +273,7 @@ func _sync_sketch() -> void:
 	if _sketch == null:
 		_sketch = ScrollKey.make(UiText.t("sketch.key"), func(): ask_way())
 		_sketch.name = "AskWay"
-		add_child(_sketch)
-		_sketch.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-		_sketch.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		_sketch.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_sketch.offset_right = -KEYS_IN
-		_sketch.offset_bottom = -KEYS_UP
+		_add_row_key(_sketch)
 		mod.updated.connect(_sync_sketch)
 	var why := mod.why_not()
 	_sketch.disabled = why != ""
@@ -274,7 +295,6 @@ var _rule_key: Button = null
 var _rule_page: Control = null
 
 
-## 技能钮上面那颗，写着守哪一条；放弃了就收起。排在「问路」和联合服务的左边
 func _sync_trophy() -> void:
 	var m := TrophyModule.of(_run)
 	if m != null and not m.notice.is_connected(_on_trophy):
@@ -287,6 +307,7 @@ func _on_trophy(text: String) -> void:
 	_refresh_hud()
 
 
+## 技能钮上面那颗，写着守哪一条；放弃了就收起
 func _sync_rule() -> void:
 	var rule := RuleRunModule.rule_of(_run)
 	if rule == &"":
@@ -297,17 +318,8 @@ func _sync_rule() -> void:
 		_rule_key = ScrollKey.make(BoardVow.name_of(rule), func(): ask_rule())
 		_rule_key.name = "RuleKey"
 		_rule_key.tooltip_text = BoardVow.text_of(rule)
-		add_child(_rule_key)
-		_rule_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-		_rule_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		_rule_key.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_rule_key.offset_bottom = -KEYS_UP
+		_add_row_key(_rule_key)
 		RuleRunModule.of(_run).updated.connect(_sync_rule)
-	var right := KEYS_IN
-	for key: Button in [_sketch, _joint_key]:
-		if key != null and key.visible:
-			right += key.get_combined_minimum_size().x + 12.0
-	_rule_key.offset_right = -right
 
 
 ## 翻开那页：这条规矩是什么、放不放弃
@@ -356,7 +368,7 @@ var _joint_key: Button = null
 var _joint_panel: JointPanel = null
 
 
-## 技能钮上面那颗：还没用、或者留着一份饭时在；和「问路」并排往左
+## 技能钮上面那颗：还没用、或者留着一份饭时在
 func _sync_joint() -> void:
 	var mod := JointModule.of(_run)
 	if _joint_panel != null and _joint_panel.at != _run.travel.current_id:
@@ -369,13 +381,8 @@ func _sync_joint() -> void:
 	if _joint_key == null:
 		_joint_key = ScrollKey.make("", func(): use_joint())
 		_joint_key.name = "JointKey"
-		add_child(_joint_key)
-		_joint_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-		_joint_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		_joint_key.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_joint_key.offset_bottom = -KEYS_UP
+		_add_row_key(_joint_key)
 		mod.updated.connect(_sync_station)
-	_joint_key.offset_right = -KEYS_IN - (_sketch.get_combined_minimum_size().x + 12.0 if _sketch != null and _sketch.visible else 0.0)
 	var holding := mod.kept != &""
 	_joint_key.text = UiText.t("joint.eat_kept") % Names.of(mod.item(mod.kept)) if holding else JointServices.name_of(mod.service)
 	var why := mod.why_not() if not holding else "" if mod.kept_ready() else UiText.t("joint.next_rest")
@@ -439,7 +446,7 @@ var _case_key: Button = null
 var _case_panel: CasePanel = null
 
 
-## 技能钮上面那颗：站在标出来的点上、还没办时在，排在「问路」和联合服务左边
+## 技能钮上面那颗：站在标出来的点上、还没办时在
 func _sync_case() -> void:
 	var comm := CommissionModule.of(_run)
 	var pair: Array = comm.case_at(_run.current_node()) if comm != null else []
@@ -452,16 +459,7 @@ func _sync_case() -> void:
 	if _case_key == null:
 		_case_key = ScrollKey.make("", func(): use_case())
 		_case_key.name = "CaseKey"
-		add_child(_case_key)
-		_case_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-		_case_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		_case_key.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_case_key.offset_bottom = -KEYS_UP
-	var right := -KEYS_IN
-	for b: Button in [_sketch, _joint_key]:
-		if b != null and b.visible:
-			right -= b.get_combined_minimum_size().x + 12.0
-	_case_key.offset_right = right
+		_add_row_key(_case_key)
 	_case_key.text = UiText.t("case.key_" + String((pair[0] as CommissionDef).stages[int(pair[1])].goal))
 	_case_key.visible = true
 
@@ -512,7 +510,7 @@ var _way_key: Button = null
 var _way_panel: WaymarkPanel = null
 
 
-## 技能钮上面那颗：站在岔路上有走过的路可标、或者两处标记能比回程时在，排在最左边
+## 技能钮上面那颗：站在岔路上有走过的路可标、或者两处标记能比回程时在
 func _sync_waymark() -> void:
 	var mod := WaymarkModule.of(_run)
 	if _way_panel != null and (mod == null or _way_panel.at != _run.travel.current_id):
@@ -529,16 +527,7 @@ func _sync_waymark() -> void:
 		_way_key = ScrollKey.make(UiText.t("waymark.key"), func(): use_waymark())
 		_way_key.name = "WaymarkKey"
 		_way_key.tooltip_text = UiText.t("waymark.tip")
-		add_child(_way_key)
-		_way_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-		_way_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		_way_key.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_way_key.offset_bottom = -KEYS_UP
-	var right := -KEYS_IN
-	for b: Button in [_sketch, _joint_key, _case_key]:
-		if b != null and b.visible:
-			right -= b.get_combined_minimum_size().x + 12.0
-	_way_key.offset_right = right
+		_add_row_key(_way_key)
 	_way_key.visible = true
 
 
