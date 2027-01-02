@@ -305,7 +305,6 @@ static func make(inv: GridInventory, font: Font, adjacency: bool = false) -> Inv
 
 
 func _init() -> void:
-	UiTheme.warm_slot_icons()     # 170：格位图标先读好，别等到 _draw 里第一次读（兼容渲染器下会画成白块）
 	add_to_group(GROUP)
 	add_to_group(ItemFavorites.GROUP)     # 265：收藏一变就重画角标
 	mouse_exited.connect(_on_mouse_exited)
@@ -910,6 +909,18 @@ func _label_visible(_item: ItemInstance) -> bool:
 
 
 func _draw() -> void:
+	_previous_slots = _slots
+	_slots = {}
+	_marker_anchor = focused.origin if focused != null else Vector2i.ZERO
+	_marker_def = focused.def if focused != null else null
+	_marker_rot = focused.rotation if focused != null else 0
+	_draw_inventory()
+	for stale: SlotMarker in _previous_slots.values():
+		stale.stop()
+	_previous_slots.clear()
+
+
+func _draw_inventory() -> void:
 	if inventory == null:
 		return
 	var grid_px := Vector2(inventory.size) * cell_px
@@ -1077,7 +1088,7 @@ func _draw() -> void:
 	if _preview_on:
 		var tint := COLOR_BAD
 		if _preview_valid:
-			tint = COLOR_DISPLACE if _preview_costly else COLOR_OK
+			tint = COLOR_DISPLACE if _preview_costly else Color(COLOR_OK, 0.10)
 		for c in _preview_cells:
 			var p := _preview_origin + c
 			if p.x < 0 or p.y < 0 or p.x >= inventory.size.x or p.y >= inventory.size.y:
@@ -1085,9 +1096,12 @@ func _draw() -> void:
 			draw_rect(Rect2(cell_origin_px(p), Vector2(cell_px, cell_px)), tint, true)
 
 		if _preview_valid and not _preview_costly:
-			_draw_drop_outline(_preview_origin, _preview_cells, Color(COLOR_OK, 1.0))
+			_draw_drop_outline(_preview_origin, _preview_cells, Color("80efa0"))
 
 		# 193 §4：手上这件的格位（含旋转），点亮照现在的邻居
+		_marker_anchor = _preview_origin
+		_marker_def = _held
+		_marker_rot = _held_rot
 		var held := {}
 		for m in preview_markers():
 			(held.get_or_add(m[0], []) as Array).append(m)
@@ -1815,19 +1829,25 @@ static func marker_side(cell: float) -> float:
 const MARKER_SIDE := 40.0
 
 
-## 170（作者定）：格位画美术给的图标（`assets/ui/tip/<种类>_on|off.png`，点亮 / 没点亮两张），替换原来的半透明方框；
-## 一格上只有一种就居中，好几种沿对角线错开
+const SlotMarker := preload("res://ui/inventory/slot_marker.gd")
+var _slots := {}
+var _previous_slots := {}
+var _marker_anchor: Vector2i
+var _marker_def: ItemDef
+var _marker_rot: int
+
+
+## 按相对格跟随道具，拖过格线或从点选转为拿起时保留同槽进度。
 func _draw_marker(cell: Vector2i, kind: String, lit: bool, index: int, count: int) -> void:
-	var tex := UiTheme.slot_icon(kind, lit)
-	if tex == null:
-		return
-	var side := marker_side(cell_px)
-	var origin := cell_origin_px(cell)
-	var at := origin + Vector2.ONE * (cell_px - side) * 0.5
-	if count > 1:
-		var t := float(index) / float(count - 1)
-		at = origin + Vector2.ONE * lerpf(2.0, cell_px - side - 2.0, t)
-	draw_texture_rect(tex, Rect2(at, Vector2(side, side)), false)
+	var key := [_marker_def, _marker_rot, cell - _marker_anchor, kind, index]
+	var slot: SlotMarker = _previous_slots.get(key)
+	if slot == null:
+		slot = SlotMarker.new()
+	else:
+		_previous_slots.erase(key)
+	_slots[key] = slot
+	slot.update(self, lit)
+	SlotMarker.paint(self, cell_origin_px(cell), cell_px, kind, slot.progress, index, count)
 
 
 ## 这一格是否被一个符合过滤条件的邻居占住。判据与 [Compiler] 的点亮规则一致：

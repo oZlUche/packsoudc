@@ -1831,11 +1831,13 @@ func _draw_group(anchor: Vector2, cell: float) -> void:
 
 ## 193 §4：棋盘外（地上 / 空处）在残影上画手上这件的格位，未点亮态 —— 转了方向在哪儿都看得出格位转到哪了
 func _draw_held_markers(anchor: Vector2, cell: float) -> void:
-	var side := InventoryView.marker_side(cell)
+	var marks := {}
 	for m in InventoryView.marker_offsets(_inst.def, _rot):
-		var tex := UiTheme.slot_icon(String(m[1]), false)
-		if tex != null:
-			draw_texture_rect(tex, Rect2(anchor + Vector2(m[0] as Vector2i) * cell + Vector2.ONE * (cell - side) * 0.5, Vector2(side, side)), false)
+		(marks.get_or_add(m[0], []) as Array).append(m[1])
+	for offset: Vector2i in marks:
+		var kinds: Array = marks[offset]
+		for i in kinds.size():
+			InventoryView.SlotMarker.paint(self, anchor + Vector2(offset) * cell, cell, kinds[i], 0.0, i, kinds.size())
 
 
 ## 跨包的物品被包一起摘了下来，但带不走 —— 画在它们原来的位置上，压暗描橙：
