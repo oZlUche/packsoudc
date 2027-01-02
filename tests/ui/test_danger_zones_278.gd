@@ -69,7 +69,7 @@ static func run_shapes(t: TestCase) -> void:
 
 
 static func frame_cache(t: TestCase, root: Window) -> void:
-	t.begin("278 · MapView：区块按 graph.version / 缩放缓存，没变就不重算")
+	t.begin("278 · MapView：区块按 graph.version 缓存，没变就不重算")
 	var view := MapView.new()
 	root.add_child(view)
 	view.size = Vector2(800, 600)
@@ -81,7 +81,7 @@ static func frame_cache(t: TestCase, root: Window) -> void:
 	t.check(is_same(view._zones(pos, rect), a), "什么都没变：同一份缓存")
 	view.zoom = 1.5
 	var b: Array[Dictionary] = view._zones(pos, rect)
-	t.check(not is_same(b, a), "缩放变了：重算")
+	t.check(is_same(b, a), "缩放变了：轮廓固定在纸上，不重算（#3889，免得缩放时闪）")
 	view.graph.version += 1
 	t.check(not is_same(view._zones(pos, rect), b), "图的版本变了：重算")
 	view.queue_free()

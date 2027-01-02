@@ -161,10 +161,14 @@ static func frame_follow_and_offscreen(t: TestCase, root: Window) -> void:
 	view.zoom = view.zoom_min() * 1.1     # 纸只比安全区大一点：离中心稍远的点都会碰到纸边
 	for nid in view.positions():
 		view.focus(int(nid))
-		if view.paper().has_area() and not view.paper_on_screen().grow(0.5).encloses(view.safe_rect()):
-			bare.append(nid)
+		var sheet := view.paper_on_screen()
+		var room := view.safe_rect()
+		for i in 2:     # #3889：整张图摊在桌面上，比安全区小的那一向居中，大的那一向盖满
+			var ok := absf(sheet.get_center()[i] - room.get_center()[i]) < 0.5 if sheet.size[i] <= room.size[i] else sheet.position[i] <= room.position[i] + 0.5 and sheet.end[i] >= room.end[i] - 0.5
+			if not ok and not bare.has(nid):
+				bare.append(nid)
 	t.check(view.paper().has_area(), "地图有底图纸")
-	t.eq(bare, [], "每个点回正后纸都盖满安全区")
+	t.eq(bare, [], "每个点回正后纸都盖满安全区（比安全区小的一向居中）")
 	view.zoom = z_keep
 	view.focus(here)
 	view.pan += Vector2(300.0, 120.0)
@@ -182,7 +186,7 @@ static func frame_follow_and_offscreen(t: TestCase, root: Window) -> void:
 	view.pan = view.focus_pan(here)
 	var inset0 := view.content_inset
 	view.content_inset = Rect2(0.0, 40.0, 0.0, 400.0)     # 底下读数占得高：人落在安全区下边、屏幕上照样看得见
-	view.pan = Vector2(700.0, 700.0) - (view.positions()[here] as Vector2) * view.zoom
+	view.pan = Vector2(700.0, (view.safe_rect().end.y + view.size.y) / 2.0) - (view.positions()[here] as Vector2) * view.zoom
 	var sp := view.to_screen(view.positions()[here])
 	t.check(sp.y > view.safe_rect().end.y and sp.y < view.size.y, "人在安全区下边、屏内")
 	t.check(not view.offscreen_rect().has_area(), "人在屏上看得见：不出小棋子（作者 10-21：提示要贴着棋子）")
