@@ -216,12 +216,18 @@ var magus_lamp: Dictionary = {}:
 	set(v):
 		magus_lamp = v
 		queue_redraw()
+## 这一局的出生点（-1 = 还没挑）
+var home_id := -1
 var reachable: Dictionary = {}:
 	set(v):
 		reachable = v
 		if atlas and _layout is RingMapLayout and not v.is_empty() and graph.has_node(current_id):
 			var z := zoom_min()
-			_layout.reserve_space(graph, canvas_rect(), current_id, v, z, 29.0 * _pawn_scale(z), _stamp_radius(z) + _halo(z))
+			var at := home_id if graph.has_node(home_id) else current_id     # CHK-1225-189：按出生点留位，读档重开算出来还是一样
+			var near := {}
+			for id in graph.neighbors(at):
+				near[id] = true
+			_layout.reserve_space(graph, canvas_rect(), at, near, z, 29.0 * _pawn_scale(z), _stamp_radius(z) + _halo(z))
 		queue_redraw()
 ## 096（作者定）：挑出生点阶段的遮罩 —— 出生点之外全图蒙灰、点不中、悬停不亮；挑完就撤
 var spawn_mask: bool = false:
