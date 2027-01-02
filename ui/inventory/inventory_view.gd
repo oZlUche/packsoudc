@@ -313,6 +313,9 @@ static func make(inv: GridInventory, font: Font, adjacency: bool = false) -> Inv
 	return v
 
 
+var _bag_layer := preload("res://ui/inventory/bag_layer.gd").new()
+
+
 func _init() -> void:
 	add_to_group(GROUP)
 	add_to_group(ItemFavorites.GROUP)     # 265：收藏一变就重画角标
@@ -930,6 +933,7 @@ func _draw() -> void:
 
 
 func _draw_inventory() -> void:
+	_bag_layer.clear()
 	if inventory == null:
 		return
 	var grid_px := Vector2(inventory.size) * cell_px
@@ -937,7 +941,9 @@ func _draw_inventory() -> void:
 	# 224 补充三（作者 15:19）：格线常开（187 的设置删了）—— 有外框图的画格缝，有底样式的画底，否则深底格
 	var framed := not seams.is_empty()
 	var grounded := not framed and not ground.is_empty()
-	if framed:
+	if inventory.requires_bag:
+		_bag_layer.lining(self, inventory, cell_px, float(seams.get("pad_margin", 0.0)))
+	elif framed:
 		_draw_seams(grid_px)     # 棋盘美术：内垫在外框图里，这里只画格缝
 	elif grounded:
 		_draw_ground(grid_px)
@@ -953,6 +959,8 @@ func _draw_inventory() -> void:
 		var b := bag as ItemInstance
 		var bag_cells := b.cells()
 		var bag_anchor := cell_origin_px(b.origin)
+		if inventory.requires_bag and _bag_layer.bag(self, b, bag_anchor, cell_px):
+			continue
 		if ItemPainter.draw_art(self, b.def, b.rotation, bag_anchor, cell_px, Color.WHITE, Transform2D.IDENTITY, ItemPainter.variant_of(b)):
 			continue     # 201：包有图就画图（包也是道具），内容物照样压在上面
 		ItemPainter.draw_item(self, bag_cells, bag_anchor, cell_px, COLOR_BAG_FILL, COLOR_BAG_EDGE)
@@ -1018,7 +1026,7 @@ func _draw_inventory() -> void:
 		if GardenerSeeds.is_seed(item):     # GARDENER-02
 			ItemPainter.draw_item(self, cells, anchor, cell_px, body, edge)
 			ItemPainter.draw_seed(self, item, anchor, cell_px, tint)
-		elif ItemPainter.draw_art(self, item.def, item.rotation, anchor, cell_px, tint * ItemPainter.runs_tint(item), Transform2D.IDENTITY, ItemPainter.variant_of(item)):
+		elif _draw_board_art(item, anchor, tint * ItemPainter.runs_tint(item)):
 			if earth_stones.has(item.uid):
 				ItemPainter.draw_role_mask(self, item.def, item.rotation, anchor, cell_px, EarthHeaven.STONE, tint, ItemPainter.variant_of(item))     # 419：基石
 			elif earth_roles.has(item.uid):
@@ -1146,6 +1154,18 @@ func _draw_inventory() -> void:
 	_draw_bag_outline(_hover_bag())
 	_draw_selection()     # 402
 	_draw_bag_marks()
+
+
+func _draw_board_art(item: ItemInstance, anchor: Vector2, tint: Color) -> bool:
+	var variant := ItemPainter.variant_of(item)
+	if inventory.requires_bag:
+		var tex := ItemPainter.art_of(item.def, cell_px, variant)
+		if tex != null:
+			var offset := Vector2(0.01, 0.04) * cell_px
+			draw_set_transform_matrix(ItemPainter.art_transform(item.def, item.rotation, anchor + offset, cell_px))
+			draw_texture_rect(tex, ItemPainter.art_rect(item.def, cell_px), false, Color(0.06, 0.03, 0.01, 0.38 * tint.a))
+			draw_set_transform_matrix(Transform2D.IDENTITY)
+	return ItemPainter.draw_art(self, item.def, item.rotation, anchor, cell_px, tint, Transform2D.IDENTITY, variant)
 
 
 ## STACK-01：被压住的那几格压暗，看得出下面还有一件
