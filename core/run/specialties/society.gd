@@ -7,7 +7,7 @@ func text_values() -> Dictionary:
 	return {"count": 1}
 
 
-func extra_of(m: SpecialtyModule, inst: ItemInstance) -> ItemDef:
+func extra_of(m: SpecialtySlot, inst: ItemInstance) -> ItemDef:
 	if Transmute.kind_of(inst.def) != Transmute.CRYSTAL or not found(m.run(), inst):
 		return null
 	var pool := Transmute.pool(inst.def, m.run().items)
@@ -18,5 +18,5 @@ func extra_of(m: SpecialtyModule, inst: ItemInstance) -> ItemDef:
 	return pool[rng.randi_range(0, pool.size() - 1)]
 
 
-func rows(m: SpecialtyModule) -> Array[Dictionary]:
+func rows(m: SpecialtySlot) -> Array[Dictionary]:
 	return extra_rows(m, &"society")

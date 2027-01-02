@@ -121,8 +121,7 @@ static func run_shears(t: TestCase) -> void:
 			t.check(trade.pick(cut, _offer(trade, cut, a.uid, true)) and trade.confirm(cut), "标记黑豆")
 			t.check(trade._offers(cut).all(func(o: Dictionary) -> bool: return o["to"] == &""), "标过就不能换种")
 			t.eq(trade.why(cut), "field.used" if tier == 3 else "", "紫一种、金两种")
-			var spec := SpecialtyModule.new()
-			spec._run = run
+			var spec := SpecialtySlot.make(&"growers", &"", run)
 			run.record_source(a, "search")
 			t.eq(Specialties.effect_of(&"growers").extra_of(spec, a), null, "采种人不算这件")
 			if tier == 4:
@@ -209,8 +208,7 @@ static func run_hunt(t: TestCase) -> void:
 			t.check(trade.hunt_swap(haul, int(o["uid"]), o["to"]), "换了")
 			var it := haul.get_item(int(o["uid"]))
 			t.check(it.def.id == o["to"] and it.def.rarity == old.rarity and haul.item_count() == was, "同档、件数不变")
-			var spec := SpecialtyModule.new()
-			spec.install(run)
+			var spec := SpecialtySlot.make(&"hunters", &"", run)
 			spec.data = {"swap": {str(it.uid): ["antler"]}}
 			t.check((preload("res://core/run/specialties/hunters.gd").new() as SpecialtyEffect).actions(spec, it).is_empty(), "追迹者不再换这一件")
 			it.state.erase(TradeKits.TOUCHED)

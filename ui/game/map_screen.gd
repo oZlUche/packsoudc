@@ -4168,7 +4168,7 @@ func _tell_route(spec: SpecialtyModule) -> void:
 	if spec.hints.is_empty() or spec.hints.size() <= _routes_told:
 		return
 	_routes_told = spec.hints.size()
-	var h: Dictionary = spec.hints[-1]
+	var h := spec.latest()
 	_hud_host.notice(UiText.t("spec.hint_say") % [SpecialtyRoute.name_of(h), SpecialtyBearing.text(self, h), int(h["steps"])])
 
 

@@ -45,7 +45,7 @@ static func bundle_of(run: RunState, def: ItemDef) -> ItemInstance:
 	return null
 
 
-func actions(m: SpecialtyModule, inst: ItemInstance) -> Array[Dictionary]:
+func actions(m: SpecialtySlot, inst: ItemInstance) -> Array[Dictionary]:
 	var run := m.run()
 	if is_bundle(inst):
 		return [{"id": &"spec_unpack", "label": UiText.t("spec.unpack"), "why": "", "run": func() -> String: return unpack(m, inst)}]
@@ -60,7 +60,7 @@ func actions(m: SpecialtyModule, inst: ItemInstance) -> Array[Dictionary]:
 
 
 ## 并进同种的那一捆；还没有就新打一捆，优先放在点着的这件原来的位置
-func pack(m: SpecialtyModule, inst: ItemInstance) -> String:
+func pack(m: SpecialtySlot, inst: ItemInstance) -> String:
 	var run := m.run()
 	var group := batch(run, inst)
 	if group.is_empty():
@@ -99,7 +99,7 @@ static func _swap_in(run: RunState, group: Array[ItemInstance], box: ItemInstanc
 
 
 ## 拆开：捆的位置和空格放得下全部才拆，不然原样不动
-func unpack(m: SpecialtyModule, box: ItemInstance) -> String:
+func unpack(m: SpecialtySlot, box: ItemInstance) -> String:
 	var run := m.run()
 	if not is_bundle(box) or run.board.get_item(box.uid) != box:
 		return ""

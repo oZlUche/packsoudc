@@ -56,6 +56,12 @@ static func of(key: String) -> Variant:
 			return Specialties.trial_rep(Commissions.faction(&"legion"))
 		"spec_open":
 			return Specialties.rep(Commissions.faction(&"legion"))
+		"spec_price_1":
+			return Specialties.PRICES[1]
+		"spec_price_2":
+			return Specialties.PRICES[2]
+		"spec_price_3":
+			return Specialties.PRICES[3]
 		"transmute_min":
 			return "%d%%" % Transmute.MIN_PCT
 		"book_pages":

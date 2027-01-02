@@ -141,8 +141,13 @@ func lay() -> void:
 		placed = rows.size() - short.size()
 		missing.append_array(short)
 	RepeatTrip.broken_links(board, missing, flow.items, _input)
-	if trip.get("trial", "") != "":
-		notes.append(UiText.t("again.trial") % Specialties.name_of(Commissions.faction(StringName(trip["trial"]))))
+	var hires := PackedStringArray()
+	for id in String(trip.get("hires", trip.get("trial", ""))).split(",", false):
+		var f := Commissions.faction(StringName(id))
+		if f != null:
+			hires.append(Specialties.name_of(f))
+	if not hires.is_empty():     # FACTION-HIRE：要花钱，和收费预设一样不替玩家买
+		notes.append(UiText.t("again.hires") % UiText.t("tip.list_sep").join(hires))
 
 
 ## 上回的包丢了：角色自己的初始包还在包架上就先用着

@@ -57,7 +57,7 @@ static func from_save(raw: Variant) -> Dictionary:
 	if not (raw is Dictionary):
 		return {}
 	var out := {}
-	for key in ["character", "chapter", "scale", "difficulty", "faith", "preset", "trial"]:
+	for key in ["character", "chapter", "scale", "difficulty", "faith", "preset", "trial", "hires"]:
 		if (raw as Dictionary).get(key) is String:
 			out[key] = raw[key]
 	if (raw as Dictionary).get("second") == true:

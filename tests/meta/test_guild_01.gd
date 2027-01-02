@@ -370,7 +370,8 @@ static func run_tracker_swap(t: TestCase) -> void:
 	for ch in f.chapters:
 		if ch.requires_unlock != &"":
 			f.meta.grant_unlock(ch.requires_unlock)
-	f.specialty = {"faction": "hunters", "pick": String(beast)}
+	f.meta.funds = 15     # FACTION-HIRE：雇一项的钱
+	f.hires = [{"faction": "hunters", "pick": String(beast)}]
 	f.result = null
 	var s := f.begin(c.chapter, null, 3, [] as Array[int], null, [], null, &"", 0, probe.map.entry_ids[0])
 	t.check(s != null, "出发：%s" % f.specialty_why)
@@ -381,9 +382,9 @@ static func run_tracker_swap(t: TestCase) -> void:
 	t.eq(String(s.map.get_node(int(m.hints[0]["to"])).content.get("enemy", "")), String(beast), "那个点真有它")
 	t.check(SpecialtyRoute.marks(m).has(int(m.hints[0]["to"])), "标在图上")
 	t.eq(m.rows().size(), 1, "辨迹：状态多一行 %s" % str(m.rows()))
-	t.check(_win(s, &"raider") != null and not m.data.has("swap"), "打赢别的不算")
+	t.check(_win(s, &"raider") != null and not m.slots[0].data.has("swap"), "打赢别的不算")
 	var box := _win(s, beast)
-	var ready: Array = (m.data["swap"] as Dictionary).keys()
+	var ready: Array = (m.slots[0].data["swap"] as Dictionary).keys()
 	t.check(not ready.is_empty(), "兽材备好了两样")
 	if ready.is_empty():
 		return
@@ -392,7 +393,7 @@ static func run_tracker_swap(t: TestCase) -> void:
 	t.check(s.board.try_add(part, true), "拿进背包")
 	var back := SpecialtyModule.new()
 	back.restore(JSON.parse_string(JSON.stringify(m.to_dict())))
-	t.eq(back.data, m.data, "存读后一样")
+	t.eq(back.slots[0].data, m.slots[0].data, "存读后一样")
 	var acts := m.actions(part)
 	t.eq(acts.size(), 2, "两样可换")
 	t.check(acts.all(func(a: Dictionary) -> bool: return s.items.get_def(StringName(String(a["id"]).trim_prefix("trail_"))).rarity == part.def.rarity), "同稀有度")
@@ -400,9 +401,9 @@ static func run_tracker_swap(t: TestCase) -> void:
 	t.check(String((acts[0]["run"] as Callable).call()) != "", "换")
 	t.check(not s.board.has_item(part.uid) and _find(s.board, want) != null, "原来那件没了，换来的在包里")
 	t.check((acts[1]["run"] as Callable).call() == "" and m.actions(_find(s.board, want)).is_empty(), "换来的不再换")
-	var left := (m.data["swap"] as Dictionary).size()
+	var left := (m.slots[0].data["swap"] as Dictionary).size()
 	_win(s, beast)
-	t.check((m.data["swap"] as Dictionary).size() > left, "第二回打赢照样备")
+	t.check((m.slots[0].data["swap"] as Dictionary).size() > left, "第二回打赢照样备")
 	Support.cleanup(PREFIX)
 
 
@@ -435,7 +436,7 @@ static func frame_camp(t: TestCase, root: Window) -> void:
 	var picker := SpecialtyPicker.new()
 	root.add_child(picker)
 	f.meta.commissions.rep["hunters"] = 25
-	picker.show_choice(f.meta.commissions, &"", &"", func(_f: StringName, _p: StringName) -> String: return UiText.t("spec.no_beast"), func(_f: StringName) -> bool: return false, func(_f: StringName) -> Array[StringName]: return [])
+	picker.show_choice(f.meta.commissions, [] as Array[Dictionary], func(_f: StringName, _p: StringName) -> String: return UiText.t("spec.no_beast"), func(_f: StringName) -> bool: return false, func(_f: StringName) -> Array[StringName]: return [])
 	var key := picker.find_child("Spec_hunters", true, false).find_child("Key", true, false) as Button
 	t.check(key != null and key.disabled, "没有野兽：不能选")
 	t.check(picker.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == UiText.t("spec.no_beast")), "卡上写着原因")

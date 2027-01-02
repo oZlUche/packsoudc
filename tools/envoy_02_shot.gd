@@ -57,7 +57,7 @@ func _go() -> void:
 	await _shot("3_borrowed")
 	s._close_choice()
 	var setup = F._setup(game)
-	setup.choose_specialty(M.ENVOY)
+	setup.hire(M.ENVOY)
 	setup.show_page(1)
 	await _shot("4_setup")
 	var run: RunState = F._depart(TestCase.new(), game, setup)

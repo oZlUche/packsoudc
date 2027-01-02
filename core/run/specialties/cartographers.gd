@@ -17,17 +17,17 @@ static func is_plain_search(node: MapNode) -> bool:
 	return node != null and NodeEvents.effective_type(node) == &"search" and not ResourceNodes.is_resource(node) and not node.content.has("search_max") and not PuzzleSpot.on(node)
 
 
-func start(m: SpecialtyModule) -> String:
+func start(m: SpecialtySlot) -> String:
 	_point(m)
 	return ""
 
 
-func on_moved(m: SpecialtyModule, _node: MapNode) -> void:
+func on_moved(m: SpecialtySlot, _node: MapNode) -> void:
 	_point(m)
 
 
 ## 指着的还没走到就更新步数；走到了、走不到了的，换成下一处
-func _point(m: SpecialtyModule) -> void:
+func _point(m: SpecialtySlot) -> void:
 	var told := {}
 	for h in SpecialtyRoute.still_ahead(m.run(), m.hints):
 		told[StringName(String(h["kind"]))] = h
@@ -41,7 +41,7 @@ func _point(m: SpecialtyModule) -> void:
 
 
 ## 第一个普通搜索点记下来：再进同一个点还是多这一次，别的点照旧
-func on_search(m: SpecialtyModule, node: MapNode, session: SearchSession) -> void:
+func on_search(m: SpecialtySlot, node: MapNode, session: SearchSession) -> void:
 	if not is_plain_search(node):
 		return
 	if not m.data.has(FIRST):

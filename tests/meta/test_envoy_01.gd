@@ -181,11 +181,12 @@ static func run_witness_and_ruling(t: TestCase) -> void:
 static func _trade(c: TestSupport.Content, rep: int = 50) -> Array:
 	var f := _flow(c)
 	f.meta.commissions.rep["envoy"] = rep
+	f.meta.funds = 1000     # FACTION-HIRE：雇得起
 	for ch in f.chapters:
 		if ch.requires_unlock != &"":
 			f.meta.grant_unlock(ch.requires_unlock)
 	for seed_ in range(1, 60):
-		f.specialty = {"faction": "envoy", "pick": ""}
+		f.hires = [{"faction": "envoy", "pick": ""}]
 		var probe := RunState.start(c.chapter, seed_, c.items, c.enemies, c.sets)
 		var from := int(probe.map.entry_ids[0])
 		if not Licence.two_shops(probe.map, from):

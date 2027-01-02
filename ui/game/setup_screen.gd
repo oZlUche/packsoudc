@@ -338,7 +338,6 @@ func open(_payload: Dictionary) -> void:
 	_restore_extras()
 	_restore_last()
 	_pick_wanted()
-	_restore_specialty()
 	joint_service = JointServices.IMPRINT if ImprintSample.used(flow.meta) else JointServices.last(flow.meta.commissions)     # JOINT-02
 	_sync_bars()
 	_refresh()
@@ -414,7 +413,8 @@ func _build_character_page() -> Control:
 	_add_bar(BAR_FAITH, UiText.t("setup.card_faith"), _faith_box)
 	_spec_picker = SpecialtyPicker.new()     # FACTION-01：阵营专精
 	_spec_picker.custom_minimum_size.x = SPEC_W
-	_spec_picker.picked.connect(choose_specialty)
+	_spec_picker.picked.connect(_on_hire_picked)
+	_spec_picker.again.connect(hire_again)
 	_joint_picker = JointPicker.new()     # JOINT-02：同一张的第二页
 	_joint_picker.custom_minimum_size.x = SPEC_W
 	_joint_picker.picked.connect(choose_joint)
@@ -805,8 +805,8 @@ func _record_trip() -> void:
 	if _loans_box == null and board != null:
 		var own := board.items().filter(func(it: ItemInstance) -> bool: return RepeatTrip.own_bag(it) and not _preset_uids.has(it.uid))
 		trip["bags"] = own.map(RepeatTrip.row_of)
-	if _spec_effect() != null and Specialties.status(flow.meta.commissions, Commissions.faction(spec_faction)) != Specialties.OPEN:
-		trip["trial"] = String(spec_faction)
+	if not hired().is_empty():
+		trip["hires"] = ",".join(hired_ids())
 	if second_map:
 		trip["second"] = true     # DEPART-TIDY-01：下回接着用
 	flow.meta.last_trip = trip
@@ -871,7 +871,12 @@ func _build_cash_box(parent: Container) -> void:
 func cash_cap() -> int:
 	if flow == null or flow.meta == null:
 		return 0
-	return maxi(0, flow.meta.funds - flow.preset_price(preset()) - rack_fee() - sluice_price())
+	return maxi(0, flow.meta.funds - departure_cost())
+
+
+## 出发那一刻营地要付的全部：收费预设、背架租金、开闸、雇专精
+func departure_cost() -> int:
+	return flow.preset_price(preset()) + rack_fee() + sluice_price() + hire_fee()
 
 
 ## 改带入的现金：夹在 0 和仓库余额之间，改完刷读数
@@ -1403,38 +1408,89 @@ func _sync_faith_note() -> void:
 #region FACTION-01 阵营专精
 const SPEC_W := SpecialtyPicker.WIDTH
 var _spec_picker: SpecialtyPicker = null
-## 这一趟选的（空 = 不带）与它再挑的那一种
-var spec_faction: StringName = &""
-var spec_pick: StringName = &""
-## 封存哪一份口粮（棋盘上的 uid；没点过就取第一份能封的）
-var _reserve_uid := -1
+## 这一趟点上的几项 [{"faction", "pick"}]，按选的先后（FACTION-HIRE）。每趟重新选：要花钱，不替玩家勾上
+var hires: Array[Dictionary] = []
 
 
-func _spec_effect() -> SpecialtyEffect:
-	return Specialties.effect_of(spec_faction) if spec_faction != &"" and flow.specialty_open(chapter()) else null
+## 真会雇的：这张图不能带专精就不算
+func hired() -> Array[Dictionary]:
+	return hires if flow.specialty_open(chapter()) else ([] as Array[Dictionary])
 
 
-## 沿用上一局带的（只认永久开放的：试用要自己点）
-func _restore_specialty() -> void:
-	var last := flow.meta.commissions.last_specialty
-	var f := Commissions.faction(StringName(String(last.get("faction", ""))))
-	if f != null and Specialties.status(flow.meta.commissions, f) == Specialties.OPEN:
-		spec_faction = f.id
-		spec_pick = StringName(String(last.get("pick", "")))
+func hired_ids() -> Array[StringName]:
+	return Specialties.ids_of(hired())
 
 
-## 选这一趟带哪一项（空 = 不带）。回营随时换，不花钱；试用要确认出征才算用掉
-func choose_specialty(faction: StringName, pick: StringName = &"") -> bool:
-	if faction != &"":
-		var f := Commissions.faction(faction)
-		if f == null or not flow.specialty_open(chapter()) or not Specialties.usable(flow.meta.commissions, f) or specialty_why(faction, pick) != "":
-			return false
-	spec_faction = faction
-	spec_pick = pick
+## 出发时要付的雇佣费
+func hire_fee() -> int:
+	return Specialties.quote(flow.meta.commissions, hired_ids())
+
+
+## 雇着、仓库的钱付不起了（雇完又换了收费预设、租了背架、开了闸）
+func hire_poor() -> bool:
+	return hire_fee() > 0 and flow.meta.funds < departure_cost()
+
+
+## 雇上一项；已经雇着的改挑的那一种。回营随时换，出发成功才付钱、才算用掉试用
+func hire(faction: StringName, pick: StringName = &"") -> bool:
+	if hire_why(faction, pick) != "":
+		return false
+	var row := {"faction": faction, "pick": pick}
+	var at := hired_ids().find(faction)
+	if at >= 0:
+		hires[at] = row
+	else:
+		hires.append(row)
+	_hires_changed()
+	return true
+
+
+## 退掉一项（空 = 全退）
+func unhire(faction: StringName = &"") -> void:
+	hires = hires.filter(func(h: Dictionary) -> bool: return faction != &"" and h["faction"] != faction)
+	_hires_changed()
+
+
+func _hires_changed() -> void:
 	_sync_rubbing()
 	_refresh()
 	_sync_bar_heads()
-	return true
+
+
+## 点一下雇，雇着的再点一下退，换一种就改挑的那种；空 = 全退
+func _on_hire_picked(faction: StringName, pick: StringName) -> void:
+	if faction == &"" or hires.any(func(h: Dictionary) -> bool: return h["faction"] == faction and h["pick"] == pick):
+		unhire(faction)
+	else:
+		hire(faction, pick)
+
+
+## 照上一回的那几项再雇一遍，价钱按现在的算。雇不了的说出来，不悄悄少一项
+func hire_again() -> void:
+	var missed: PackedStringArray = []
+	for h in flow.meta.commissions.last_hires:
+		var id := StringName(h["faction"])
+		var why := hire_why(id, StringName(h["pick"]))
+		if why != "":
+			missed.append(Specialties.blame(id, why))
+		else:
+			hire(id, StringName(h["pick"]))
+	if not missed.is_empty():
+		warn("\n".join(missed))
+
+
+## 这一项现在点不上的原因（空串 = 点得上）：声望、名额、钱、这张图
+func hire_why(faction: StringName, pick: StringName) -> String:
+	var f := Commissions.faction(faction)
+	if f == null or not flow.specialty_open(chapter()) or not Specialties.usable(flow.meta.commissions, f):
+		return UiText.t("spec.cannot")
+	var ids := hired_ids()
+	if not ids.has(faction):
+		if ids.size() >= Specialties.MAX:
+			return UiText.t("spec.full") % Specialties.MAX
+		if flow.meta.funds < departure_cost() - hire_fee() + Specialties.quote(flow.meta.commissions, ids + ([faction] as Array[StringName])):
+			return UiText.t("spec.poor")
+	return specialty_why(faction, pick)
 
 
 ## 这一项现在做不成的原因（空串 = 行）
@@ -1467,24 +1523,13 @@ func specialty_picks(faction: StringName) -> Array[StringName]:
 	return eff.picks_in(_spec_ctx(chapter())) if eff != null and chapter() != null else [] as Array[StringName]
 
 
-## 出发前再问一遍：选完以后又换了图、把口粮拿走了、箱子放不下
+## 出发前再问一遍：选完以后又换了图、换了神，或者钱不够了
 func _spec_block() -> String:
-	var eff := _spec_effect()
-	if eff == null or board == null:
-		return ""
-	if eff.loan() != &"" and _loan_box() == null:
-		return UiText.t("spec.no_room")
-	if eff.reserves() and reserved() == null:
-		return UiText.t("spec.no_ration")
-	return specialty_why(spec_faction, spec_pick)
-
-
-func _loan_box() -> ItemInstance:
-	if board != null:
-		for inst: ItemInstance in board.items():
-			if LoanCase.is_loan(inst) and not LoanCase.is_exhibit(inst) and not SecondNotes.is_parcel(inst) and not Cargo.is_cargo(inst) and not Regulars.is_loan(inst):
-				return inst
-	return null
+	for h in hired():
+		var why := specialty_why(h["faction"], h["pick"])
+		if why != "":
+			return Specialties.blame(h["faction"], why)
+	return UiText.t("spec.poor") if hire_poor() else ""
 
 
 ## ENVOY-02：棋盘上那件展品（没借、摆不下 = null）
@@ -1612,21 +1657,6 @@ func leave_loan(uid: int) -> bool:
 	return true
 
 
-## 要封存的那一份（没有 = null）
-func reserved() -> ItemInstance:
-	var eff := _spec_effect()
-	if eff == null or not eff.reserves():
-		return null
-	var first: ItemInstance = null
-	for inst in carried():
-		if eff.can_reserve(inst):
-			if inst.uid == _reserve_uid:
-				return inst
-			if first == null:
-				first = inst
-	return first
-
-
 #region RACK-01 驮具作坊
 var _rent_row: RackRentRow = null
 ## 想租哪一只（空 = 不租）。棋盘重摆后照它再摆一次
@@ -1686,48 +1716,32 @@ func rack_fee() -> int:
 
 ## 照上回带之前先让开位子，摆完 [method _refresh] 再放回来
 func _lift_loan() -> void:
-	for inst: ItemInstance in [_loan_box(), _exhibit(), _parcel()]:
+	for inst: ItemInstance in [_exhibit(), _parcel()]:
 		if inst != null:
 			_hold_refresh += 1
 			board.remove(inst.uid)
 			_hold_refresh -= 1
 
 
-## 借来的箱子跟着选择走：选了就摆上棋盘，换掉就收走
-func _sync_loan() -> void:
-	if board == null:
-		return
-	var eff := _spec_effect()
-	var want := eff.loan() if eff != null else &""
-	var box := _loan_box()
-	if (box.def.id if box != null else &"") == want:
-		return
-	_hold_refresh += 1
-	if box != null:
-		board.remove(box.uid)
-	var def := flow.items.get_def(want) if want != &"" else null
-	if def != null:
-		board.try_add(LoanCase.make(def, flow.meta.allocate_uid()), true)
-	_hold_refresh -= 1
-
-
 func _fill_specialty() -> void:
 	var s := _clear_head(BAR_SPECIALTY)
-	var f := Commissions.faction(spec_faction) if _spec_effect() != null else null
-	var text := UiText.t("spec.none")
-	if f != null:
-		var parts: PackedStringArray = [Specialties.name_of(f)]
-		if spec_pick != &"":
-			parts.append(_spec_effect().pick_label(spec_pick))
-		if reserved() != null:
-			parts.append(Names.of(reserved().def))
-		text = " · ".join(parts)
+	var now := hired()
+	var parts: PackedStringArray = []
+	for h in now:
+		var name_ := Specialties.name_of(Commissions.faction(h["faction"]))
+		parts.append(name_ if h["pick"] == &"" else "%s（%s）" % [name_, Specialties.effect_of(h["faction"]).pick_label(h["pick"])])
+	var text := " · ".join(parts) if not parts.is_empty() else UiText.t("spec.none")
 	var joints := flow.joint_open(chapter())     # JOINT-02
 	s.add_child(_head_line(text, 20, UiTheme.INK, "HeadText"))
+	if hire_fee() > 0:
+		var fee := CoinLabel.make(hire_fee(), 16, UiTheme.INK)
+		fee.name = "HireFee"
+		fee.centered = true
+		s.add_child(fee)
 	if joints:
 		s.add_child(_head_line("%s%s%s" % [UiText.t("joint.title"), UiText.t("tip.colon"), JointServices.name_of(joint_now()) if joint_now() != &"" else UiText.t("joint.none")], 15, MEAL_SUB_INK, "JointText"))
 	if bar(BAR_SPECIALTY).open:
-		_spec_picker.show_choice(flow.meta.commissions, f.id if f != null else &"", spec_pick, specialty_why, specialty_hidden, specialty_picks)
+		_spec_picker.show_choice(flow.meta.commissions, now, hire_why, specialty_hidden, specialty_picks)
 		_fill_joint(joints)
 #endregion
 
@@ -2593,6 +2607,9 @@ func extra_lines() -> PackedStringArray:
 		out.append(UiText.t("atlas.second"))
 	if night_now():
 		out.append(UiText.t("extra.night") % [roundi((Night.FOE_HP - 1.0) * 100.0), Night.CLOCK_CUT])
+	if not hired().is_empty():
+		var names := UiText.t("tip.list_sep").join(hired_ids().map(func(id: StringName) -> String: return Specialties.name_of(Commissions.faction(id))))
+		out.append(UiText.t("extra.hire") % [names, hire_fee()] if hire_fee() > 0 else UiText.t("extra.hire_free") % names)
 	if sluice_price() > 0:
 		out.append(UiText.t("extra.sluice") % [_sluice + 1, Sluice.PRICE])
 	if rule_now() != &"":
@@ -2755,7 +2772,7 @@ func sluice_price() -> int:
 
 ## 挑了闸，之后钱不够付了（换了收费预设）
 func sluice_poor() -> bool:
-	return sluice_price() > 0 and flow.meta.funds < flow.preset_price(preset()) + rack_fee() + Sluice.PRICE
+	return sluice_price() > 0 and flow.meta.funds < departure_cost()
 
 
 ## 开第 [param i] 道（-1 = 不开）。只是选上，出发才付钱
@@ -2779,7 +2796,7 @@ func sluice_why(i: int) -> String:
 		return UiText.t("sluice.no_rub")
 	if i >= sluice_gates().size():
 		return UiText.t("sluice.no_gate")
-	if flow.meta.funds < flow.preset_price(preset()) + Sluice.PRICE:
+	if flow.meta.funds < departure_cost() - sluice_price() + Sluice.PRICE:
 		return UiText.t("sluice.poor") % Sluice.PRICE
 	return ""
 
@@ -2814,7 +2831,7 @@ func rub_now() -> bool:
 
 
 func rub_why() -> String:
-	return MapRubbing.why(MapRubbing.of(flow.meta, chapter()), scale_id, difficulty(), spec_faction if _spec_effect() != null else &"")
+	return MapRubbing.why(MapRubbing.of(flow.meta, chapter()), scale_id, difficulty(), hired_ids())
 
 
 func choose_rubbing(on: bool) -> void:
@@ -3513,12 +3530,6 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 		var swap := ItemActions.swap_layers(board, uid, _refresh)
 		if swap != null:
 			out.append(swap)
-		var eff := _spec_effect()
-		if eff != null and eff.reserves() and carried().has(inst) and eff.can_reserve(inst):     # FACTION-01：随行救护封存哪一份
-			var keep := ItemActions.make(&"reserve", UiText.t("act.reserve"), func():
-				_reserve_uid = uid
-				_sync_bar_heads())
-			out.append(ItemActions.disable(keep, UiText.t("act.reserved")) if reserved() == inst else keep)
 		if BagFoldBox.offers(inst.def, tune_levels()):     # TECH-FOLD-01 / TECH-TUNE-01：一项都没研究就没有这颗
 			var fold := ItemActions.make(&"fold", UiText.t("act.fold"), func(): open_fold(uid))
 			if _preset_uids.has(uid):
@@ -3940,15 +3951,10 @@ func _go_now() -> bool:
 			sources[item.uid] = "return"
 		else:
 			sources[item.uid] = "warehouse" if MetaState.keeps(item.def) else "character"
-	var keep := reserved()     # FACTION-01：封存只写进带出去的那一份，仓库里的不动
-	if keep != null:
-		keep.state[ItemInstance.RESERVED_KEY] = true
 	var layout := RunState.layout_of(board, _supply_uids, sources)
-	if keep != null:
-		keep.state.erase(ItemInstance.RESERVED_KEY)
 	flow.joint = joint_now()     # JOINT-02
 	flow.vow = rule_now()     # RULE-RUN-01
-	flow.specialty = {"faction": String(spec_faction), "pick": String(spec_pick)} if _spec_effect() != null else {}
+	flow.hires = hired().duplicate(true)
 	var run := flow.begin(c, null, run_seed, [] as Array[int], ch, layout, difficulty(), scale_id, carry_value(), spawn_id, carry_funds,
 			flow.preset_price(preset()), preset().ticket if preset() != null and preset().is_advanced() else &"", preset(), chosen_faith())
 	flow.map_reveal = {}
@@ -3967,6 +3973,7 @@ func _go_now() -> bool:
 			show_page(1)
 		if flow.specialty_why != "":
 			warn(flow.specialty_why)
+			_refresh()
 			return false
 		warn(UiText.t("setup.no_map") % (c.map_source.last_error if c.map_source != null else UiText.t("setup.no_map_source")))
 		return false
@@ -4671,7 +4678,6 @@ func _refresh() -> void:
 	if _hold_refresh > 0:
 		return     # 一批改动的中途（换预设 / 换角色），做完统一刷一次
 	_sync_rack()
-	_sync_loan()
 	_sync_exhibit()
 	_sync_parcel()
 	_sync_cargo()
@@ -4711,7 +4717,7 @@ func _refresh() -> void:
 	if _preset_box != null and _presets_signature(_preset_list()) != _preset_sig:
 		_rebuild_presets.call_deferred()     # 285：仓库变了，高级预设缺几件跟着变（挂牌可能正在发信号，晚一拍重做）
 	if _enter_btn != null:
-		_enter_btn.disabled = (_page == 0 and ch == null) or (_page == PAGE_MAP and (needs_spawn() or preset_poor() or sluice_poor()))     # 182：没挑出生点「出发」灰着；285：收费预设付不起
+		_enter_btn.disabled = (_page == 0 and ch == null) or (_page == PAGE_MAP and (needs_spawn() or preset_poor() or sluice_poor() or hire_poor()))     # 182：没挑出生点「出发」灰着；285：收费预设付不起
 	var why := can_depart()
 	if _preview != null:
 		_preview.beckon = _page == PAGE_MAP and needs_spawn()     # 还没挑：旗都描淡金光
