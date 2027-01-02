@@ -260,8 +260,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	if board != null and board.requires_bag:
 		ShuttleCase.compile_into(spec, board)     # BAG-PACK-03
 	if not inp.wild:
-		RuleBreakers.compile_into(spec, board)     # UNIQUE-01
-		Gloves.compile_into(spec, board)     # GLOVE-01
+		RuleBreakers.compile_into(spec, board, active_faith)     # UNIQUE-01
+		Gloves.compile_into(spec, board, active_faith)     # GLOVE-01
 		TwoInOne.compile_into(spec, board)     # FUSE-01
 		ItemChange.compile_into(spec, board)     # TRANSFORM-01
 		Outfits.compile_into(spec, board)     # SET-01
@@ -569,6 +569,8 @@ static func _apply_adjacency(
 				receivers = _first_by_cells(board, holder, profile.grant_cells, receivers, profile.grant_limit)
 			if not profile.grant_met(board, receivers):     # TRINKET-01：两头得凑成一对才给
 				receivers = [] as Array[int]
+			if picks_takers(holder.def):
+				receivers = takers_of(board, holder, active_faith)
 			receivers.erase(without)     # 名额不让给别人：它只走开几秒
 			for other in receivers:
 				if not stats.has(other):
@@ -836,6 +838,18 @@ static func _lit_neighbors(
 		found.append(other)
 	found.sort()
 	return found
+
+
+## 增益槽站上了也不一定吃得到的道具：手套只管一把、一把只戴一副（GLOVE-01），断弦和迟到扣同名的只有一件起作用（UNIQUE-01）
+static func picks_takers(def: ItemDef) -> bool:
+	return Gloves.is_glove(def) or (def != null and RuleBreakers.ON_WEAPONS.has(def.id))
+
+
+## [method picks_takers] 的那几件现在真的给了谁；编译和格位点亮都查它
+static func takers_of(board: GridInventory, holder: ItemInstance, active: StringName = &"?") -> Array[int]:
+	if Gloves.is_glove(holder.def):
+		return Gloves.served(board, holder, active)
+	return RuleBreakers.weapons_at(board, holder.def.id, active) if RuleBreakers.active(board, holder.def.id) == holder else ([] as Array[int])
 
 
 ## HOUR-ITEM-01：[member AdjacencyProfile.grant_limit] —— 从点亮的邻居里按标记格的先后挑前 [param limit] 件（同一件占几格按它最先出现的那格算）

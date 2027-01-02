@@ -17,5 +17,43 @@
   "tags": [
     "trinket"
   ],
-  "material": "cloth"
+  "material": "cloth",
+  "adjacency": {
+    "grant_cells": [
+      [
+        -1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "grant_filter": [
+      "weapon"
+    ],
+    "grant_mods": [
+      {
+        "stat": "stamina_cost",
+        "mode": "MULT",
+        "amount": -20.0
+      }
+    ]
+  }
 }

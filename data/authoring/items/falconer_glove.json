@@ -17,5 +17,38 @@
   "tags": [
     "trinket"
   ],
-  "material": "leather"
+  "material": "leather",
+  "adjacency": {
+    "grant_cells": [
+      [
+        -1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "grant_filter": [
+      "weapon",
+      "pet"
+    ],
+    "grant_link": true
+  }
 }

@@ -19,5 +19,45 @@
     "trinket",
     "no_random_source"
   ],
-  "material": "leather"
+  "material": "leather",
+  "adjacency": {
+    "grant_cells": [
+      [
+        -1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "grant_filter": [
+      "weapon"
+    ],
+    "grant_link": true
+  }
 }

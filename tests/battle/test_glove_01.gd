@@ -1,4 +1,4 @@
-## GLOVE-01（docs/plans/2026-12-24-gloves-and-boots.md）：四副手套认哪把武器、各自做什么；三双靴子穿没穿着、各自做什么
+## GLOVE-01（docs/plans/2026-12-24-gloves-and-boots.md）：四副手套靠增益槽认哪把武器、各自做什么；三双靴子穿没穿着、各自做什么
 extends RefCounted
 
 const U := preload("res://tests/battle/test_unique_01.gd")
@@ -38,47 +38,81 @@ static func run_catalog(t: TestCase) -> void:
 
 
 #region 认哪把
-static func run_longest(t: TestCase) -> void:
-	t.begin("认武器 · 共边最长的那把；一样长认靠上的，再认靠左的；换位置马上改认；没贴着就空着")
+static func run_slots(t: TestCase) -> void:
+	t.begin("认武器 · 增益槽上的武器按格位先后取头一把，先两侧后两头；转一下手套就换一把；没站在槽上就空着")
 	var db := U._db()
+	for id in Gloves.IDS:
+		var d := db.get_def(id)
+		t.check(d.adjacency != null and d.adjacency.has_grant() and RuleBreakers.is_all_round(d, 0, d.adjacency.grant_cells), "%s 四周都是增益槽" % id)
 	var b := U._board()
 	var glove := U._put(b, db, &"rope_gloves", Vector2i(3, 2))
 	t.eq(Gloves.pairs(b), {}, "旁边没有武器")
-	var long := U._put(b, db, &"shortsword", Vector2i(4, 1))     # 贴两格
-	var short := U._put(b, db, &"shortsword", Vector2i(2, 0))     # 只贴一格，更靠上靠左
-	t.eq([Gloves.shared_edge(b, glove, long.uid), Gloves.shared_edge(b, glove, short.uid)], [2, 1], "贴着两格、一格")
-	t.eq(Gloves.pairs(b), {glove.uid: long.uid}, "长的那把")
-	b.remove(short.uid)
-	short = U._put(b, db, &"shortsword", Vector2i(2, 2))
-	t.eq(Gloves.pairs(b), {glove.uid: long.uid}, "一样长：靠上的")
-	b.remove(long.uid)
-	long = U._put(b, db, &"shortsword", Vector2i(4, 2))
-	t.eq(Gloves.pairs(b), {glove.uid: short.uid}, "一样高：靠左的")
+	var right := U._put(b, db, &"shortsword", Vector2i(4, 2))
+	t.eq(Gloves.pairs(b), {glove.uid: right.uid}, "右侧那把")
+	var left := U._put(b, db, &"shortsword", Vector2i(2, 2))
+	t.eq(Gloves.pairs(b), {glove.uid: left.uid}, "两侧都有：朝左的槽在前")
+	b.remove(glove.uid)
+	b.place(glove, Vector2i(3, 2), 2)
+	t.eq(Gloves.pairs(b), {glove.uid: right.uid}, "掉个头：换成右边那把")
+	right.set_benched(true)
+	t.eq(Gloves.pairs(b), {glove.uid: left.uid}, "不参战的武器不算")
 	b.remove(glove.uid)
 	b.place(glove, Vector2i(6, 0), 0)
 	t.eq(Gloves.pairs(b), {}, "挪开就不认了")
-	b.remove(glove.uid)
-	b.place(glove, Vector2i(5, 2), 0)
-	t.eq(Gloves.pairs(b), {glove.uid: long.uid}, "挪到另一把旁边就认那把")
-	long.set_benched(true)
-	t.eq(Gloves.pairs(b), {}, "不参战的武器不算")
 
 
 static func run_two_gloves(t: TestCase) -> void:
-	t.begin("认武器 · 两副争一把：贴得长的赢；一样长靠上靠左的赢；输的那副空着，不改认别的")
+	t.begin("认武器 · 两副争一把：靠上靠左的赢；输的那副空着，不改认别的；两副麻绳手套不叠")
 	var db := U._db()
 	var b := U._board()
 	var sword := U._put(b, db, &"shortsword", Vector2i(3, 1))
-	var rope := U._put(b, db, &"rope_gloves", Vector2i(4, 1))
-	var one := U._put(b, db, &"left_glove", Vector2i(3, 0))
-	t.eq(Gloves.pairs(b), {rope.uid: sword.uid}, "贴两格的赢过贴一格的")
-	b.remove(rope.uid)
-	t.eq(Gloves.pairs(b), {one.uid: sword.uid}, "拿走就轮到另一副")
-	b.remove(one.uid)
-	b.place(rope, Vector2i(4, 2), 0)
-	var fists := U._put(b, db, &"falconer_glove", Vector2i(2, 1))
-	t.eq(Gloves.pairs(b), {fists.uid: sword.uid}, "一样长：靠上的那副")
-	t.check(Gloves.tip_lines(rope, b).size() >= 2, "说明写得出来")
+	var low := U._put(b, db, &"rope_gloves", Vector2i(4, 2))
+	var high := U._put(b, db, &"rope_gloves", Vector2i(2, 1))
+	t.eq(Gloves.pairs(b), {high.uid: sword.uid}, "靠上的那副")
+	t.eq([Gloves.served(b, low), Gloves.served(b, high)], [[] as Array[int], [sword.uid] as Array[int]], "只有一副真的给")
+	var me := CombatantRuntime.from_spec(_spec(b), 0)
+	t.eq(snappedf(StatMath.to_float(me.item_cost_factor(sword.uid)), 0.001), 0.8, "只少一份")
+	t.check("".join(Gloves.tip_lines(low, _packed(db, [[&"shortsword", Vector2i(2, 1)], [&"rope_gloves", Vector2i(1, 1)]], low))).contains(UiText.t("tip.glove_taken").trim_prefix("%s")), "说明写着已经戴了别的")
+	b.remove(high.uid)
+	t.eq(Gloves.pairs(b), {low.uid: sword.uid}, "拿走就轮到另一副")
+
+
+## 装在皮革包里的一盘，末了把 [param last] 放到 (3, 1)
+static func _packed(db: ItemDatabase, rows: Array, last: ItemInstance) -> GridInventory:
+	var g := _bag(db)
+	for row: Array in rows:
+		U._put(g, db, row[0], row[1])
+	g.place(last, Vector2i(3, 1), 0)
+	return g
+
+
+static func run_marks(t: TestCase) -> void:
+	t.begin("格位 · 点中手套画出四周的增益槽，只有真吃到效果的那件亮着；断弦同名的第二件不亮")
+	var db := U._db()
+	var b := U._board()
+	var glove := U._put(b, db, &"falconer_glove", Vector2i(3, 1))
+	var left := U._put(b, db, &"knife", Vector2i(2, 1))
+	U._put(b, db, &"knife", Vector2i(4, 1))
+	var view := InventoryView.make(b, ThemeDB.fallback_font, true)
+	var lit := func(on: InventoryView, it: ItemInstance) -> Array:
+		var marks := {}
+		var p := it.def.adjacency
+		on._collect_markers(marks, it, p.grant_cells, p.grant_filter, p.grant_filter_all, "grant")
+		return [marks.size(), marks.keys().filter(func(at: Vector2i) -> bool: return bool(marks[at][0][1]))]
+	t.eq(lit.call(view, glove), [6, [Vector2i(2, 1), Vector2i(2, 2)]], "只亮左边那把（匕首占两格）")
+	U._put(b, db, &"pet_ember_pup", Vector2i(3, 3))
+	t.eq(lit.call(view, glove), [6, [Vector2i(2, 1), Vector2i(2, 2), Vector2i(3, 3)]], "宠物那格也亮")
+	t.eq(Gloves.served(b, glove).size(), 2, "一把武器、一只宠物")
+	b.remove(left.uid)
+	t.eq((lit.call(view, glove)[1] as Array).has(Vector2i(4, 1)), true, "左边拿走，右边那把亮")
+	var c := U._board()
+	var cord := U._put(c, db, &"snapped_string", Vector2i(0, 0))
+	U._put(c, db, &"knife", Vector2i(1, 0))
+	var spare := U._put(c, db, &"snapped_string", Vector2i(2, 0))
+	view.free()
+	view = InventoryView.make(c, ThemeDB.fallback_font, true)
+	t.eq([(lit.call(view, cord)[1] as Array).is_empty(), (lit.call(view, spare)[1] as Array).is_empty()], [false, true], "断弦：只有起作用的那件亮")
+	view.free()
 
 
 static func run_left_needs_one_hand(t: TestCase) -> void:
