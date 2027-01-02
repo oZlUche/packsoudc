@@ -22,9 +22,12 @@ static var LISTED := ELEMENTS.merged(CRYSTALS)
 ## 武器、饰物带的元素在星轨上算哪一种
 const BORN := {&"fire": "C", &"ice": "B", &"lightning": "D"}
 
-## STAR-TUNE-01：不带元素的武器看轻重 —— 这么重起算火，这么轻以下算风，中间的不算
-const HEAVY := 8
+## 不带元素的武器看轻重：这么轻以下算风，再重都算火（作者 2027-01-02：中间的也给属性）
 const LIGHT := 3
+## 认法改过两回，旧的留着：读线时拿来核对，以前成形的线不会少。
+## [constant FIRST] 不看轻重、不认武器饰物以外带元素的；[constant GAPPED] 只有 [constant GAP_TO] 重起才算火，中间的不算（STAR-TUNE-01）
+enum {FIRST, GAPPED, NOW}
+const GAP_TO := 8
 
 ## 能读星轨的盘 → 哪一种（[code]star_grid.gd[/code]）：占星师的星轨仪、经尺，专属事件里拿到的十字盘、三岔盘
 const READERS: Dictionary[StringName, String] = {&"star_ruler": "ruler", &"bag_star_ruler": "ruler", &"bag_star_cross": "cross", &"bag_star_fork": "fork"}
@@ -41,9 +44,9 @@ static func carried(board: GridInventory) -> bool:
 
 
 ## 这件道具算哪一种，最多一种，从上往下先符合哪条算哪条；不算 = 空。[param listed] = 名单（试摆和测试可以换一份）。
-## [param weighed] = false：不看轻重、不认武器饰物以外带元素的，照加这两条以前的认法。
+## [param reading] = 照哪一回的认法。
 ## 只看定义：词条、附魔和临时给的元素都在实例上，进不来
-static func letter_of(def: ItemDef, rotation: int = 0, listed: Dictionary = LISTED, weighed: bool = true) -> String:
+static func letter_of(def: ItemDef, rotation: int = 0, listed: Dictionary = LISTED, reading: int = NOW) -> String:
 	if def == null or def.is_bag:
 		return ""
 	if listed.has(def.id):
@@ -54,13 +57,18 @@ static func letter_of(def: ItemDef, rotation: int = 0, listed: Dictionary = LIST
 			return BORN[born[0]]
 		if born.size() > 1:
 			return ""
-		if weighed and def.has_tag(&"weapon") and (ItemWeight.of(def) >= HEAVY or ItemWeight.of(def) <= LIGHT):
-			return "C" if ItemWeight.of(def) >= HEAVY else "D"
+		if def.has_tag(&"weapon") and reading != FIRST:
+			if ItemWeight.of(def) <= LIGHT:
+				return "D"
+			if ItemWeight.of(def) >= GAP_TO:
+				return "C"
 	if def.has_tag(&"shield") or def.has_tag(&"armor"):
 		return "A"
 	if def.has_tag(&"remedy"):
 		return "B"
-	if not weighed:
+	if reading == NOW and def.has_tag(&"weapon"):     # 不轻不重的；同时是盾的照旧算地
+		return "C"
+	if reading == FIRST:
 		return ""
 	var kept := born_with(def)     # 材料、零件、箭、食材：本来带着哪一种就算哪一种（作者 12-25）
 	return BORN[kept[0]] if kept.size() == 1 else ""

@@ -22,11 +22,13 @@ static func lanes_of(model: String) -> Array:
 
 ## 试着放一件、还没真放上去的（[method read] 的 ghost），它的 uid。和根须的 [constant GridInventory.ROOT_UID] 错开
 const GHOST := -2
+## 读线时一并核对的旧认法，新的在前
+const OLD: Array[int] = [Items.GAPPED, Items.FIRST]
 
 
-## [param ghost] = 假装放上去的一件：棋盘格 → [字母, 是不是看轻重认出来的]（STAR-READ-01）。
+## [param ghost] = 假装放上去的一件：棋盘格 → [字母, 从哪一回的认法起才认得]（STAR-READ-01）。
 ## 每条线 {text, uids}。拐弯那格有东西时多一项 turn = [uid, 字母]；
-## 有武器是看轻重才认出来的，多一项 before = 照旧认法读出来的 {text, uids}
+## 照旧认法读出来不一样时，多一项 before = [上一回的认法, 最早的认法]，各是一条 {text, uids, turn}
 static func read(grid: GridInventory, bag_uid: int, model: String, elements: Dictionary, sealed: Dictionary, recolor: Dictionary = {}, ghost: Dictionary = {}) -> Array:
 	if grid == null or bag_uid <= 0:
 		return []
@@ -60,7 +62,7 @@ static func read(grid: GridInventory, bag_uid: int, model: String, elements: Dic
 	var out: Array = []
 	for lane: Array in lanes:
 		var line := {"text": "", "uids": [] as Array[int]}
-		var before := {"text": "", "uids": [] as Array[int]}
+		var before: Array[Dictionary] = [{"text": "", "uids": [] as Array[int]}, {"text": "", "uids": [] as Array[int]}]
 		var turn: Array[Vector2i] = []
 		if out.is_empty() and TURNS.has(model):
 			turn.append(TURNS[model])
@@ -69,13 +71,14 @@ static func read(grid: GridInventory, bag_uid: int, model: String, elements: Dic
 			var uid: int = grid.cell_uid(at)
 			if uid <= 0 and ghost.has(at):
 				uid = GHOST
-			if uid == 0 or uid == bag_uid or sealed.has(uid) or line["uids"].has(uid) or before["uids"].has(uid):
+			if uid == 0 or uid == bag_uid or sealed.has(uid) or line["uids"].has(uid) or before.any(func(old: Dictionary) -> bool: return old["uids"].has(uid)):
 				continue
 			var letter := ""
-			var old := ""
+			var olds: Array[String] = ["", ""]
 			if uid == GHOST:
 				letter = String(ghost[at][0])
-				old = "" if ghost[at][1] else letter
+				for i in OLD.size():
+					olds[i] = letter if OLD[i] >= int(ghost[at][1]) else ""
 			else:
 				if grid.bag_of(uid) != bag_uid:
 					continue
@@ -83,22 +86,23 @@ static func read(grid: GridInventory, bag_uid: int, model: String, elements: Dic
 				if item == null or item.def == null:
 					continue
 				letter = Items.letter_of(item.def, item.rotation, elements)
-				old = Items.letter_of(item.def, item.rotation, elements, false)
+				for i in OLD.size():
+					olds[i] = Items.letter_of(item.def, item.rotation, elements, OLD[i])
 				if recolor.has(uid) and int(recolor[uid][0]) == out.size():
 					letter = String(recolor[uid][1])
-					old = letter
+					olds.fill(letter)
 				if item.def.id == RuleBreakers.BLANK and item == RuleBreakers.blank(grid):
 					letter = Matcher.ANY     # UNIQUE-02 空白铭牌
-					old = letter
-			if turn.has(local):
-				if not letter.is_empty():
-					line["turn"] = [uid, letter]
-				continue
-			for row: Array in [[line, letter], [before, old]]:
-				if row[1] != "":
+					olds.fill(letter)
+			for row: Array in [[line, letter], [before[0], olds[0]], [before[1], olds[1]]]:
+				if row[1] == "":
+					continue
+				if turn.has(local):
+					row[0]["turn"] = [uid, row[1]]
+				else:
 					row[0]["text"] += row[1]
 					row[0]["uids"].append(uid)
-		if before["text"] != line["text"]:
+		if before.any(func(old: Dictionary) -> bool: return old["text"] != line["text"] or old.get("turn") != line.get("turn")):
 			line["before"] = before
 		out.append(line)
 	return out

@@ -34,7 +34,7 @@ static func run_order(t: TestCase) -> void:
 	for row: Array in [
 		[&"flame_fang", "C", "火武器"], [&"frost_wand", "B", "冰武器"], [&"thunder_maul", "D", "没有标签、自己打雷电伤害的武器"],
 		[&"ember_box", "C", "火饰物"], [&"kite_shield", "A", "盾"], [&"leather_armor", "A", "护甲"],
-		[&"antidote_kit", "B", "药品"], [&"jimie", "", "三种都带的武器"], [&"shortbow", "", "不轻不重的普通武器"],
+		[&"antidote_kit", "B", "药品"], [&"jimie", "", "三种都带的武器"], [&"shortbow", "C", "不轻不重的普通武器"],
 		[&"fire_gland", "C", "带火的食材"], [&"permafrost_marrow", "B", "带冰的材料"], [&"arc_coil_core", "D", "带雷的零件"], [&"fire_arrows", "C", "火箭"], [&"iron_ore", "", "普通材料"], [&"ration", "", "口粮"], [&"bag_leather", "", "包"],
 	]:
 		var def := db.get_def(row[0])
@@ -74,9 +74,9 @@ static func run_lines(t: TestCase) -> void:
 		fewer += int(core.match_line(line, core.recipes, g).is_empty())
 	t.check(old_lines > 20 and broken > 0, "抽得到旧线（%d 条），也抽得到中间夹了新认得的道具的（%d 条）" % [old_lines, broken])
 	t.eq(fewer, 0, "一条都没少")
-	var plain := ItemInstance.create(db.get_def(&"shortbow"))
+	var plain := ItemInstance.create(db.get_def(&"pruning_knife"))
 	plain.state[Forge.KEY] = {"slot": "x", "buff": "scorch"}
-	t.eq(Items.letter_of(plain.def), "", "附魔写在这一件上，定义没变：不算")
+	t.eq(Items.letter_of(plain.def), "D", "附魔写在这一件上，定义没变：不带元素的轻武器照旧算风")
 
 
 static func _old_line(g: GridInventory, line: Dictionary) -> Dictionary:
@@ -116,13 +116,13 @@ static func run_tip(t: TestCase) -> void:
 	var saved := ItemTooltip.star_probe
 	ItemTooltip.star_probe = Callable()
 	var fang := ItemInstance.create(r.items.get_def(&"flame_fang"))
-	var sword := ItemInstance.create(r.items.get_def(&"shortbow"))
+	var ore := ItemInstance.create(r.items.get_def(&"iron_ore"))
 	var said := "★[/color] " + ItemTooltip.star_icon("C", ItemTooltip.ELEMENT_ICON_SIZE)     # STAR-READ-01：一颗星加元素图标，不写字
 	t.check(not said in String(ItemTooltip.describe_full(fang)["body"]), "没有盘：不写")
 	t.check(said in String(ItemTooltip.describe_full(fang, r.board)["body"]), "自己棋盘上：写")
 	ItemTooltip.star_probe = func() -> GridInventory: return r.board
 	t.check(said in String(ItemTooltip.describe_full(fang)["body"]), "局里悬停别处的（商店、地上）：也写")
-	t.eq(ItemTooltip.star_line(sword, r.board), "", "不算的：不写")
+	t.eq(ItemTooltip.star_line(ore, r.board), "", "不算的：不写")
 	for letter: String in ItemTooltip.STAR_ICONS:
 		t.check(TagRegistry.icon_path(StringName(String(ItemTooltip.STAR_ICONS[letter]))) != "", "图标 " + letter)
 	r.board = GridInventory.new(Vector2i(6, 6), 1, true)
