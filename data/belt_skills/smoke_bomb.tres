@@ -14,7 +14,7 @@ display_name = "烟雾弹"
 display_names = {
 "en": "Smoke Bomb"
 }
-description = "战前放出烟雾，趁乱溜走。不会获得战利品，也不损失体力。核心战斗不能使用。"
+description = "战前跳过本场战斗，不获得战利品，也不损失体力。核心战斗不可用。"
 descriptions = {
 "en": "Slip away before battle without losing Vitality or gaining loot. Can't be used at the Core."
 }
